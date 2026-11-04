@@ -1,43 +1,5 @@
-LoveJoy Market: baby doll flash sneak-peek update
+Upload market-policies.html and market-application-vendor.html to the existing website folder containing index.html, replacing the matching files. Keep all other files in place.
 
-This update is ready to upload but has not been published. GitHub denied direct publishing access.
+The no-show rule is placed with the attendance and cleanup rules in the vendor policies and the required guidelines popup. Vendors who miss a confirmed event without notice are not eligible for future LoveJoy Market vending events, including vendors who have no-showed at past events.
 
-1. Unzip this package.
-2. Upload the ten website files listed below to the ROOT of lovejoymarket/lovejoymarket-site on the main branch. Replace matching filenames and commit the changes. Do not upload the ZIP itself or this instruction file.
-3. Wait for the GitHub Pages deployment to finish, then refresh lovejoymarket.co and tattoo-get-in-asap.html.
-
-Website files:
-index.html
-tattoos.html
-tattoo-sessions.html
-tattoo-inquiry.html
-tattoo-get-in-asap.html
-mail-fix.js
-weekend-flash.css
-baby-worry-dolls-flash-color.jpg
-baby-worry-dolls-flash-black-gray.jpg
-baby-worry-dolls-more-tonight.svg
-
-What changed:
-- Your finished four-doll sheets replace the old "flash updated by 10/7" placeholder.
-- Both sheets are shown with "$60 each" and "More Halloween baby dolls to follow."
-- A matching Unique-font image announces more designs tonight, Thursday October 8, by 9 PM Eastern.
-- The home calendar highlights the flash event on October 9 and 10 and shows the remaining times.
-- Your uploaded drawings are unchanged. The brown skin-tone background and all drawing details are preserved.
-- The price and sheet labels use the site's actual Unique font; explanatory text stays in the existing readable body font.
-- Clicking a sheet opens the full-size artwork.
-- The general inquiry links to the designs. Both forms now allow choosing one of the posted dolls or waiting for the next sheet.
-- Homepage link-preview images now use the color flash sheet.
-
-Unchanged:
-- $60 total per doll, up to 3 inches, accent colors included, full payment due to book.
-- Friday October 9: 6 PM, 7 PM, 8 PM available. 5 PM is booked.
-- Saturday October 10: 11 AM, 12:30 PM, 2 PM, 3:30 PM, 5 PM, 6:30 PM.
-- All times are Eastern, and inquiries still require two different choices.
-- The full-payment checkout is https://square.link/u/pAsHO0H3.
-- Normal-session prices, deposits, policies, and the Susan game are unchanged.
-
-The old placeholder image can remain in the repository. The updated pages do not use it.
-
-AVAILABILITY UPDATE
-Friday at 5 PM is displayed with a strikethrough and remains removed from both first-choice and backup dropdowns. Friday openings are 6 PM, 7 PM, and 8 PM. Saturday is unchanged. The flash designs remain repeatable, including the angel.
+This package does not contain or add the vendor outreach flyer.
