@@ -9,9 +9,7 @@
     venue: 'Elevated Image Suites event space, Fishers, Indiana',
     vendorFee: 20,
     vendorSpaces: 6,
-    email: 'hello@lovejoymarket.co',
-    // Approved vendor checkout for the November 13 market.
-    vendorPaymentUrl: 'https://square.link/u/7jUCFMxP'
+    email: 'hello@lovejoymarket.co'
   });
   function getState(now) {
     const stamp = now === undefined ? Date.now() : new Date(now).getTime();
@@ -69,11 +67,6 @@
     document.querySelectorAll('[data-friday13-ended]').forEach(node => { node.hidden = !state.ended; });
     document.querySelectorAll('[data-vendor-fields]').forEach(node => { node.disabled = state.ended; });
     document.querySelectorAll('[data-vendor-form]').forEach(syncGuidelineGate);
-    document.querySelectorAll('[data-vendor-payment]').forEach(node => {
-      const ready = /^https:\/\/square\.link\/u\/[A-Za-z0-9]+$/.test(event.vendorPaymentUrl) && !state.ended;
-      node.hidden = !ready;
-      if (ready) node.href = event.vendorPaymentUrl;
-    });
   }
   syncEvent();
   window.setInterval(syncEvent, 60000);
