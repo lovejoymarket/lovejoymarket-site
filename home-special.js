@@ -11,25 +11,23 @@
     if (!booking) return;
     const state = booking.getState();
     const active = state.phase === 'recuerdame' && state.slots.length > 0;
+    const sundayOpen = state.phase === 'regular' && state.slots.length > 0;
     const key = state.phase + ':' + state.slots.map(slot => slot.id).join(',') + ':booked:' + (state.bookedSlots || []).map(slot => slot.id).join(',');
     if (key === noticeKey) return;
     noticeKey = key;
     const notice = active
       ? 'RECUÉRDAME ♡ IN LOVING MEMORY ✦ SUNDAY, NOVEMBER 1 ✦ 1 HOUR · $75 ✦ $25 DEPOSIT ♡'
-      : 'TATTOOS ♡ INQUIRIES ✦ CUSTOM WORK ✦';
+      : sundayOpen ? 'TATTOOS ♡ SUNDAY OPENINGS' : 'TATTOOS ♡ INQUIRIES ✦ CUSTOM WORK';
     document.querySelectorAll('[data-home-booking-strip]').forEach(node => { node.textContent = notice; });
     document.querySelectorAll('[data-home-booking-link]').forEach(link => {
-      link.href = active ? 'tattoo-recuerdame.html#tattoo-inquiry-form' : 'tattoo-inquiry.html';
-      link.setAttribute('aria-label', active ? 'Recuérdame memorial tattoo availability' : 'Tattoo inquiries');
+      link.href = active ? 'tattoo-recuerdame.html#tattoo-inquiry-form' : sundayOpen ? '#current-openings' : 'tattoo-inquiry.html';
+      link.setAttribute('aria-label', active ? 'Recuérdame memorial tattoo availability' : sundayOpen ? 'Sunday tattoo openings' : 'Tattoo inquiries');
     });
-    const marketCard = document.querySelector('.home-market-card');
-    const marketUpcoming = Date.now() < Date.parse('2026-11-13T23:00:00-05:00');
-    document.body.classList.toggle('is-market-primary', !active && marketUpcoming);
-    if (calendar && marketCard) {
-      if (active && marketCard.previousElementSibling !== calendar) calendar.insertAdjacentElement('afterend', marketCard);
-      if (!active && marketCard.nextElementSibling !== calendar) calendar.insertAdjacentElement('beforebegin', marketCard);
-    }
     if (!calendar) return;
+    if (sundayOpen) {
+      calendar.innerHTML = booking.sundayOfferMarkup(state);
+      return;
+    }
     if (!active) {
       calendar.innerHTML = '<div class="module-title">Tattoo Appointments ♡</div><div class="module-body"><p class="home-opening-copy">Tell me your next tattoo idea and the dates that work for you.</p><div class="home-opening-footer"><a href="tattoo-inquiry.html">Request an appointment ♡</a></div></div>';
       return;

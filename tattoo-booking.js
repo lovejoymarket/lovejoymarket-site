@@ -15,6 +15,17 @@
     fullday: { label: '6-hour session · $500 / $250 deposit', total: 500, deposit: 250, duration: 6 },
     recuerdame: { label: 'Recuérdame · memorial names + dates · $75 / $25 deposit', total: 75, deposit: 25, duration: 1 }
   };
+  // Durations at the same start time share an ID so booking one closes that opening.
+  const sundaySlots = [
+    ['12:00', ['1hour']],
+    ['14:00', ['1hour', '3hour']],
+    ['17:00', ['1hour', '3hour']]
+  ].flatMap(([time, keys]) => keys.map(key => ({
+    id: `nov22-${time.replace(':', '')}`,
+    start: `2026-11-22T${time}:00-05:00`,
+    duration: sessions[key].duration,
+    key
+  })));
   const dateFormatter = new Intl.DateTimeFormat('en-US', { timeZone: 'America/Indiana/Indianapolis', weekday: 'long', month: 'long', day: 'numeric' });
   const timeFormatter = new Intl.DateTimeFormat('en-US', { timeZone: 'America/Indiana/Indianapolis', hour: 'numeric', minute: '2-digit' });
   function slotLabel(slot) {
@@ -22,16 +33,13 @@
   }
   function getState(now = Date.now()) {
     const stamp = typeof now === 'number' ? now : new Date(now).getTime();
-    let phase = 'regular';
-    let available = [];
-    if (Number.isFinite(stamp) && stamp >= MEMORIAL_BOOKING_START && stamp < MEMORIAL_END) {
-      phase = 'recuerdame';
-      available = memorialSlots.filter(slot => stamp < Date.parse(slot.start));
-    }
+    const memorial = stamp >= MEMORIAL_BOOKING_START && stamp < MEMORIAL_END;
+    const phase = memorial ? 'recuerdame' : 'regular';
+    const available = (memorial ? memorialSlots : sundaySlots).filter(slot => stamp < Date.parse(slot.start));
     return { phase, slots: available.filter(slot => !BLOCKED_SLOTS.includes(slot.id)), bookedSlots: available.filter(slot => BLOCKED_SLOTS.includes(slot.id)) };
   }
   function availableSessionKeys(state) {
-    return ['unsure', '1hour', '3hour', 'fullday'].concat(state.slots.length ? [state.phase] : []);
+    return ['unsure', '1hour', '3hour', 'fullday'].concat(state.phase === 'recuerdame' && state.slots.length ? ['recuerdame'] : []);
   }
   function sessionInfo(key, state) {
     if (!availableSessionKeys(state).includes(key)) return null;
@@ -47,6 +55,8 @@
       if (!globalThis.LoveJoyMemorial) return 'Please reload this page to load the memorial text confirmation.';
       const memorialError = globalThis.LoveJoyMemorial.validate(data);
       if (memorialError) return memorialError;
+    }
+    if (data.session === 'recuerdame' || (data.first_choice && data.first_choice !== 'other')) {
       const slot = state.slots.find(item => item.id === data.first_choice && item.key === data.session);
       if (!slot) return 'That appointment time is no longer available. Please select a current opening.';
       if (data.backup_choice) {
@@ -79,22 +89,36 @@
     ];
     return { to: 'hello@lovejoymarket.co', subject, body: lines.join('\n') };
   }
-  globalThis.LoveJoyBooking = Object.freeze({ getState, availableSessionKeys, sessionInfo, validateRequest, createPayload, slotLabel });
+  const escape = value => String(value).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  function sundayOfferMarkup(state) {
+    const openings = new Map();
+    for (const slot of state.slots) {
+      if (!openings.has(slot.start)) openings.set(slot.start, []);
+      openings.get(slot.start).push(slot);
+    }
+    const date = escape(dateFormatter.format(new Date(state.slots[0].start)));
+    const rows = [...openings].map(([start, slots]) => {
+      const time = escape(timeFormatter.format(new Date(start)));
+      const links = slots.map(slot => {
+        const length = slot.duration === 1 ? '1 hour' : '3 hours';
+        const query = new URLSearchParams({ session: slot.key, slot: slot.id });
+        return `<a href="tattoo-inquiry.html?${escape(query)}#tattoo-inquiry" aria-label="Request ${length} at ${time}">${length}</a>`;
+      });
+      return `<div><dt><time datetime="${escape(start)}">${time}</time></dt><dd>${links.join(' · ')}</dd></div>`;
+    });
+    return `<div class="module-title">Sunday Tattoo Openings ♡</div>
+      <div class="module-body">
+        <p><strong>${date} · Eastern</strong></p>
+        <dl class="booking-times">${rows.join('')}</dl>
+        <p class="booking-note">Choose a session length to request that time.</p>
+      </div>`;
+  }
+
+  globalThis.LoveJoyBooking = Object.freeze({ getState, availableSessionKeys, sessionInfo, validateRequest, createPayload, slotLabel, sundayOfferMarkup });
   if (typeof document === 'undefined') return;
 
-  const escape = value => String(value).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-  function scheduleMarkup(state) {
-    const groups = new Map();
-    const booked = new Set((state.bookedSlots || []).map(slot => slot.id));
-    [...state.slots, ...(state.bookedSlots || [])].sort((a, b) => Date.parse(a.start) - Date.parse(b.start)).forEach(slot => {
-      const day = dateFormatter.format(new Date(slot.start));
-      if (!groups.has(day)) groups.set(day, []);
-      const time = escape(timeFormatter.format(new Date(slot.start)));
-      groups.get(day).push(booked.has(slot.id) ? `<s>${time}</s> <small>booked</small>` : time);
-    });
-    return '<dl class="booking-times">' + [...groups].map(([day, times]) => `<div><dt>${escape(day)}</dt><dd>${times.join(' · ')}</dd></div>`).join('') + '</dl>';
-  }
   function offerMarkup(state) {
+    if (state.phase === 'regular') return sundayOfferMarkup(state);
     return `<div class="module-title"><span lang="es">Recuérdame</span> ♡ In Loving Memory</div><div class="module-body"><p><strong>Sunday, November 1 · Memorial names + dates · $75</strong></p><p>$25 deposit toward your total. Appointments from noon; last start at 8 p.m. Eastern.</p><a class="session-button" href="tattoo-recuerdame.html">View details + request a time ♡</a></div>`;
   }
   let renderedKey = '';
@@ -109,7 +133,7 @@
         node.hidden = !show;
         node.innerHTML = show ? offerMarkup(state) : '';
       });
-      const strip = state.slots.length ? 'RECUÉRDAME ♡ IN LOVING MEMORY ✦ NOVEMBER 1 ✦ MEMORIAL NAMES + DATES · $75 ✦ $25 DEPOSIT ♡' : 'TATTOOS ♡ INQUIRIES ✦ CUSTOM WORK ✦';
+      const strip = memorialOpen ? 'RECUÉRDAME ♡ IN LOVING MEMORY ✦ NOVEMBER 1 ✦ MEMORIAL NAMES + DATES · $75 ✦ $25 DEPOSIT ♡' : 'TATTOOS ♡ INQUIRIES ✦ CUSTOM WORK ✦';
       document.querySelectorAll('[data-booking-strip]').forEach(node => { node.textContent = strip; });
       renderedKey = key;
     }
@@ -121,43 +145,50 @@
     options.forEach(([label, value]) => select.add(new Option(label, value)));
     if (options.some(([, value]) => value === selected)) select.value = selected;
   }
-  function populateTimes(form, state) {
+  function populateTimes(form, state, requestedSlot) {
     const key = form.elements.namedItem('session').value;
-    const scheduled = key === 'recuerdame';
-    const slots = scheduled ? state.slots.filter(slot => slot.key === key) : [];
+    const slots = state.slots.filter(slot => slot.key === key);
+    const canRequestOtherDates = form.dataset.bookingInquiry === 'general';
+    const showTimes = slots.length > 0;
     const first = form.elements.namedItem('first_choice');
     const backup = form.elements.namedItem('backup_choice');
-    const selected = first.value;
-    const previousBackup = backup.value;
-    setOptions(first, slots.map(slot => [slotLabel(slot), slot.id]), 'Choose a time...', selected);
-    if (slots.length === 1) first.value = slots[0].id;
-    first.disabled = !scheduled;
-    first.required = scheduled;
-    const alternatives = slots.filter(slot => slot.id !== first.value);
-    setOptions(backup, alternatives.map(slot => [slotLabel(slot), slot.id]), 'No backup time', previousBackup);
-    backup.disabled = !scheduled || !alternatives.length;
-    backup.required = false;
-    form.querySelector('[data-booking-backup-label]').hidden = !scheduled || slots.length < 2;
-    form.querySelector('[data-booking-slot-fields]').hidden = !scheduled;
-    form.querySelector('[data-booking-slot-note]').hidden = !scheduled;
+    const options = slots.map(slot => [slotLabel(slot), slot.id]);
+    if (showTimes && canRequestOtherDates) options.push(['Another date', 'other']);
+    const selected = slots.some(slot => slot.id === requestedSlot) ? requestedSlot : first.value;
+    setOptions(first, options, 'Choose a time...', selected);
+    if (!first.value && !canRequestOtherDates && slots.length === 1) first.value = slots[0].id;
+    first.disabled = !showTimes;
+    first.required = showTimes;
+    const alternatives = slots.some(slot => slot.id === first.value) ? slots.filter(slot => slot.id !== first.value) : [];
+    setOptions(backup, alternatives.map(slot => [slotLabel(slot), slot.id]), 'No backup time', backup.value);
+    backup.disabled = !alternatives.length;
+    form.querySelector('[data-booking-backup-label]').hidden = backup.disabled;
+    form.querySelector('[data-booking-slot-fields]').hidden = !showTimes;
+    form.querySelector('[data-booking-slot-note]').hidden = !showTimes;
     const availability = form.elements.namedItem('availability');
-    availability.disabled = scheduled;
-    availability.required = !scheduled;
-    form.querySelector('[data-booking-availability-label]').hidden = scheduled;
+    const showAvailability = canRequestOtherDates && (!showTimes || first.value === 'other');
+    availability.disabled = !showAvailability;
+    availability.required = showAvailability;
+    form.querySelector('[data-booking-availability-label]').hidden = !showAvailability;
   }
   const lastFormSession = new WeakMap();
   function updateForm(form, state, initialize = false) {
     const fieldset = form.querySelector('[data-booking-fields]');
     const closed = form.querySelector('[data-booking-closed]');
-    const quick = ['opening', 'memorial'].includes(form.dataset.bookingInquiry);
+    const mode = form.dataset.bookingInquiry;
+    const quick = ['opening', 'memorial'].includes(mode);
     const select = form.elements.namedItem('session');
     const previous = select.value;
-    const requested = new URLSearchParams(window.location.search).get('session');
-    const options = (quick ? (state.slots.length ? [state.phase] : []) : availableSessionKeys(state).filter(key => key !== 'recuerdame')).map(key => [sessions[key].label, key]);
+    const query = new URLSearchParams(window.location.search);
+    const requested = query.get('session');
+    const keys = quick
+      ? [...new Set(state.slots.map(slot => slot.key))].filter(key => mode !== 'memorial' || key === 'recuerdame')
+      : availableSessionKeys(state).filter(key => key !== 'recuerdame');
+    const options = keys.map(key => [sessions[key].label, key]);
     setOptions(select, options, null, previous);
     if (initialize && options.some(([, key]) => key === requested)) select.value = requested;
     if (!select.value && options.length) select.value = options[0][1];
-    const closedForm = quick && !state.slots.length;
+    const closedForm = quick && !options.length;
     fieldset.disabled = closedForm;
     fieldset.hidden = closedForm;
     closed.hidden = !closedForm;
@@ -166,14 +197,7 @@
       form.elements.namedItem('booking_acknowledged').checked = false;
       lastFormSession.set(form, select.value);
     }
-    populateTimes(form, state);
-    if (initialize && select.value === 'recuerdame') {
-      const requestedSlot = new URLSearchParams(window.location.search).get('slot');
-      if (state.slots.some(slot => slot.id === requestedSlot)) {
-        form.elements.namedItem('first_choice').value = requestedSlot;
-        populateTimes(form, state);
-      }
-    }
+    populateTimes(form, state, initialize ? query.get('slot') : undefined);
     globalThis.LoveJoyMemorial?.syncForm(form);
     const info = sessionInfo(select.value, state);
     const summary = form.querySelector('[data-booking-summary]');
@@ -205,9 +229,10 @@
     if (policy.disabled || !policy.checked) { status.textContent = 'Please open the tattoo policies, then check the agreement box.'; return null; }
     if (!form.reportValidity()) return null;
     const data = formData(form);
-    const error = validateRequest(data);
-    if (error) { status.textContent = error; updateForm(form, getState()); return null; }
-    return createPayload(data);
+    const now = Date.now();
+    const error = validateRequest(data, now);
+    if (error) { status.textContent = error; updateForm(form, getState(now)); return null; }
+    return createPayload(data, now);
   }
   const forms = [...document.querySelectorAll('[data-booking-inquiry]')];
   forms.forEach(form => {
