@@ -4,7 +4,9 @@
   const MEMORIAL_DEPOSIT = 'https://square.link/u/FXkaEyNw';
   const MEMORIAL_BOOKING_START = Date.parse('2026-10-27T00:00:00-04:00');
   const MEMORIAL_END = Date.parse('2026-11-01T20:00:00-05:00');
+  // Confirmed slot IDs also close any overlapping appointment options.
   const BLOCKED_SLOTS = [];
+  const HOUR_MS = 60 * 60 * 1000;
   // One-hour appointments, 15-minute cleanup gaps, and a meal break.
   // Indianapolis changes to standard time on November 1; these are local EST.
   const memorialSlots = ['12:00', '13:15', '14:30', '15:45', '17:30', '18:45', '20:00'].map(time => ({ id: `nov1-${time.replace(':', '')}`, start: `2026-11-01T${time}:00-05:00`, duration: 1, total: 75, deposit: 25, key: 'recuerdame' }));
@@ -16,11 +18,13 @@
     recuerdame: { label: 'Recuérdame · memorial names + dates · $75 / $25 deposit', total: 75, deposit: 25, duration: 1 }
   };
   const sundaySlots = [
-    ['12:00', '3hour'],
-    ['15:30', '1hour'],
-    ['17:00', '1hour']
-  ].map(([time, key]) => ({
-    id: `nov22-${time.replace(':', '')}`,
+    ['nov22-1200', '12:00', '3hour'],
+    ['nov22-1200-1hour', '12:00', '1hour'],
+    ['nov22-1400', '14:00', '1hour'],
+    ['nov22-1530', '15:30', '1hour'],
+    ['nov22-1700', '17:00', '1hour']
+  ].map(([id, time, key]) => ({
+    id,
     start: `2026-11-22T${time}:00-05:00`,
     duration: sessions[key].duration,
     key
@@ -30,12 +34,24 @@
   function slotLabel(slot) {
     return slot.label || `${dateFormatter.format(new Date(slot.start))} · ${timeFormatter.format(new Date(slot.start))}`;
   }
+  function slotEnd(slot) {
+    return Date.parse(slot.start) + slot.duration * HOUR_MS;
+  }
+  function slotsOverlap(slot, booked) {
+    return Date.parse(slot.start) < slotEnd(booked) && Date.parse(booked.start) < slotEnd(slot);
+  }
   function getState(now = Date.now()) {
     const stamp = typeof now === 'number' ? now : new Date(now).getTime();
     const memorial = stamp >= MEMORIAL_BOOKING_START && stamp < MEMORIAL_END;
     const phase = memorial ? 'recuerdame' : 'regular';
-    const available = (memorial ? memorialSlots : sundaySlots).filter(slot => stamp < Date.parse(slot.start));
-    return { phase, slots: available.filter(slot => !BLOCKED_SLOTS.includes(slot.id)), bookedSlots: available.filter(slot => BLOCKED_SLOTS.includes(slot.id)) };
+    const schedule = memorial ? memorialSlots : sundaySlots;
+    const booked = schedule.filter(slot => BLOCKED_SLOTS.includes(slot.id));
+    const upcoming = schedule.filter(slot => stamp < Date.parse(slot.start));
+    return {
+      phase,
+      slots: upcoming.filter(slot => !booked.some(confirmed => slotsOverlap(slot, confirmed))),
+      bookedSlots: booked.filter(slot => stamp < Date.parse(slot.start))
+    };
   }
   function availableSessionKeys(state) {
     return ['unsure', '1hour', '3hour', 'fullday'].concat(state.phase === 'recuerdame' && state.slots.length ? ['recuerdame'] : []);
@@ -91,67 +107,69 @@
   const escape = value => String(value).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   function openingLink(slot) {
     const query = new URLSearchParams({ session: slot.key, slot: slot.id });
-    return `tattoo-inquiry.html?${escape(query)}#tattoo-inquiry`;
+    return `tattoo-inquiry.html?${query}#tattoo-inquiry`;
   }
-  function openingLength(slot) {
-    return slot.duration === 1 ? '1 hour' : `${slot.duration} hours`;
-  }
-  function sundayOfferMarkup(state) {
-    const date = escape(dateFormatter.format(new Date(state.slots[0].start)));
-    const rows = state.slots.map(slot => {
-      const time = escape(timeFormatter.format(new Date(slot.start)));
-      const length = openingLength(slot);
-      return `<div><dt><a href="${openingLink(slot)}" aria-label="Request ${length} at ${time}"><time datetime="${escape(slot.start)}">${time}</time></a></dt><dd>${length}</dd></div>`;
-    });
-    return `<div class="module-title">Sunday Tattoo Openings ♡</div>
-      <div class="module-body">
-        <p><strong>${date} · Eastern</strong></p>
-        <dl class="booking-times">${rows.join('')}</dl>
-        <p class="booking-note">Tap a time to start your inquiry.</p>
-      </div>`;
-  }
-
-  globalThis.LoveJoyBooking = Object.freeze({ getState, availableSessionKeys, sessionInfo, validateRequest, createPayload, slotLabel, sundayOfferMarkup });
+  globalThis.LoveJoyBooking = Object.freeze({ getState, availableSessionKeys, sessionInfo, validateRequest, createPayload, slotLabel });
   if (typeof document === 'undefined') return;
 
   const sundayPopup = document.querySelector('dialog[data-sunday-openings]');
-  function popupRows(slots) {
-    return slots.map(slot => {
-      const time = escape(timeFormatter.format(new Date(slot.start)).replace(':00', ''));
-      return `<li><a class="sunday-popup-time" href="${openingLink(slot)}">
-        <time datetime="${escape(slot.start)}">${time}</time>
-        <span>${openingLength(slot)} · <strong>$${sessions[slot.key].total}</strong></span>
-        <b aria-hidden="true">→</b>
-      </a></li>`;
+  function popupTimePickers(slots, selectedId = '') {
+    const groups = new Map();
+    for (const slot of slots) {
+      if (!groups.has(slot.key)) groups.set(slot.key, []);
+      groups.get(slot.key).push(slot);
+    }
+    const oneHour = groups.get('1hour') || [];
+    const threeHour = groups.get('3hour') || [];
+    const sharesTime = oneHour.some(short => threeHour.some(long => slotsOverlap(short, long)));
+    const pickers = ['1hour', '3hour'].filter(key => groups.has(key)).map(key => {
+      const session = sessions[key];
+      const options = groups.get(key).map(slot => {
+        const startLabel = escape(timeFormatter.format(Date.parse(slot.start)).replace(':00', ''));
+        const endLabel = escape(timeFormatter.format(slotEnd(slot)).replace(':00', ''));
+        return `<option value="${escape(slot.id)}"${slot.id === selectedId ? ' selected' : ''}>${startLabel} to ${endLabel}</option>`;
+      });
+      return `<label class="sunday-popup-group">
+        <span class="sunday-popup-group-heading">
+          <strong>${session.duration}-hour tattoo session</strong>
+          <span>$${session.total}</span>
+        </span>
+        <select name="${key}" data-sunday-popup-choice aria-label="${session.duration}-hour appointment time">
+          <option value="">Choose a time</option>${options.join('')}
+        </select>
+      </label>`;
     }).join('');
+    return pickers + (sharesTime ? '<p class="sunday-popup-flex-note">The noon and 2 PM one-hour spots are available if the noon 3-hour slot is free.</p>' : '');
   }
-  function openSundayPopup(state) {
-    if (!sundayPopup || typeof sundayPopup.showModal !== 'function' || state.phase !== 'regular' || !state.slots.length) return;
+  function selectedSundayId() {
+    return [...sundayPopup.querySelectorAll('[data-sunday-popup-choice]')].find(select => select.value)?.value || '';
+  }
+  function openSundayPopup(state, automatic = false) {
+    if (!sundayPopup || typeof sundayPopup.showModal !== 'function' || state.phase !== 'regular' || !state.slots.length) return false;
+    if (sundayPopup.open) return true;
     const firstSlot = state.slots[0];
-    const storageKey = `lovejoySundayOpenings:${firstSlot.start.slice(0, 10)}:${sundayPopup.dataset.sundayOpenings}`;
+    const storageKey = `lovejoySundayOpeningsV3:${firstSlot.start.slice(0, 10)}:${sundayPopup.dataset.sundayOpenings}`;
     try {
-      if (sessionStorage.getItem(storageKey)) return;
+      if (automatic && sessionStorage.getItem(storageKey)) return false;
     } catch {}
     sundayPopup.innerHTML = `
       <div class="sunday-popup-header">
         <div class="sunday-popup-sparkles" aria-hidden="true"><span>✦</span><span>♡</span><span>✧</span><span>✦</span></div>
         <button class="sunday-popup-close" type="button" aria-label="Close Sunday tattoo openings" autofocus>×</button>
-        <h2 id="sunday-popup-title">Sunday ink <span aria-hidden="true">♡</span></h2>
+        <h2 id="sunday-popup-title">Sunday tattoos <span aria-hidden="true">♡</span></h2>
         <p id="sunday-popup-date">${escape(dateFormatter.format(new Date(firstSlot.start)))} · Eastern</p>
       </div>
-      <div class="sunday-popup-body">
-        <ul class="sunday-popup-times">${popupRows(state.slots)}</ul>
-        <p>Tap a time to start your inquiry.</p>
-      </div>`;
-    sundayPopup.addEventListener('click', event => {
-      if (event.target === sundayPopup || event.target.closest('.sunday-popup-close, .sunday-popup-time')) sundayPopup.close();
-    });
+      <form class="sunday-popup-body" data-sunday-popup-picker>
+        <div class="sunday-popup-groups">${popupTimePickers(state.slots)}</div>
+        <button type="submit" class="sunday-popup-continue" disabled>Start inquiry ♡</button>
+        <p class="sunday-popup-status" data-sunday-popup-status role="status"></p>
+      </form>`;
     sundayPopup.showModal();
     try { sessionStorage.setItem(storageKey, 'seen'); } catch {}
+    return true;
   }
 
-  function offerMarkup(state) {
-    if (state.phase === 'regular') return sundayOfferMarkup(state);
+  function memorialOfferMarkup() {
     return `<div class="module-title"><span lang="es">Recuérdame</span> ♡ In Loving Memory</div><div class="module-body"><p><strong>Sunday, November 1 · Memorial names + dates · $75</strong></p><p>$25 deposit toward your total. Appointments from noon; last start at 8 p.m. Eastern.</p><a class="session-button" href="tattoo-recuerdame.html">View details + request a time ♡</a></div>`;
   }
   let renderedKey = '';
@@ -159,18 +177,28 @@
     const key = state.phase + ':' + state.slots.map(slot => slot.id).join(',') + ':booked:' + state.bookedSlots.map(slot => slot.id).join(',');
     if (key !== renderedKey) {
       const memorialOpen = state.phase === 'recuerdame' && state.slots.length > 0;
+      const sundayOpen = state.phase === 'regular' && state.slots.length > 0;
       document.querySelectorAll('[data-booking-tattoo-feature]').forEach(node => { node.hidden = !memorialOpen; });
       document.querySelectorAll('[data-booking-asap-route]').forEach(node => { node.hidden = memorialOpen; });
       document.querySelectorAll('[data-booking-offer]').forEach(node => {
-        const show = state.slots.length > 0;
-        node.hidden = !show;
-        node.innerHTML = show ? offerMarkup(state) : '';
+        node.hidden = !memorialOpen;
+        node.innerHTML = memorialOpen ? memorialOfferMarkup() : '';
       });
+      document.querySelectorAll('button[data-sunday-openings-trigger]').forEach(button => { button.hidden = !sundayOpen; });
       const strip = memorialOpen ? 'RECUÉRDAME ♡ IN LOVING MEMORY ✦ NOVEMBER 1 ✦ MEMORIAL NAMES + DATES · $75 ✦ $25 DEPOSIT ♡' : 'TATTOOS ♡ INQUIRIES ✦ CUSTOM WORK ✦';
       document.querySelectorAll('[data-booking-strip]').forEach(node => { node.textContent = strip; });
+      document.querySelectorAll('[data-home-booking-link]').forEach(link => {
+        const label = memorialOpen ? 'Recuérdame memorial tattoo availability' : sundayOpen ? 'Sunday tattoo openings' : 'Tattoo inquiries';
+        link.href = memorialOpen ? 'tattoo-recuerdame.html#tattoo-inquiry-form' : sundayOpen ? 'tattoo-get-in-asap.html#current-openings' : 'tattoo-inquiry.html';
+        link.setAttribute('aria-label', label);
+        if (sundayOpen) link.setAttribute('aria-haspopup', 'dialog');
+        else link.removeAttribute('aria-haspopup');
+        link.querySelector('[data-home-booking-strip]').textContent = sundayOpen ? 'TATTOOS ♡ SUNDAY OPENINGS' : strip;
+      });
       if (sundayPopup?.open) {
-        if (state.phase === 'regular' && state.slots.length) {
-          sundayPopup.querySelector('.sunday-popup-times').innerHTML = popupRows(state.slots);
+        if (sundayOpen) {
+          sundayPopup.querySelector('.sunday-popup-groups').innerHTML = popupTimePickers(state.slots, selectedSundayId());
+          sundayPopup.querySelector('.sunday-popup-continue').disabled = !selectedSundayId();
         } else {
           sundayPopup.close();
         }
@@ -307,7 +335,41 @@
   }
   const initialState = getState();
   renderNotices(initialState);
-  openSundayPopup(initialState);
+  if (sundayPopup) {
+    sundayPopup.addEventListener('click', event => {
+      if (event.target === sundayPopup || event.target.closest('.sunday-popup-close')) sundayPopup.close();
+    });
+    sundayPopup.addEventListener('change', event => {
+      const select = event.target;
+      if (!select.matches('[data-sunday-popup-choice]')) return;
+      sundayPopup.querySelectorAll('[data-sunday-popup-choice]').forEach(other => {
+        if (other !== select) other.value = '';
+      });
+      sundayPopup.querySelector('.sunday-popup-continue').disabled = !select.value;
+      sundayPopup.querySelector('[data-sunday-popup-status]').textContent = '';
+    });
+    sundayPopup.addEventListener('submit', event => {
+      if (!event.target.matches('[data-sunday-popup-picker]')) return;
+      event.preventDefault();
+      const selected = selectedSundayId();
+      const state = getState();
+      const slot = state.slots.find(opening => opening.id === selected);
+      if (!slot) {
+        renderNotices(state);
+        sundayPopup.querySelector('[data-sunday-popup-status]').textContent = 'Choose an available time to continue.';
+        return;
+      }
+      sundayPopup.close();
+      window.location.assign(openingLink(slot));
+    });
+    document.querySelectorAll('[data-sunday-openings-trigger]').forEach(trigger => {
+      trigger.addEventListener('click', event => {
+        if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+        if (openSundayPopup(getState())) event.preventDefault();
+      });
+    });
+    if (!sundayPopup.hasAttribute('data-sunday-openings-manual')) openSundayPopup(initialState, true);
+  }
   setInterval(refresh, 30000);
   window.addEventListener('focus', refresh);
   document.addEventListener('visibilitychange', () => { if (!document.hidden) refresh(); });

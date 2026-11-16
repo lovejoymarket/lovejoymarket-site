@@ -4,7 +4,7 @@
 <meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1" name="viewport"/>
 <meta name="description" content="View current tattoo openings and send an appointment inquiry to Jessica LoveJoy."/>
-<title>Get In ASAP | LoveJoy Market</title>
+<title>Tattoo Openings | LoveJoy Market</title>
 <link href="styles.css?v=20260820-unique6" rel="stylesheet"/>
 <link href="section-pages.css?v=20260819-organized7" rel="stylesheet"/>
 <link href="tattoo-pages.css?v=20260820-cleanroutes2" rel="stylesheet"/>
@@ -12,7 +12,7 @@
 <link href="susan-game.css?v=20260923-lamps3" rel="stylesheet"/>
 <link href="tattoo-header-fix.css?v=20260927-headerfix1" rel="stylesheet"/>
 <link href="weekend-flash.css?v=20261009-carousel4" rel="stylesheet"/>
-<link href="tattoo-booking.css?v=20261016-1" rel="stylesheet"/>
+<link href="tattoo-booking.css?v=20261115-sunday4" rel="stylesheet"/>
 <link href="recuerdame.css?v=20261027-complete8" rel="stylesheet"/>
 </head>
 <body class="tattoo-page asap-page flash-update-page">
@@ -43,17 +43,22 @@
 <main class="myspace-page">
 <div class="myspace-shell">
 
-<section class="profile-banner asap-banner">
-  <h1 class="asap-page-title">CURRENT OPENINGS ♡</h1>
+<section class="asap-booking-hero" id="current-openings" aria-labelledby="asap-openings-title">
+  <h1 id="asap-openings-title">Tattoo openings ♡</h1>
+  <p>Tell me what you want to get and when you’re free.</p>
+  <div class="asap-booking-actions">
+    <button class="asap-booking-button" type="button" data-sunday-openings-trigger aria-haspopup="dialog" hidden>See Sunday openings ♡</button>
+    <a class="asap-booking-link" href="tattoo-inquiry.html">Start a tattoo inquiry →</a>
+  </div>
 </section>
 
-<section class="module-card booking-offer" id="current-openings" data-booking-offer hidden aria-label="Current tattoo availability"></section>
-<p><a class="text-link" href="tattoo-inquiry.html">Other dates + custom work ♡</a></p>
+<nav class="asap-bottom-links" aria-label="Tattoo links">
+  <a href="tattoo-sessions.html">Session lengths &amp; pricing</a>
+  <a href="tattoo-policies.html">Tattoo policies</a>
+</nav>
 
-
-
-<section class="module-card susan-section asap-susan-card" id="susan">
-  <div class="module-title">Susan ♡</div>
+<details class="asap-susan-card asap-susan-disclosure" id="susan">
+  <summary>Play Susan ♡</summary>
   <div class="module-body">
     <div class="susan-shell" data-susan-game>
   <div class="susan-machine">
@@ -167,13 +172,7 @@
   </div>
 </div>
   </div>
-</section>
-
-<nav class="asap-bottom-links" aria-label="Tattoo links">
-  <a href="tattoo-sessions.html">all tattoo sessions</a>
-  <a href="tattoo-inquiry.html">regular tattoo inquiry</a>
-  <a href="tattoo-policies.html">tattoo policies</a>
-</nav>
+</details>
 
 </div>
 </main>
@@ -185,11 +184,11 @@
   </div>
 </footer>
 
-<script src="site.js?v=20260922-popups1"></script>
+<dialog class="sunday-openings-popup" data-sunday-openings="availability" data-sunday-openings-manual aria-labelledby="sunday-popup-title" aria-describedby="sunday-popup-date"></dialog>
+<script src="site.js?v=20261115-sunday2"></script>
 <script src="susan-game.js?v=20260923-lamps3"></script>
-<script src="asap-effects.js?v=20260923-fireworks1"></script>
 <script src="recuerdame.js?v=20261027-complete8" defer></script>
-<script src="tattoo-booking.js?v=20261115-sunday2" defer></script>
+<script src="tattoo-booking.js?v=20261115-sunday4" defer></script>
 </body>
 </html>
 

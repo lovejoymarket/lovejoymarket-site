@@ -92,9 +92,8 @@ body .myspace-page .vendor-guidelines-copy h3, .vendor-guidelines-dialog .vendor
 .friday13-policy-card li { margin: 8px 0; line-height: 1.5; }
 #nov13-vendor-guidelines { scroll-margin-top: 90px; }
 @media (max-width: 760px) {
-  .home-page .profile-left { grid-template-areas: "photo photo" "contact details" "request details" "availability availability" "market market" "music music"; }
+  .home-page .profile-left { grid-template-areas: "photo photo" "contact details" "request details" "market market" "music music"; }
   .home-page .profile-left .home-market-card { grid-area: market; }
-  .home-page.is-market-primary .profile-left { grid-template-areas: "photo photo" "contact details" "request details" "market market" "availability availability" "music music"; }
   .market-event-hero { grid-template-columns: minmax(0, 1fr); }
   .market-event-number { width: 110px; aspect-ratio: 1; box-shadow: 5px 5px 0 var(--pink); }
   .market-event-number strong { font-size: 5rem; }
@@ -109,8 +108,7 @@ body .myspace-page .vendor-guidelines-copy h3, .vendor-guidelines-dialog .vendor
   .vendor-guidelines-dialog-footer > button { width: 100%; }
 }
 @media (max-width: 360px) {
-  .home-page .profile-left { grid-template-areas: "photo" "contact" "request" "details" "availability" "market" "music"; }
-  .home-page.is-market-primary .profile-left { grid-template-areas: "photo" "contact" "request" "details" "market" "availability" "music"; }
+  .home-page .profile-left { grid-template-areas: "photo" "contact" "request" "details" "market" "music"; }
 }
 @media (prefers-reduced-motion: reduce) {
   .profile-strip-track { animation: none; width: 100%; box-sizing: border-box; white-space: normal; }
