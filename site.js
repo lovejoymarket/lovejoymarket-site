@@ -2443,6 +2443,11 @@ runStarCascade();
   }
 
   function openPopup() {
+    const sundayPopup = document.querySelector('dialog[data-sunday-openings][open]');
+    if (sundayPopup) {
+      sundayPopup.addEventListener('close', () => window.setTimeout(openPopup, 1000), { once: true });
+      return;
+    }
     lastFocused = document.activeElement;
     overlay.classList.add('is-open');
     overlay.setAttribute('aria-hidden', 'false');
@@ -2474,5 +2479,10 @@ runStarCascade();
     if (event.key === 'Escape' && overlay.classList.contains('is-open')) closePopup();
   });
 
-  window.setTimeout(openPopup, SHOW_DELAY);
+  const schedulePopup = () => window.setTimeout(openPopup, SHOW_DELAY);
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', schedulePopup, { once: true });
+  } else {
+    schedulePopup();
+  }
 })();

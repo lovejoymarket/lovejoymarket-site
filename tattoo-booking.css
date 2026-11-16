@@ -32,3 +32,131 @@
  .booking-form .tattoo-form-actions { align-items: stretch; flex-direction: column; }
  .booking-offer .session-button, .booking-form .session-button { box-sizing: border-box; max-width: 100%; white-space: normal; text-align: center; }
 }
+
+.sunday-openings-popup {
+  width: min(29rem, calc(100% - 2rem));
+  max-width: none;
+  max-height: calc(100vh - 2rem);
+  max-height: calc(100dvh - 2rem);
+  margin: auto;
+  padding: 0;
+  border: 3px solid var(--pink);
+  background: var(--cream);
+  color: var(--navy);
+  box-shadow: 7px 7px 0 var(--pink), 0 20px 60px rgba(7, 24, 44, .42);
+  overscroll-behavior: contain;
+}
+.sunday-openings-popup[open] { animation: sunday-popup-in .25s ease-out both; }
+.sunday-openings-popup::backdrop {
+  background: rgba(7, 24, 44, .72);
+  backdrop-filter: blur(3px);
+}
+html:has(.sunday-openings-popup[open]) { overflow: hidden; }
+.sunday-popup-header {
+  position: relative;
+  isolation: isolate;
+  padding: 2.4rem 2.25rem 1.15rem;
+  overflow: hidden;
+  border-bottom: 2px solid var(--pink);
+  background: var(--navy);
+  color: var(--cream);
+  text-align: center;
+}
+.sunday-popup-header::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background-image:
+    radial-gradient(circle, var(--cream) .65px, transparent 1.3px),
+    radial-gradient(circle, var(--pink) .8px, transparent 1.5px),
+    radial-gradient(ellipse at 50% 0%, #243653, transparent 76%);
+  background-size: 25px 27px, 38px 31px, 100% 100%;
+  background-position: 5px 8px, 13px 17px, center;
+  opacity: .55;
+}
+.sunday-popup-header h2 {
+  margin: 0;
+  color: var(--pink);
+  font-size: clamp(3.6rem, 13vw, 5.5rem) !important;
+  line-height: 1;
+  text-shadow: 2px 2px 0 #482445;
+}
+.sunday-popup-header h2 span { color: var(--cream); }
+.sunday-popup-header p {
+  margin: .65rem 0 0;
+  font-size: .88rem;
+  font-weight: 700;
+}
+.sunday-popup-close {
+  position: absolute;
+  right: .42rem;
+  top: .42rem;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 1px solid var(--pink);
+  background: var(--navy);
+  color: var(--cream);
+  font: 700 1.6rem/1 Arial, sans-serif;
+  cursor: pointer;
+}
+.sunday-popup-close:hover { background: var(--pink); color: var(--navy); }
+.sunday-popup-close:focus-visible { outline: 2px solid var(--cream); outline-offset: 2px; }
+.sunday-popup-sparkles {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+}
+.sunday-popup-sparkles span {
+  position: absolute;
+  color: var(--pink);
+  font-size: 1.6rem;
+  text-shadow: 0 0 12px currentColor;
+  animation: sunday-popup-twinkle 2.4s ease-in-out infinite alternate;
+}
+.sunday-popup-sparkles span:nth-child(1) { top: 16%; left: 8%; }
+.sunday-popup-sparkles span:nth-child(2) { top: 53%; left: 5%; color: var(--cream); font-size: 1.1rem; animation-delay: -.8s; }
+.sunday-popup-sparkles span:nth-child(3) { top: 20%; right: 19%; color: var(--cream); font-size: 1rem; animation-delay: -1.5s; }
+.sunday-popup-sparkles span:nth-child(4) { bottom: 14%; right: 7%; animation-delay: -.4s; }
+.sunday-popup-body { padding: clamp(.9rem, 4vw, 1.4rem); }
+.sunday-popup-times {
+  display: grid;
+  gap: .6rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.sunday-popup-time {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: clamp(.4rem, 2vw, .9rem);
+  min-height: 54px;
+  padding: .55rem .8rem;
+  border: 1px solid var(--navy);
+  background: #fffdf8;
+  color: var(--navy);
+  box-shadow: 2px 2px 0 #ffc8df;
+  text-decoration: none;
+}
+.sunday-popup-time:hover { background: #ffe3ef; }
+.sunday-popup-time:focus-visible { outline: 3px solid var(--pink); outline-offset: 2px; }
+.sunday-popup-time time { font: 800 clamp(1.6rem, 5.5vw, 2.05rem)/1 var(--heading-font); }
+.sunday-popup-time span { font-size: .88rem; }
+.sunday-popup-time b { font-size: 1.1rem; color: #a40a4c; }
+.sunday-popup-body p { margin: .95rem 0 0; text-align: center; font-size: .85rem; }
+@keyframes sunday-popup-in {
+  from { opacity: 0; transform: translateY(12px) scale(.98); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+@keyframes sunday-popup-twinkle {
+  from { opacity: .42; transform: scale(.78); }
+  to { opacity: 1; transform: scale(1.1); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sunday-openings-popup[open], .sunday-popup-sparkles span { animation: none; }
+}
