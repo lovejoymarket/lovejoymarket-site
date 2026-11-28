@@ -187,3 +187,27 @@
     }
   });
 })();
+
+document.addEventListener('click', function(event) {
+  const trigger = event.target.closest?.('.holiday-controls button,.holiday-button,.holiday-text-link,.holiday-notice');
+  if (!trigger || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const rect = trigger.getBoundingClientRect();
+  const x = event.detail ? event.clientX : rect.left + rect.width / 2;
+  const y = event.detail ? event.clientY : rect.top + rect.height / 2;
+  for (let i = 0; i < 12; i++) {
+    const spark = document.createElement('span');
+    const angle = i * Math.PI / 6 + Math.random() * .25;
+    const reach = 28 + Math.random() * 48;
+    spark.className = 'lj-spark';
+    spark.textContent = i % 3 ? '✦' : '✧';
+    spark.setAttribute('aria-hidden','true');
+    spark.style.left = x + 'px';
+    spark.style.top = y + 'px';
+    spark.style.color = ['#ff3594','#a91c59','#ffd1e4'][i % 3];
+    spark.style.setProperty('--dx', Math.cos(angle) * reach + 'px');
+    spark.style.setProperty('--dy', Math.sin(angle) * reach + 'px');
+    spark.style.setProperty('--spin', (i * 17) + 'deg');
+    document.body.append(spark);
+    setTimeout(() => spark.remove(), 700);
+  }
+});

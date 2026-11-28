@@ -39,3 +39,10 @@
   .holiday-controls button { padding: 10px; }
   .holiday-feature { padding: 12px; }
 }
+
+.holiday-carousel { position:relative; }
+.holiday-stage { position:relative; isolation:isolate; }
+.holiday-stage::after { content:"✦"; position:absolute; right:2%; top:1%; font:28px/1 Georgia,serif; color:#ff419e; text-shadow:-12px 9px #fff5e9; pointer-events:none; }
+.lj-spark { position:fixed; left:0; top:0; z-index:9999; pointer-events:none; font:20px/1 Georgia,serif; animation:lj-burst .64s ease-out forwards; }
+@keyframes lj-burst { from {transform:translate(-50%,-50%) scale(.55);opacity:1} to {transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy))) rotate(var(--spin)) scale(.25);opacity:0} }
+@media(prefers-reduced-motion:reduce){.lj-spark{display:none;animation:none}}
