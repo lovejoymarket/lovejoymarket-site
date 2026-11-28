@@ -104,70 +104,8 @@
     ];
     return { to: 'hello@lovejoymarket.co', subject, body: lines.join('\n') };
   }
-  const escape = value => String(value).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-  function openingLink(slot) {
-    const query = new URLSearchParams({ session: slot.key, slot: slot.id });
-    return `tattoo-inquiry.html?${query}#tattoo-inquiry`;
-  }
   globalThis.LoveJoyBooking = Object.freeze({ getState, availableSessionKeys, sessionInfo, validateRequest, createPayload, slotLabel });
   if (typeof document === 'undefined') return;
-
-  const sundayPopup = document.querySelector('dialog[data-sunday-openings]');
-  function popupTimePickers(slots, selectedId = '') {
-    const groups = new Map();
-    for (const slot of slots) {
-      if (!groups.has(slot.key)) groups.set(slot.key, []);
-      groups.get(slot.key).push(slot);
-    }
-    const oneHour = groups.get('1hour') || [];
-    const threeHour = groups.get('3hour') || [];
-    const sharesTime = oneHour.some(short => threeHour.some(long => slotsOverlap(short, long)));
-    const pickers = ['1hour', '3hour'].filter(key => groups.has(key)).map(key => {
-      const session = sessions[key];
-      const options = groups.get(key).map(slot => {
-        const startLabel = escape(timeFormatter.format(Date.parse(slot.start)).replace(':00', ''));
-        const endLabel = escape(timeFormatter.format(slotEnd(slot)).replace(':00', ''));
-        return `<option value="${escape(slot.id)}"${slot.id === selectedId ? ' selected' : ''}>${startLabel} to ${endLabel}</option>`;
-      });
-      return `<label class="sunday-popup-group">
-        <span class="sunday-popup-group-heading">
-          <strong>${session.duration}-hour tattoo session</strong>
-          <span>$${session.total}</span>
-        </span>
-        <select name="${key}" data-sunday-popup-choice aria-label="${session.duration}-hour appointment time">
-          <option value="">Choose a time</option>${options.join('')}
-        </select>
-      </label>`;
-    }).join('');
-    return pickers + (sharesTime ? '<p class="sunday-popup-flex-note">The noon and 2 PM one-hour spots are available if the noon 3-hour slot is free.</p>' : '');
-  }
-  function selectedSundayId() {
-    return [...sundayPopup.querySelectorAll('[data-sunday-popup-choice]')].find(select => select.value)?.value || '';
-  }
-  function openSundayPopup(state, automatic = false) {
-    if (!sundayPopup || typeof sundayPopup.showModal !== 'function' || state.phase !== 'regular' || !state.slots.length) return false;
-    if (sundayPopup.open) return true;
-    const firstSlot = state.slots[0];
-    const storageKey = `lovejoySundayOpeningsV3:${firstSlot.start.slice(0, 10)}:${sundayPopup.dataset.sundayOpenings}`;
-    try {
-      if (automatic && sessionStorage.getItem(storageKey)) return false;
-    } catch {}
-    sundayPopup.innerHTML = `
-      <div class="sunday-popup-header">
-        <div class="sunday-popup-sparkles" aria-hidden="true"><span>✦</span><span>♡</span><span>✧</span><span>✦</span></div>
-        <button class="sunday-popup-close" type="button" aria-label="Close Sunday tattoo openings" autofocus>×</button>
-        <h2 id="sunday-popup-title">Sunday tattoos <span aria-hidden="true">♡</span></h2>
-        <p id="sunday-popup-date">${escape(dateFormatter.format(new Date(firstSlot.start)))} · Eastern</p>
-      </div>
-      <form class="sunday-popup-body" data-sunday-popup-picker>
-        <div class="sunday-popup-groups">${popupTimePickers(state.slots)}</div>
-        <button type="submit" class="sunday-popup-continue" disabled>Start inquiry ♡</button>
-        <p class="sunday-popup-status" data-sunday-popup-status role="status"></p>
-      </form>`;
-    sundayPopup.showModal();
-    try { sessionStorage.setItem(storageKey, 'seen'); } catch {}
-    return true;
-  }
 
   function memorialOfferMarkup() {
     return `<div class="module-title"><span lang="es">Recuérdame</span> ♡ In Loving Memory</div><div class="module-body"><p><strong>Sunday, November 1 · Memorial names + dates · $75</strong></p><p>$25 deposit toward your total. Appointments from noon; last start at 8 p.m. Eastern.</p><a class="session-button" href="tattoo-recuerdame.html">View details + request a time ♡</a></div>`;
@@ -177,32 +115,14 @@
     const key = state.phase + ':' + state.slots.map(slot => slot.id).join(',') + ':booked:' + state.bookedSlots.map(slot => slot.id).join(',');
     if (key !== renderedKey) {
       const memorialOpen = state.phase === 'recuerdame' && state.slots.length > 0;
-      const sundayOpen = state.phase === 'regular' && state.slots.length > 0;
       document.querySelectorAll('[data-booking-tattoo-feature]').forEach(node => { node.hidden = !memorialOpen; });
       document.querySelectorAll('[data-booking-asap-route]').forEach(node => { node.hidden = memorialOpen; });
       document.querySelectorAll('[data-booking-offer]').forEach(node => {
         node.hidden = !memorialOpen;
         node.innerHTML = memorialOpen ? memorialOfferMarkup() : '';
       });
-      document.querySelectorAll('button[data-sunday-openings-trigger]').forEach(button => { button.hidden = !sundayOpen; });
       const strip = memorialOpen ? 'RECUÉRDAME ♡ IN LOVING MEMORY ✦ NOVEMBER 1 ✦ MEMORIAL NAMES + DATES · $75 ✦ $25 DEPOSIT ♡' : 'TATTOOS ♡ INQUIRIES ✦ CUSTOM WORK ✦';
       document.querySelectorAll('[data-booking-strip]').forEach(node => { node.textContent = strip; });
-      document.querySelectorAll('[data-home-booking-link]').forEach(link => {
-        const label = memorialOpen ? 'Recuérdame memorial tattoo availability' : sundayOpen ? 'Sunday tattoo openings' : 'Tattoo inquiries';
-        link.href = memorialOpen ? 'tattoo-recuerdame.html#tattoo-inquiry-form' : sundayOpen ? 'tattoo-get-in-asap.html#current-openings' : 'tattoo-inquiry.html';
-        link.setAttribute('aria-label', label);
-        if (sundayOpen) link.setAttribute('aria-haspopup', 'dialog');
-        else link.removeAttribute('aria-haspopup');
-        link.querySelector('[data-home-booking-strip]').textContent = sundayOpen ? 'TATTOOS ♡ SUNDAY OPENINGS' : strip;
-      });
-      if (sundayPopup?.open) {
-        if (sundayOpen) {
-          sundayPopup.querySelector('.sunday-popup-groups').innerHTML = popupTimePickers(state.slots, selectedSundayId());
-          sundayPopup.querySelector('.sunday-popup-continue').disabled = !selectedSundayId();
-        } else {
-          sundayPopup.close();
-        }
-      }
       renderedKey = key;
     }
     document.querySelectorAll('[data-booking-walkin-note]').forEach(node => { node.hidden = Date.now() >= Date.parse('2026-10-25T00:00:00-04:00'); });
@@ -305,6 +225,11 @@
   const forms = [...document.querySelectorAll('[data-booking-inquiry]')];
   forms.forEach(form => {
     updateForm(form, getState(), true);
+    if (form.dataset.bookingInquiry === 'general' && new URLSearchParams(location.search).get('month') === '2026-12') {
+      const dates = form.elements.namedItem('availability');
+      if (!dates.value) dates.value = 'December 2026';
+      dates.previousElementSibling.textContent = 'Preferred December dates and times *';
+    }
     form.elements.namedItem('session').addEventListener('change', () => updateForm(form, getState()));
     form.elements.namedItem('first_choice').addEventListener('change', () => populateTimes(form, getState()));
     form.querySelector('[data-booking-policy-link]').addEventListener('click', () => {
@@ -335,41 +260,6 @@
   }
   const initialState = getState();
   renderNotices(initialState);
-  if (sundayPopup) {
-    sundayPopup.addEventListener('click', event => {
-      if (event.target === sundayPopup || event.target.closest('.sunday-popup-close')) sundayPopup.close();
-    });
-    sundayPopup.addEventListener('change', event => {
-      const select = event.target;
-      if (!select.matches('[data-sunday-popup-choice]')) return;
-      sundayPopup.querySelectorAll('[data-sunday-popup-choice]').forEach(other => {
-        if (other !== select) other.value = '';
-      });
-      sundayPopup.querySelector('.sunday-popup-continue').disabled = !select.value;
-      sundayPopup.querySelector('[data-sunday-popup-status]').textContent = '';
-    });
-    sundayPopup.addEventListener('submit', event => {
-      if (!event.target.matches('[data-sunday-popup-picker]')) return;
-      event.preventDefault();
-      const selected = selectedSundayId();
-      const state = getState();
-      const slot = state.slots.find(opening => opening.id === selected);
-      if (!slot) {
-        renderNotices(state);
-        sundayPopup.querySelector('[data-sunday-popup-status]').textContent = 'Choose an available time to continue.';
-        return;
-      }
-      sundayPopup.close();
-      window.location.assign(openingLink(slot));
-    });
-    document.querySelectorAll('[data-sunday-openings-trigger]').forEach(trigger => {
-      trigger.addEventListener('click', event => {
-        if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-        if (openSundayPopup(getState())) event.preventDefault();
-      });
-    });
-    if (!sundayPopup.hasAttribute('data-sunday-openings-manual')) openSundayPopup(initialState, true);
-  }
   setInterval(refresh, 30000);
   window.addEventListener('focus', refresh);
   document.addEventListener('visibilitychange', () => { if (!document.hidden) refresh(); });

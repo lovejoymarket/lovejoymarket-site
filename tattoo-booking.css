@@ -1,4 +1,4 @@
-[data-booking-offer][hidden], [data-booking-walkin-note][hidden], [data-sunday-openings-trigger][hidden], .booking-form [hidden] { display: none !important; }
+[data-booking-offer][hidden], [data-booking-walkin-note][hidden], .booking-form [hidden] { display: none !important; }
 .booking-offer { margin: 1.25rem 0; border-color: var(--pink); }
 .booking-offer .module-body, .booking-inquiry-card .module-body { padding: clamp(1rem, 3vw, 1.5rem); }
 .booking-price-line { display: flex; flex-wrap: wrap; align-items: baseline; gap: .75rem; margin: 0 0 .75rem; }
@@ -28,156 +28,6 @@
  .booking-offer .session-button, .booking-form .session-button { box-sizing: border-box; max-width: 100%; white-space: normal; text-align: center; }
 }
 
-.sunday-openings-popup {
-  width: min(29rem, calc(100% - 2rem));
-  max-width: none;
-  max-height: calc(100vh - 2rem);
-  max-height: calc(100dvh - 2rem);
-  margin: auto;
-  padding: 0;
-  border: 3px solid var(--pink);
-  background: var(--cream);
-  color: var(--navy);
-  box-shadow: 7px 7px 0 var(--pink), 0 20px 60px rgba(7, 24, 44, .42);
-  overscroll-behavior: contain;
-}
-.sunday-openings-popup[open] { animation: sunday-popup-in .25s ease-out both; }
-.sunday-openings-popup::backdrop {
-  background: rgba(7, 24, 44, .72);
-  backdrop-filter: blur(3px);
-}
-html:has(.sunday-openings-popup[open]) { overflow: hidden; }
-.sunday-popup-header {
-  position: relative;
-  isolation: isolate;
-  padding: 1.45rem 3.15rem 1rem 1.15rem;
-  overflow: hidden;
-  border-bottom: 2px solid var(--pink);
-  background: var(--navy);
-  color: var(--cream);
-}
-.sunday-popup-header::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  background-image:
-    radial-gradient(circle, var(--cream) .65px, transparent 1.3px),
-    radial-gradient(circle, var(--pink) .8px, transparent 1.5px),
-    radial-gradient(ellipse at 50% 0%, #243653, transparent 76%);
-  background-size: 25px 27px, 38px 31px, 100% 100%;
-  background-position: 5px 8px, 13px 17px, center;
-  opacity: .55;
-}
-.sunday-popup-header h2 {
-  margin: 0;
-  color: var(--pink);
-  font-size: clamp(2.85rem, 11.5vw, 4.7rem) !important;
-  line-height: 1;
-  text-shadow: 2px 2px 0 #482445;
-}
-.sunday-popup-header h2 span { color: var(--cream); }
-.sunday-popup-header p {
-  margin: .45rem 0 0;
-  font-size: .88rem;
-  font-weight: 700;
-}
-.sunday-popup-close {
-  position: absolute;
-  right: .42rem;
-  top: .42rem;
-  display: grid;
-  place-items: center;
-  width: 44px;
-  height: 44px;
-  padding: 0;
-  border: 1px solid var(--pink);
-  background: var(--navy);
-  color: var(--cream);
-  font: 700 1.6rem/1 Arial, sans-serif;
-  cursor: pointer;
-}
-.sunday-popup-close:hover { background: var(--pink); color: var(--navy); }
-.sunday-popup-close:focus-visible { outline: 2px solid var(--cream); outline-offset: 2px; }
-.sunday-popup-sparkles {
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  pointer-events: none;
-}
-.sunday-popup-sparkles span {
-  position: absolute;
-  color: var(--pink);
-  font-size: 1.6rem;
-  text-shadow: 0 0 12px currentColor;
-  animation: sunday-popup-twinkle 2.4s ease-in-out infinite alternate;
-}
-.sunday-popup-sparkles span:nth-child(1) { top: 16%; right: 24%; }
-.sunday-popup-sparkles span:nth-child(2) { bottom: 12%; right: 24%; color: var(--cream); font-size: 1.1rem; animation-delay: -.8s; }
-.sunday-popup-sparkles span:nth-child(3) { top: 29%; right: 16%; color: var(--cream); font-size: 1rem; animation-delay: -1.5s; }
-.sunday-popup-sparkles span:nth-child(4) { bottom: 14%; right: 8%; animation-delay: -.4s; }
-.sunday-popup-body { padding: clamp(.9rem, 4vw, 1.4rem); }
-.sunday-popup-groups { display: grid; gap: .85rem; }
-.sunday-popup-group { display: block; min-width: 0; border: 1px solid var(--pink); background: #fffdf8; color: var(--navy); }
-.sunday-popup-group-heading {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: .5rem;
-  padding: .65rem .75rem;
-  border-bottom: 1px solid var(--pink);
-  background: #ffe3ef;
-  font-size: 1rem;
-  font-weight: 800;
-  line-height: 1.25;
-}
-.sunday-popup-group select {
-  display: block;
-  width: calc(100% - 1.3rem);
-  min-height: 48px;
-  margin: .65rem;
-  padding: .6rem .75rem;
-  border: 1px solid var(--navy);
-  border-radius: 0;
-  background: #fffdf8;
-  color: var(--navy);
-  font: 700 1rem Verdana, Arial, sans-serif;
-  cursor: pointer;
-}
-.sunday-popup-flex-note { margin: 0; font-size: .85rem; line-height: 1.45; }
-.sunday-popup-continue {
-  display: block;
-  width: 100%;
-  min-height: 48px;
-  margin-top: .9rem;
-  padding: .65rem .8rem;
-  border: 1px solid var(--navy);
-  background: var(--pink);
-  color: var(--navy);
-  font: 700 1rem Verdana, Arial, sans-serif;
-  cursor: pointer;
-}
-.sunday-popup-continue:hover:not(:disabled) { background: #ffc8df; }
-.sunday-popup-continue:disabled { background: #ffe3ef; color: #645266; cursor: default; }
-.sunday-popup-group select:focus-visible,
-.sunday-popup-continue:focus-visible {
-  outline: 3px solid var(--pink);
-  outline-offset: 2px;
-}
-.sunday-popup-status { margin: .65rem 0 0; font-size: .9rem; }
-.sunday-popup-status:empty { margin: 0; }
-@keyframes sunday-popup-in {
-  from { opacity: 0; transform: translateY(12px) scale(.98); }
-  to { opacity: 1; transform: translateY(0) scale(1); }
-}
-@keyframes sunday-popup-twinkle {
-  from { opacity: .42; transform: scale(.78); }
-  to { opacity: 1; transform: scale(1.1); }
-}
-@media (prefers-reduced-motion: reduce) {
-  .sunday-openings-popup[open], .sunday-popup-sparkles span { animation: none; }
-}
-
 .asap-booking-hero,
 .asap-page .asap-bottom-links,
 .asap-susan-disclosure {
@@ -200,7 +50,7 @@ html:has(.sunday-openings-popup[open]) { overflow: hidden; }
   position: absolute;
   inset: 0 0 auto;
   height: 8px;
-  background: repeating-linear-gradient(135deg, var(--pink) 0 9px, #ffc8df 9px 18px);
+  background: var(--pink);
 }
 .asap-booking-hero h1 {
   margin: 0;
@@ -215,7 +65,6 @@ html:has(.sunday-openings-popup[open]) { overflow: hidden; }
   align-items: center;
   gap: .6rem 1.1rem;
 }
-.asap-booking-button,
 .asap-booking-link {
   display: inline-flex;
   min-height: 48px;
@@ -224,16 +73,13 @@ html:has(.sunday-openings-popup[open]) { overflow: hidden; }
   color: var(--navy);
   font: 700 1rem Verdana, Arial, sans-serif;
 }
-.asap-booking-button,
-.asap-booking-button[hidden] + .asap-booking-link {
+.asap-booking-link {
   padding: .65rem 1rem;
   border: 1px solid var(--navy);
   background: var(--pink);
   text-decoration: none;
 }
-.asap-booking-button { cursor: pointer; }
-.asap-booking-button:hover,
-.asap-booking-button[hidden] + .asap-booking-link:hover { background: #ffc8df; }
+.asap-booking-link:hover { background: #ffc8df; }
 .asap-booking-actions :focus-visible,
 .asap-susan-disclosure summary:focus-visible { outline: 2px solid var(--pink); outline-offset: 3px; }
 .asap-susan-disclosure {

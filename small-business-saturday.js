@@ -1,0 +1,1 @@
+/* This event was replaced by holiday gift certificates. */

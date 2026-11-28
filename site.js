@@ -2395,6 +2395,7 @@ runStarCascade();
   const path = window.location.pathname.toLowerCase();
   const isConversionPage =
     document.body.classList.contains('secret-opening-page') ||
+    document.querySelector('[data-holiday-form]') ||
     /(inquir|consent|waiver|paperwork|deposit|request)/.test(path);
   if (isConversionPage) return;
 
@@ -2443,11 +2444,8 @@ runStarCascade();
   }
 
   function openPopup() {
-    const sundayPopup = document.querySelector('dialog[data-sunday-openings][open]');
-    if (sundayPopup) {
-      sundayPopup.addEventListener('close', () => window.setTimeout(openPopup, 1000), { once: true });
-      return;
-    }
+    // The event invitation takes precedence over the text club on these pages.
+    if (document.querySelector('[data-holiday-carousel]')) return;
     lastFocused = document.activeElement;
     overlay.classList.add('is-open');
     overlay.setAttribute('aria-hidden', 'false');

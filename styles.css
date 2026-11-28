@@ -5229,10 +5229,10 @@ body .myspace-page .sun-quiz-subheading {
   position: relative;
   width: min(100%, 470px);
   overflow: hidden;
-  border: 4px solid var(--pink);
+  border: 3px solid var(--navy);
   background: var(--cream);
   color: var(--navy);
-  box-shadow: 10px 10px 0 var(--pink), 0 22px 70px rgba(0,0,0,.38);
+  box-shadow: 6px 6px 0 #aa1b60, 0 22px 70px rgba(0,0,0,.38);
   transform: translateY(14px) scale(.98);
   transition: transform .22s ease;
 }
@@ -5242,13 +5242,14 @@ body .myspace-page .sun-quiz-subheading {
 }
 
 .lovejoy-text-popup::before {
-  content: "✦  ♡  TEXT CLUB  ♡  ✦";
+  content: "✦  LOVEJOY TEXT CLUB";
   display: block;
-  padding: 9px 48px 8px 14px;
+  padding: 8px 52px 8px 14px;
+  border-bottom: 2px solid var(--navy);
   background: var(--pink);
   color: var(--navy);
   font-family: var(--heading-font);
-  font-size: .92rem;
+  font-size: 1.45rem;
   font-weight: 800;
   letter-spacing: .08em;
   text-align: left;
@@ -5265,7 +5266,7 @@ body .myspace-page .sun-quiz-subheading {
   border: 1px solid var(--navy);
   background: var(--cream);
   color: var(--navy);
-  font: 900 1.05rem/1 var(--heading-font);
+  font: 1.25rem/1 Arial, sans-serif;
   cursor: pointer;
 }
 

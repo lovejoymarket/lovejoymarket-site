@@ -123,7 +123,7 @@ body .myspace-page .vendor-guidelines-copy h3, .vendor-guidelines-dialog .vendor
 /* A LoveJoy party invitation, rather than an event brochure. */
 .friday13-shell { max-width: 850px; }
 .friday13-invite { position: relative; isolation: isolate; margin: 22px 15px 20px; padding: 40px 55px 24px; border: 2px solid var(--pink); background: var(--cream); color: var(--navy); text-align: center; box-shadow: 9px 9px 0 var(--pink); transform: rotate(-.6deg); }
-.friday13-invite::before { content: ''; position: absolute; inset: 0 0 auto; height: 12px; background: repeating-linear-gradient(135deg, var(--pink) 0 10px, var(--cream) 10px 20px); }
+.friday13-invite::before { content: ''; position: absolute; inset: 0 0 auto; height: 10px; background: var(--pink); border-bottom: 2px solid var(--navy); }
 .friday13-guest-page .myspace-page .friday13-invite h1,
 body .myspace-page .friday13-invite .friday13-heading { margin: 8px 0 0; color: var(--pink); font-family: 'Unique', sans-serif !important; font-size: clamp(4.4rem, 10vw, 7.8rem) !important; line-height: 1; letter-spacing: -.025em; text-shadow: 2px 2px 0 #ffd1e4; }
 .friday13-eyebrow { position: relative; margin: 0 75px 22px; font: 700 .8rem/1.5 'Courier New', monospace; letter-spacing: .1em; }
