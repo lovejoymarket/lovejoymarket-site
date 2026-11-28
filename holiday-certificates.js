@@ -1,21 +1,112 @@
 (() => {
   'use strict';
-  const checkoutUrls = {1: 'https://square.link/u/HRMOMDwr', 3: 'https://square.link/u/ImjqVIZs', 6: 'https://square.link/u/T6RVFa7G'};
-  const salesEnd = Date.parse('2026-12-24T00:00:00-05:00');
+  // Fishers is on Eastern Standard Time at each of these campaign boundaries.
+  const dates = {
+    opens: Date.parse('2026-11-28T00:00:00-05:00'),
+    sunday: Date.parse('2026-11-29T00:00:00-05:00'),
+    closes: Date.parse('2026-12-24T00:00:00-05:00'),
+    credit: Date.parse('2027-03-01T00:00:00-05:00')
+  };
+  const campaigns = {
+    preview: {
+      label: 'Small Business Saturday · November 28',
+      headline: 'Pick your time in my studio.',
+      intro: 'My custom tattoo gift certificates go on sale November 28. Pick one out for yourself or someone you love. We can spend the session on one piece or a few little ones.',
+      action: 'See the sessions'
+    },
+    saturday: {
+      label: 'Small Business Saturday · November 28',
+      headline: 'Pick your time in my studio.',
+      intro: 'Pick up a tattoo gift certificate for yourself or someone you love. We can spend the session on one custom piece or a few little ones.',
+      action: 'Choose your session'
+    },
+    holiday: {
+      label: 'Holiday gift certificates · Through December 23',
+      headline: 'Gift a custom tattoo session.',
+      intro: 'You pick the session. They get to sit down with me and decide what we’re making. You can pick up a certificate for yourself, too.',
+      action: 'Shop gift certificates'
+    },
+    booking: {
+      label: 'Holiday certificate booking',
+      headline: 'Let’s get you on the books.',
+      intro: 'Send me your Square order number and a few dates that work for you. Come in by February 28, 2027 to use your holiday tattoo time.',
+      action: 'Book with your certificate'
+    },
+    credit: {
+      label: 'Holiday certificate credit',
+      headline: 'Put your credit toward your next tattoo.',
+      intro: 'The unused amount you paid is yours to put toward a tattoo at my regular prices. It also covers the deposit. Send me your order details and we’ll find a date.',
+      action: 'Book with your credit'
+    }
+  };
+  let campaignTimer;
+  let previousPhase;
 
-  function refreshCampaign() {
-    const sunday = Date.now() >= Date.parse('2026-11-29T00:00:00-05:00');
-    document.querySelectorAll('[data-sunday-src]').forEach(img => {
-      const desired = sunday ? img.dataset.sundaySrc : img.dataset.saturdaySrc;
-      if (img.getAttribute('src') !== desired) img.setAttribute('src', desired);
-    });
-    document.querySelectorAll('[data-holiday-campaign]').forEach(el => {
-      el.textContent = sunday ? 'Holiday gift certificates · Through December 23' : 'Small Business Saturday · November 28';
-    });
+  function phaseAt(time) {
+    if (time < dates.opens) return 'preview';
+    if (time < dates.sunday) return 'saturday';
+    if (time < dates.closes) return 'holiday';
+    if (time < dates.credit) return 'booking';
+    return 'credit';
   }
-  refreshCampaign();
-  window.addEventListener('pageshow', refreshCampaign);
-  setInterval(refreshCampaign, 1000);
+
+  function updateCampaign() {
+    const now = Date.now();
+    const phase = phaseAt(now);
+    if (phase !== previousPhase) {
+      previousPhase = phase;
+      const copy = campaigns[phase];
+      const isSale = phase === 'saturday' || phase === 'holiday';
+      const saleOver = now >= dates.closes;
+      const useHolidayArt = now >= dates.sunday;
+      document.querySelectorAll('.holiday-feature').forEach(feature => {
+        feature.classList.toggle('holiday-booking-only', saleOver);
+        feature.querySelector('[data-holiday-carousel]').hidden = saleOver;
+        feature.querySelectorAll('[data-holiday-offer]').forEach(el => { el.hidden = saleOver; });
+        feature.querySelector('[data-holiday-campaign]').textContent = copy.label;
+        feature.querySelector('[data-holiday-headline]').textContent = copy.headline;
+        feature.querySelector('[data-holiday-intro]').textContent = copy.intro;
+        const action = feature.querySelector('[data-holiday-action]');
+        action.textContent = copy.action;
+        action.setAttribute('href', saleOver ? action.dataset.book : action.dataset.shop);
+        if (!saleOver) {
+          feature.querySelectorAll('[data-sunday-src]').forEach(img => {
+            const src = useHolidayArt ? img.dataset.sundaySrc : img.dataset.saturdaySrc;
+            if (img.getAttribute('src') !== src) img.setAttribute('src', src);
+            img.alt = useHolidayArt ? img.dataset.sundayAlt : img.dataset.saturdayAlt;
+          });
+        }
+      });
+
+      document.querySelectorAll('[data-holiday-buy]').forEach(link => { link.hidden = !isSale; });
+      document.querySelectorAll('[data-holiday-prelaunch]').forEach(el => { el.hidden = phase !== 'preview'; });
+      document.querySelectorAll('.holiday-sale-ended').forEach(el => { el.hidden = !saleOver; });
+
+      document.querySelectorAll('[data-holiday-announcement]').forEach(link => {
+        link.textContent = saleOver ? copy.action : phase === 'preview'
+          ? 'Custom tattoo gift certificates ♡ Opening November 28' : 'Custom tattoo gift certificates ♡ Through December 23';
+        link.setAttribute('href', saleOver ? 'holiday-certificates.html#inquiry' : 'holiday-certificates.html');
+      });
+      if (saleOver) {
+        document.querySelectorAll('.holiday-notice').forEach(link => {
+          link.setAttribute('href', 'holiday-certificates.html#inquiry');
+          link.querySelector('strong').textContent = copy.headline;
+          link.querySelector('span').textContent = copy.intro;
+        });
+      }
+    }
+    clearTimeout(campaignTimer);
+    const nextDate = Object.values(dates).find(date => date > now);
+    if (nextDate) {
+      campaignTimer = setTimeout(updateCampaign, Math.min(nextDate - now, 2147483647));
+    }
+  }
+  updateCampaign();
+  window.addEventListener('pageshow', updateCampaign);
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden) updateCampaign();
+  });
+
   document.querySelectorAll('[data-holiday-carousel]').forEach(carousel => {
     const slides = [...carousel.querySelectorAll('.holiday-slide')];
     const count = carousel.querySelector('[data-holiday-count]');
@@ -48,29 +139,6 @@
     stage.addEventListener('touchcancel', () => { start = null; }, { passive: true });
     show(0);
   });
-
-  function refreshSales() {
-    const closed = Date.now() >= salesEnd;
-    document.querySelectorAll('[data-holiday-buy]').forEach(link => {
-      const rawUrl = checkoutUrls[link.dataset.holidayBuy];
-      let url;
-      try { url = new URL(rawUrl); } catch { url = null; }
-      const valid = url && url.protocol === 'https:' && (url.hostname === 'square.link' || url.hostname.endsWith('.square.site'));
-      link.hidden = closed;
-      if (valid) {
-        link.href = url.href;
-        link.textContent = 'Buy this certificate';
-        link.target = '_blank';
-        link.rel = 'noopener';
-      }
-      const note = link.parentElement.querySelector('[data-holiday-buy-note]');
-      if (note) note.hidden = closed || !!valid;
-    });
-    document.querySelectorAll('.holiday-sale-ended').forEach(el => { el.hidden = !closed; });
-  }
-  refreshSales();
-  window.addEventListener('pageshow', refreshSales);
-  setInterval(refreshSales, 60000);
 
   const form = document.querySelector('[data-holiday-form]');
   if (!form) return;

@@ -26,3 +26,16 @@
 .holiday-feature h1 {font-family:"Unique",sans-serif;font-weight:700;letter-spacing:normal;text-transform:none;font-size:clamp(46px,5vw,76px);line-height:1.1;margin:16px 0 24px;color:#0b1c32}
 .holiday-policy-list {margin:20px 0;padding-left:24px;font:16px/1.7 Verdana,sans-serif}
 .holiday-policy-list li {margin:0 0 18px;padding-left:4px}
+
+.holiday-feature [hidden], .holiday-section [hidden] { display: none !important; }
+.holiday-feature.holiday-booking-only { grid-template-columns: 1fr; }
+.holiday-carousel img { aspect-ratio: 4 / 5; }
+.holiday-section[id] { scroll-margin-top: 24px; }
+.holiday-section h3 { color: #a91c59; }
+.holiday-section > h3 { font: 700 clamp(30px, 4vw, 44px)/1.15 "Unique", sans-serif; margin: 30px 0 12px; }
+.holiday-section a:focus-visible { outline: 3px solid #a91c59; outline-offset: 3px; }
+.holiday-text-link + .holiday-text-link { margin-top: 10px; }
+@media (max-width: 440px) {
+  .holiday-controls button { padding: 10px; }
+  .holiday-feature { padding: 12px; }
+}
