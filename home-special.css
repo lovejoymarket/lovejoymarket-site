@@ -33,4 +33,53 @@
   .home-page .profile-strip-track > [aria-hidden="true"] { display: none; }
 }
 
+.home-profile-portrait {
+  height: auto;
+  aspect-ratio: auto;
+}
 
+.home-gift-link {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  column-gap: 1rem;
+  margin: 0 0 1.25rem;
+  padding: .75rem clamp(.875rem, 3vw, 1.5rem);
+  border: 1px solid #dfc5d1;
+  border-inline-start: 3px solid #b64d80;
+  background: var(--cream);
+  color: var(--navy);
+  text-decoration: none;
+}
+
+.home-gift-link strong {
+  display: block;
+  margin-bottom: .15rem;
+  font: 700 clamp(1.35rem, 3vw, 1.75rem)/1.12 var(--heading-font);
+}
+
+.home-gift-link span {
+  display: block;
+  color: #634359;
+  font-size: .8rem;
+}
+
+.home-gift-link .home-gift-arrow {
+  color: #a42362;
+  font-size: 1.35rem;
+  line-height: 1;
+}
+
+.home-gift-link:hover {
+  background: #f9e9ef;
+}
+
+.home-gift-link:hover strong {
+  text-decoration: underline;
+  text-underline-offset: .16em;
+}
+
+.home-gift-link:focus-visible {
+  outline: 2px solid var(--pink);
+  outline-offset: 3px;
+}
