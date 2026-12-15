@@ -252,6 +252,8 @@ img { max-width: 100%; display: block; }
 .profile-photo-card { padding-bottom: 10px; }
 .profile-photo-wrap { margin: 9px; border: 1px solid var(--navy); background: var(--navy); }
 .profile-photo { width: 100%; aspect-ratio: 4 / 5; object-fit: cover; object-position: center 38%; }
+.profile-photo--close-up { height: auto; object-position: center top; }
+.profile-photo--seated { height: auto; aspect-ratio: 2 / 3; }
 .profile-photo-wrap figcaption {
   display: flex;
   justify-content: space-between;
