@@ -1,7 +1,6 @@
 (() => {
   'use strict';
   const REGULAR_DEPOSIT = 'https://square.link/u/exMcKsyN';
-  const MEMORIAL_DEPOSIT = 'https://square.link/u/FXkaEyNw';
   const MEMORIAL_BOOKING_START = Date.parse('2026-10-27T00:00:00-04:00');
   const MEMORIAL_END = Date.parse('2026-11-01T20:00:00-05:00');
   // Confirmed slot IDs also close any overlapping appointment options.
@@ -117,6 +116,11 @@
       const memorialOpen = state.phase === 'recuerdame' && state.slots.length > 0;
       document.querySelectorAll('[data-booking-tattoo-feature]').forEach(node => { node.hidden = !memorialOpen; });
       document.querySelectorAll('[data-booking-asap-route]').forEach(node => { node.hidden = memorialOpen; });
+      document.querySelectorAll('[data-booking-availability-status]').forEach(node => {
+        node.textContent = state.slots.length && !memorialOpen
+          ? 'Choose a session in the inquiry form to see the posted times.'
+          : 'No tattoo openings are posted right now. Send me your idea and a few dates that work for you, and I’ll confirm what’s available.';
+      });
       document.querySelectorAll('[data-booking-offer]').forEach(node => {
         node.hidden = !memorialOpen;
         node.innerHTML = memorialOpen ? memorialOfferMarkup() : '';
@@ -199,10 +203,14 @@
     const memorial = select.value === 'recuerdame';
     summary.textContent = `${info.duration}-hour appointment · $${info.total} total · $${info.deposit} nonrefundable deposit toward your total · $${info.total - info.deposit} due at your appointment.${memorial ? ' Recuérdame applies to approved memorial tattoos held November 1, 2026 only. Stencil placement and aftercare are included in your one-hour block.' : ''}`;
     form.querySelector('[data-booking-payment-ack]').textContent = memorial ? 'I have read the event details and regular tattoo policies, including the memorial-only limits, $25 nonrefundable deposit toward the $75 total, and one-guest rule. I understand my appointment requires approval and payment.' : `I understand the $${info.deposit} deposit is nonrefundable, is applied toward my $${info.total} session, and leaves a $${info.total - info.deposit} balance. My appointment is confirmed once my tattoo and time are approved and my deposit is received.`;
-    form.querySelector('[data-booking-payment-title]').textContent = memorial ? 'Already approved? · $25 deposit' : `Session deposit · $${info.deposit}`;
-    form.querySelector('[data-booking-payment-copy]').textContent = memorial ? 'Pay only after Jessica has approved your text, lettering, placement, color, and appointment time. Your $25 nonrefundable deposit applies toward the $75 total; $50 is due at your appointment. Use the same name and email as your inquiry. Requested ink is secured after payment, subject to availability.' : `Send your inquiry and use the matching Square deposit option. Total: $${info.total}. Remaining balance: $${info.total - info.deposit}.`;
+    if (memorial) {
+      pay.hidden = true;
+      return;
+    }
+    form.querySelector('[data-booking-payment-title]').textContent = `Session deposit · $${info.deposit}`;
+    form.querySelector('[data-booking-payment-copy]').textContent = `Pay the matching Square deposit after I approve your idea and appointment time. Total: $${info.total}. Remaining balance: $${info.total - info.deposit}.`;
     const link = form.querySelector('[data-booking-deposit]');
-    link.href = memorial ? MEMORIAL_DEPOSIT : REGULAR_DEPOSIT;
+    link.href = REGULAR_DEPOSIT;
     link.hidden = false;
     link.textContent = `Pay the $${info.deposit} deposit ♡`;
     pay.hidden = false;

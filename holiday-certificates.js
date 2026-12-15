@@ -59,6 +59,9 @@
       const isSale = phase === 'saturday' || phase === 'holiday';
       const saleOver = now >= dates.closes;
       const useHolidayArt = now >= dates.sunday;
+      document.querySelectorAll('[data-holiday-promotion]').forEach(promotion => {
+        promotion.toggleAttribute('data-holiday-active', isSale);
+      });
       document.querySelectorAll('.holiday-feature').forEach(feature => {
         feature.classList.toggle('holiday-booking-only', saleOver);
         feature.querySelector('[data-holiday-carousel]').hidden = saleOver;

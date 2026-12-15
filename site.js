@@ -2444,8 +2444,8 @@ runStarCascade();
   }
 
   function openPopup() {
-    // The event invitation takes precedence over the text club on these pages.
-    if (document.querySelector('[data-holiday-carousel]')) return;
+    // An active seasonal offer takes precedence over the text club.
+    if (document.querySelector('[data-holiday-carousel], [data-holiday-active]')) return;
     lastFocused = document.activeElement;
     overlay.classList.add('is-open');
     overlay.setAttribute('aria-hidden', 'false');
