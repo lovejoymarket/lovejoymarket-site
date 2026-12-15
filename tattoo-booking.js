@@ -230,6 +230,87 @@
     if (error) { status.textContent = error; updateForm(form, getState(now)); return null; }
     return createPayload(data, now);
   }
+  function enableInlinePolicies(form) {
+    const disclosure = form.querySelector('[data-inline-policies]');
+    if (!disclosure) return;
+    const content = disclosure.querySelector('[data-policy-content]');
+    const check = form.querySelector('[data-booking-policy-check]');
+    let loading = false;
+    disclosure.addEventListener('toggle', async () => {
+      if (!disclosure.open || loading || content.dataset.ready) return;
+      loading = true;
+      content.textContent = 'Loading policies…';
+      try {
+        const response = await fetch(disclosure.querySelector('a').href);
+        if (!response.ok) throw new Error();
+        const page = new DOMParser().parseFromString(await response.text(), 'text/html');
+        const grid = page.querySelector('.tattoo-policy-grid');
+        const preparation = page.querySelector('[data-appointment-preparation]');
+        if (!grid || !preparation || !grid.querySelector('strong')) throw new Error();
+        const rules = [...grid.children].filter(rule => !rule.matches('.holiday-notice'));
+        const depositLink = grid.querySelector('a[href*="square.link"]');
+        depositLink?.remove();
+        content.replaceChildren(...rules, preparation);
+        content.dataset.ready = 'true';
+        check.disabled = false;
+        form.querySelector('[data-booking-policy-note]').textContent = 'Check the agreement box after reading the policies.';
+      } catch {
+        content.textContent = 'Use the full policy page below to read the policies.';
+      } finally {
+        loading = false;
+      }
+    });
+  }
+
+  function enableInquiryDraft(form) {
+    const clear = form.querySelector('[data-clear-draft]');
+    if (!clear) return;
+    const key = 'lovejoy.tattoo-inquiry.draft.v1';
+    const fields = ['name', 'email', 'phone', 'session', 'placement', 'size', 'color', 'availability', 'guest', 'idea', 'notes'];
+    let storage;
+    try {
+      storage = window.sessionStorage;
+      const saved = JSON.parse(storage.getItem(key));
+      if (saved) {
+        for (const name of fields) {
+          const field = form.elements.namedItem(name);
+          if (typeof saved[name] !== 'string') continue;
+          if (name === 'session' && new URLSearchParams(location.search).has('session')) continue;
+          if (field.options && ![...field.options].some(option => option.value === saved[name])) continue;
+          field.value = saved[name];
+        }
+        const state = getState();
+        updateForm(form, state);
+        if (saved.session === form.elements.namedItem('session').value) {
+          const first = form.elements.namedItem('first_choice');
+          if ([...first.options].some(option => option.value === saved.first_choice)) {
+            first.value = saved.first_choice;
+            populateTimes(form, state);
+            const backup = form.elements.namedItem('backup_choice');
+            if ([...backup.options].some(option => option.value === saved.backup_choice)) backup.value = saved.backup_choice;
+          }
+        }
+        clear.hidden = false;
+      }
+    } catch { /* The inquiry still works when browser storage is unavailable. */ }
+    function save() {
+      try {
+        const draft = Object.fromEntries([...fields, 'first_choice', 'backup_choice'].map(name => [name, form.elements.namedItem(name).value]));
+        storage.setItem(key, JSON.stringify(draft));
+        clear.hidden = false;
+      } catch { /* Browser storage may be disabled. */ }
+    }
+    form.addEventListener('input', save);
+    form.addEventListener('change', save);
+    clear.addEventListener('click', () => {
+      try { storage.removeItem(key); } catch { /* Storage is optional. */ }
+      form.reset();
+      form.elements.namedItem('session').value = 'unsure';
+      updateForm(form, getState(), true);
+      clear.hidden = true;
+      form.querySelector('[data-booking-status]').textContent = 'Draft cleared.';
+    });
+  }
   const forms = [...document.querySelectorAll('[data-booking-inquiry]')];
   forms.forEach(form => {
     updateForm(form, getState(), true);
@@ -238,6 +319,8 @@
       if (!dates.value) dates.value = 'December 2026';
       dates.previousElementSibling.textContent = 'Preferred December dates and times *';
     }
+    enableInquiryDraft(form);
+    enableInlinePolicies(form);
     form.elements.namedItem('session').addEventListener('change', () => updateForm(form, getState()));
     form.elements.namedItem('first_choice').addEventListener('change', () => populateTimes(form, getState()));
     form.querySelector('[data-booking-policy-link]').addEventListener('click', () => {

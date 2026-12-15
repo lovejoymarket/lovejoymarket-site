@@ -47,6 +47,10 @@
 
 
 <link rel="stylesheet" href="holiday-certificates.css?v=winter-glitter-v2"/><script src="holiday-certificates.js?v=winter-glitter-v2" defer></script>
+<style>
+.inquiry-policies summary { cursor: pointer; text-decoration: underline; font-weight: 700; padding-block: .5rem; }
+.inquiry-policies [data-policy-content] p { margin: .25rem 0 .85rem; line-height: 1.5; }
+</style>
 </head>
 <body class="tattoo-page flash-update-page">
 <div aria-hidden="true" class="star-rain"></div><div aria-hidden="true" class="ambient-stars"></div>
@@ -101,12 +105,17 @@
 <div class="booking-checks">
 <label><input type="checkbox" name="booking_acknowledged" value="yes" required/><span data-booking-payment-ack>I understand my appointment is confirmed once my tattoo and time are approved and my nonrefundable deposit is received. The deposit is applied toward my total.</span></label>
 <label><input type="checkbox" name="guests_acknowledged" value="yes" required/><span>I understand the one-guest maximum and the guidance for bringing children.</span></label>
-<p>Read the <a data-booking-policy-link href="tattoo-policies.html" target="_blank" rel="noopener">Tattoo Policies</a> before submitting.</p>
+<details class="inquiry-policies" data-inline-policies>
+<summary>Read the tattoo policies</summary>
+<div data-policy-content aria-live="polite"></div>
+<a data-booking-policy-link href="tattoo-policies.html" target="_blank" rel="noopener">Open the full policy page ↗</a>
+</details>
 <label><input type="checkbox" name="policies_acknowledged" value="yes" required disabled data-booking-policy-check/><span>I have read and agree to the tattoo policies.</span></label>
 <small data-booking-policy-note>Open the policies to enable the agreement checkbox.</small>
 </div>
 <div class="tattoo-attachment-note"><strong>Before sending:</strong><span>Attach your reference images and a clear placement photo to the email.</span></div>
 <div class="tattoo-form-actions"><button class="session-button" type="submit">Create my inquiry email ♡</button><button class="text-link" type="button" data-booking-copy>Copy inquiry instead</button></div>
+<button type="button" class="text-link" data-clear-draft hidden>Clear this draft</button>
 <p class="tattoo-form-status" data-booking-status role="status" aria-live="polite"></p>
 <p class="booking-note">This opens your email app. Add your photos and press send to email hello@lovejoymarket.co.</p>
 <div class="booking-payment" data-booking-payment hidden><strong data-booking-payment-title></strong><p data-booking-payment-copy></p><a class="session-button" data-booking-deposit target="_blank" rel="noopener">Pay session deposit ♡</a><p class="booking-note">Use the same name and email for your inquiry and payment. Your appointment is reserved once your tattoo and time are confirmed and your deposit is received.</p></div>
@@ -122,7 +131,7 @@
 <footer class="site-footer"><div class="site-shell footer-grid"><strong>LoveJoy Market</strong><div class="footer-small">lovejoymarket.co · hello@lovejoymarket.co · Fishers, Indiana</div></div></footer>
 <script src="site.js?v=20261128"></script>
 <script src="recuerdame.js?v=20261027-complete8" defer></script>
-<script src="tattoo-booking.js?v=20261215-cleanup" defer></script>
+<script src="tattoo-booking.js?v=20261215-inquiry" defer></script>
 </body>
 </html>
 
