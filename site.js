@@ -3008,6 +3008,17 @@ buildAmbientStars();
       if (popup) { popup.opener = null; event.preventDefault(); }
     }
   };
+  // Keep third-party JavaScript outside the document holding a gift link.
+  if (document.getElementById('gift')) {
+    const frame = document.createElement('iframe');
+    frame.title = 'Soft Girl, Regardless on Spotify';
+    frame.referrerPolicy = 'no-referrer';
+    frame.allow = 'encrypted-media';
+    frame.loading = 'lazy';
+    frame.src = 'https://open.spotify.com/embed/playlist/' + id + '?theme=0';
+    mount.replaceWith(frame);
+    return;
+  }
   const api = document.createElement('script');
   const fallback = () => { slot.remove(); link.textContent = 'Open playlist in Spotify ↗'; };
   const timeout = setTimeout(fallback,12000);

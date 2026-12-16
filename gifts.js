@@ -3,10 +3,11 @@
   const form = document.querySelector('[data-certificate]');
   const id = location.hash.slice(1);
   window.addEventListener('hashchange',()=>location.reload());
-  let hours;
+  let hours, digest;
   if (/^[a-f0-9]{48}$/.test(id) && window.crypto?.subtle) {
     const hash = await crypto.subtle.digest('SHA-256',new TextEncoder().encode(id));
-    hours = giftPool[Array.from(new Uint8Array(hash),b=>b.toString(16).padStart(2,'0')).join('')];
+    digest = Array.from(new Uint8Array(hash),b=>b.toString(16).padStart(2,'0')).join('');
+    hours = giftPool[digest];
   }
   if (!hours) {
     box.innerHTML='<h1>Lost the ribbon? ♡</h1><p>Open the full link from your gift email or <a href="holiday-certificates.html#inquiry">ask Jessie for help</a>.</p>';
@@ -19,6 +20,7 @@
   }
   if (form) {
     form.dataset.id=id;
+    form.dataset.draftKey=digest;
     form.dataset.hours=hours;
     box.innerHTML='<h1>Your '+hours+'-hour certificate ♡</h1><p>'+terms()+'</p><p>For one client only. <a href="holiday-certificates.html#certificate-policies">Certificate policies</a> apply. Jessie verifies every certificate before confirming.</p>';
     form.hidden=false;
