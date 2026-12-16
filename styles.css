@@ -5566,7 +5566,7 @@ body dialog.lj-policy [role=region] h3 {font-size:1.15rem!important}
       .market-primary-link, .event-cta-row a, .download-button) {
       font-size:1.5rem !important;letter-spacing:.035em !important;line-height:1.35 !important
     }
-    main :is(.currently-line,.holiday-notice span,.lore-links a,.holiday-price p,
+    main :is(.currently-line,.holiday-notice span,.lore-links a,.holiday-price p:not(.holiday-price-amount),
       .holiday-button,.holiday-text-link,.holiday-feature-copy p,.text-link,
       .view-all-line a,.focused-page-note a,.memorial-limits li,.what-card span) {
       font-size:.95rem !important;line-height:1.55 !important
@@ -5822,3 +5822,79 @@ body .module-card > .module-title {
     box-shadow:inset 3px 4px 7px #fff9,inset -5px -6px 12px #7466cf40!important;
   }
 }
+
+@layer lovejoyGlass {
+  .lj-forward {display:grid;place-items:center;min-height:100svh}
+  .lj-forward main {width:min(92%,34rem);text-align:center;padding:1.5rem;color:#fff8ec}
+  .lj-forward h1 {color:#07182c;padding:.5em}
+  .lj-forward .session-button {display:inline-block;padding:.75rem 1rem}
+  .site-shell.nav:has(.lj-find) {gap:clamp(.35rem,1.4vw,1.2rem)}
+  .site-shell.nav:has(.lj-find) .brand {margin-right:auto}
+  .lj-find,.lj-search button {
+    display:grid;place-items:center;flex:none;width:42px;height:42px;
+    padding:0;border:0;border-radius:50%;background:var(--lj-gel);
+    color:#07182c;font:26px/1 Verdana,sans-serif;box-shadow:var(--lj-puff);
+  }
+  .lj-search {
+    width:min(92vw,29rem);margin:auto;padding:1.2rem;border:0;
+    border-radius:var(--lj-round);background:var(--lj-frost),#fff8ec;
+    color:#07182c;box-shadow:var(--lj-halo);font:1rem/1.45 Verdana,sans-serif;
+  }
+  .lj-search::backdrop {background:#07182ccb;backdrop-filter:blur(6px)}
+  .lj-search header {display:flex;align-items:center;justify-content:space-between;gap:.5rem;font:700 2rem/1.15 Unique,sans-serif}
+  .lj-search input {width:100%;margin:1rem 0 .6rem;padding:.8rem;border:0;border-radius:1rem;background:#fffc;color:inherit;font:inherit}
+  .lj-search div {overscroll-behavior:contain;margin-top:.4rem;max-height:45dvh;overflow:auto;padding:6px}
+  .lj-search a {display:block;padding:.75rem;border-radius:1rem;color:inherit;text-decoration:none;min-height:44px}
+  .lj-search a:is(:focus-visible,:hover) {background:#ffbcdc}
+}
+
+@layer lovejoyGlass {
+  :is(.starcade-screen,.arcade-canvas-wrap,.glitterworm-screen,.arcade-card,.portal-card,.susan-board) {
+    border:0!important;
+    border-radius:1.5rem!important;
+    box-shadow:var(--lj-halo)!important;
+  }
+  :is(.starcade-screen,.arcade-canvas-wrap,.glitterworm-screen) {
+    background:var(--lj-glint),var(--lj-flakes),var(--lj-night)!important;
+  }
+  :is(.starcade-screen,.arcade-canvas-wrap,.glitterworm-screen) canvas,.next-piece-canvas {
+    image-rendering:auto!important;
+    border:0!important;
+    border-radius:.6rem!important;
+  }
+  :is(.desktop-game-controls,.worm-desktop-controls) button,.arcade-carousel-arrow {
+    background:var(--lj-gel)!important;
+    color:#07182c!important;
+    border:0!important;border-radius:999px!important;
+    box-shadow:var(--lj-puff)!important;
+  }
+}
+
+/* Crystal finish for the text club and game controls. */
+.lovejoy-text-popup {
+  border:0;border-radius:var(--lj-round);box-shadow:var(--lj-halo);
+  background:var(--lj-glint),var(--lj-flakes),var(--lj-frost),#e6f2ff99;
+  max-height:calc(100dvh - 40px);overflow-y:auto;overscroll-behavior:contain;
+}
+.lovejoy-text-popup::before {
+  background:var(--lj-gel);border:0;box-shadow:var(--lj-puff);padding-left:1.45rem;
+}
+.lovejoy-text-close,.lovejoy-text-cta {
+  border:0;border-radius:999px;background:var(--lj-gel);box-shadow:var(--lj-puff);
+}
+.lovejoy-text-close {background:var(--lj-glint),#fff8ec;right:12px;top:6px}
+.lovejoy-text-cta:is(:hover,:focus-visible) {background:var(--lj-night);box-shadow:var(--lj-puff)}
+.lovejoy-text-kicker,.lovejoy-text-title span,.lovejoy-text-fallback strong {color:#a60050}
+.lovejoy-text-fineprint {font: .8rem/1.45 Verdana,sans-serif;color:#233451}
+.lovejoy-text-later {font-size:.85rem;padding:.55rem;border:0}
+.susan-board {background:var(--lj-glint),var(--lj-flakes),var(--lj-frost)}
+.susan-heart-outline {stroke:#ffffff99;stroke-width:3px}
+.susan-seam {stroke:#ffffffaa}
+.susan-segment:not(.is-lit) {opacity:.46}
+.susan-hud span {border:0;border-radius:1rem;color:#07182c}
+.susan-start:not(:hover,:focus-visible) {background:var(--lj-night)}
+.holiday-price h3 button,.starcade-overlay button,.arcade-game-overlay button,.glitterworm-overlay button {
+  border:0!important;border-radius:999px!important;background:var(--lj-gel)!important;
+  color:#07182c!important;box-shadow:var(--lj-puff)!important;
+}
+.holiday-price h3 button[aria-pressed=true] {background:#07182c!important;color:#fff8ec!important}

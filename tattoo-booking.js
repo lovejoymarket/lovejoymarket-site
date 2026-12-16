@@ -216,7 +216,7 @@
       return;
     }
     form.querySelector('[data-booking-payment-title]').textContent = `Session deposit · $${info.deposit}`;
-    form.querySelector('[data-booking-payment-copy]').textContent = `Pay the matching Square deposit after I approve your idea and appointment time. Total: $${info.total}. Remaining balance: $${info.total - info.deposit}.`;
+    form.querySelector('[data-booking-payment-copy]').textContent = `Once I approve your design idea and time, your Square deposit makes it official ♡ Total: $${info.total}. Remaining balance: $${info.total - info.deposit}.`;
     const link = form.querySelector('[data-booking-deposit]');
     link.href = REGULAR_DEPOSIT;
     link.hidden = false;

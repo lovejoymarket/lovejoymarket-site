@@ -42,7 +42,7 @@
       if(files.length+images.filter(x=>x.role===role).length>max){
         status.textContent='Too many photos. Remove a photo or choose fewer.';return;
       }
-      processing=true;lock();status.textContent='Preparing photos…';
+      processing=true;lock();status.textContent='Getting your photos ready…';
       try{
         for(const file of files){
           if(file.size>10000000||!['image/jpeg','image/png','image/webp'].includes(file.type)) throw Error();
@@ -64,7 +64,7 @@
           remove.onclick=()=>{if(!sending){images.splice(images.indexOf(photo),1);remove.remove();}};
           strip.append(remove);
         }
-        status.textContent=studioEndpoint?'Photos ready.':'Preview only. Attach these photos manually in your email app.';
+        status.textContent=studioEndpoint?'Photos ready ♡':'Preview only. Attach these photos manually in your email app.';
       }catch{status.textContent='Could not add every photo. Check previews and file limits or attach manually by email.';}
       finally{processing=false;lock();}
     };
@@ -140,7 +140,7 @@
         if(result.error==='busy'){status.textContent='That time is no longer open. Refresh availability and choose again.';return;}
         throw Error();
       }
-      done=true;status.textContent=application?'Application sent to Jessie ♡ Please wait for confirmation.':'Sent to Jessie ♡ This does not confirm an appointment.';
+      done=true;status.textContent=application?'Your application is with me ♡ Please wait for confirmation.':'I’ve got your note ♡ If you requested a date, please wait for my confirmation.';
     } catch {
       status.textContent='Delivery unconfirmed. Your details are still here. Check with Jessie before resending or use the email option and attach photos manually.';
     } finally {sending=false;lock();}

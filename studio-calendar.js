@@ -122,7 +122,7 @@
       const list=panel.querySelector('ul');
       list.replaceChildren();menu.parentNode.hidden=true;
       const visible=items.filter(e=>e.date.startsWith(m));
-      note.textContent=proposal?'Pick a proposed date ♡ Availability requires confirmation.':visible.length?'♡ Select a listed date to inquire.':'No confirmed dates this month.';
+      note.textContent=proposal?'Pick a proposed date ♡ Availability requires confirmation.':visible.length?'See a date you like? Tap it to ask me about it ♡':'No confirmed dates this month.';
       for(const e of visible){
         const li=document.createElement('li');
         li.textContent=[stamp(e.date),e.time,e.title,e.description].filter(Boolean).join(' · ');
@@ -180,7 +180,9 @@
       <p role="status"></p>
       <button type="button" data-refresh>Refresh availability</button>
       <div data-month hidden>
-        <p>Ice blue · Open  ♡  Pink · Limited  ♡  × Fully unavailable</p>
+        <p class="lj-key">
+          <span>Open</span><span>Limited</span><span>Unavailable</span>
+        </p>
         ${monthUI}
         <section class="lj-windows" hidden>
           <h3></h3>
@@ -406,7 +408,7 @@
         if(availability) message.textContent='Choose a session length above to see openings, or describe your availability below.';
         return;
       }
-      message.textContent='Choose a date for start times.';
+      message.textContent='Pick a day to see times ♡';
       taken={};
       const now=Date.now();
       for(const d of days){

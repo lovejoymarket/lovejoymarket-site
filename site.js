@@ -30,6 +30,38 @@ if (menuButton && menu) {
 }
 
 
+// Cache glossy tiles so the maze and falling blocks only paint gradients once per color and size.
+const jellyTiles=new Map();
+function drawGlint(ctx,x,y,r){
+  ctx.save();
+  ctx.fillStyle='#ffffffcb';
+  ctx.beginPath();ctx.ellipse(x,y,r*.32,r*.13,-.42,0,Math.PI*2);ctx.fill();
+  ctx.restore();
+}
+function drawJellyTile(ctx,x,y,size,color){
+  const key=size+':'+color;
+  let tile=jellyTiles.get(key);
+  if(!tile){
+    tile=document.createElement('canvas');
+    tile.width=tile.height=Math.ceil(size*2);
+    const c=tile.getContext('2d');
+    c.scale(2,2);
+    c.beginPath();
+    if(c.roundRect)c.roundRect(0,0,size,size,size*.3);
+    else c.rect(0,0,size,size);
+    c.fillStyle=color;c.fill();
+    const gloss=c.createLinearGradient(0,0,0,size);
+    gloss.addColorStop(0,'#ffffffc0');
+    gloss.addColorStop(.48,'#ffffff08');
+    gloss.addColorStop(.88,'#41083c55');
+    gloss.addColorStop(1,'#ffdbf0aa');
+    c.fillStyle=gloss;c.fill();
+    drawGlint(c,size*.29,size*.22,size*.58);
+    jellyTiles.set(key,tile);
+  }
+  ctx.drawImage(tile,x,y,size,size);
+}
+
 /* Starcade carousel helper.
    Standalone game pages remain active because they have no data-arcade-panel ancestor. */
 function lovejoyArcadeGameIsActive(node) {
@@ -804,49 +836,32 @@ runStarCascade();
   }
 
   function drawHeartTarget(x,y,phase) {
-    const cream = '#fff8ec';
-    const pink = '#ff2d8d';
-    const ink = '#07182c';
-
-    // chunky pixel heart
-    ctx.fillStyle = phase === 1 ? pink : cream;
-    ctx.fillRect(x+3, y+2, 5, 5);
-    ctx.fillRect(x+10, y+2, 5, 5);
-    ctx.fillRect(x+1, y+5, 16, 5);
-    ctx.fillRect(x+4, y+10, 10, 4);
-    ctx.fillRect(x+7, y+14, 4, 3);
-
-    // tiny dark center detail so cream hearts still read
-    if (phase === 2) {
-      ctx.fillStyle = ink;
-      ctx.fillRect(x+8, y+7, 2, 2);
-    }
+    ctx.save();
+    ctx.translate(x,y);
+    ctx.fillStyle=phase===1?'#ff2d8d':'#fff8ec';
+    ctx.beginPath();
+    ctx.moveTo(9,17);
+    ctx.bezierCurveTo(-7,5,5,-3,9,5);
+    ctx.bezierCurveTo(13,-3,25,5,9,17);
+    ctx.fill();
+    ctx.shadowBlur=0;
+    ctx.fillStyle=phase===2?'#07182c':'#ff86c2';
+    ctx.beginPath();ctx.arc(9,9,1.3,0,Math.PI*2);ctx.fill();
+    drawGlint(ctx,5,5,7);
+    ctx.restore();
   }
 
   function drawSmileyTarget(x,y,phase) {
-    const cream = '#fff8ec';
-    const pink = '#ff2d8d';
-    const ink = '#07182c';
-
-    // pixel face
-    ctx.fillStyle = phase === 1 ? pink : cream;
-    ctx.fillRect(x+3, y+1, 12, 2);
-    ctx.fillRect(x+1, y+3, 16, 10);
-    ctx.fillRect(x+3, y+13, 12, 2);
-
-    // eyes + smile
-    ctx.fillStyle = ink;
-    ctx.fillRect(x+5, y+5, 2, 2);
-    ctx.fillRect(x+11, y+5, 2, 2);
-    ctx.fillRect(x+5, y+10, 2, 1);
-    ctx.fillRect(x+7, y+11, 4, 1);
-    ctx.fillRect(x+11, y+10, 2, 1);
-
-    // little LoveJoy pink cheek/detail
-    if (phase === 2) {
-      ctx.fillStyle = pink;
-      ctx.fillRect(x+14, y+8, 2, 2);
+    ctx.fillStyle=phase===1?'#ff2d8d':'#fff8ec';
+    ctx.beginPath();ctx.arc(x+9,y+8,8,0,Math.PI*2);ctx.fill();
+    ctx.shadowBlur=0;
+    ctx.fillStyle=ctx.strokeStyle='#07182c';
+    for(const dx of [6,12]){
+      ctx.beginPath();ctx.arc(x+dx,y+7,1.1,0,Math.PI*2);ctx.fill();
     }
+    ctx.lineCap='round';ctx.lineWidth=1.4;
+    ctx.beginPath();ctx.arc(x+9,y+9,3.3,.25,Math.PI-.25);ctx.stroke();
+    drawGlint(ctx,x+6,y+3,7);
   }
 
   function drawLoveJoyTarget(x,y,phase) {
@@ -924,12 +939,13 @@ runStarCascade();
     ctx.shadowColor = '#fff8ec';
     ctx.shadowBlur = 9;
     ctx.fillStyle = '#fff8ec';
-    ctx.fillRect(player.x+10, player.y, 8, 4);
-    ctx.fillRect(player.x+6, player.y+4, 16, 4);
-    ctx.fillRect(player.x+2, player.y+8, 24, 4);
-    ctx.fillRect(player.x, player.y+12, 28, 4);
-    ctx.fillStyle = '#ff2d8d';
-    ctx.fillRect(player.x+11, player.y+6, 6, 6);
+    ctx.translate(player.x,player.y);
+    ctx.beginPath();ctx.moveTo(0,16);
+    ctx.quadraticCurveTo(13,-15,28,16);
+    ctx.quadraticCurveTo(14,12,0,16);ctx.fill();
+    ctx.fillStyle='#ff2d8d';
+    ctx.beginPath();ctx.arc(14,8,4,0,Math.PI*2);ctx.fill();
+    drawGlint(ctx,13,6,4);
     ctx.restore();
 
     // Tiny animated sparkle halo around the player.
@@ -1225,10 +1241,7 @@ runStarCascade();
 
   function drawCell(x,y,v,alpha=1, target=ctx, size=CELL) {
     target.globalAlpha=alpha;
-    target.fillStyle=colors[v] || '#ff2d8d';
-    target.fillRect(x*size+2,y*size+2,size-4,size-4);
-    target.strokeStyle='#07182c';
-    target.strokeRect(x*size+3,y*size+3,size-6,size-6);
+    drawJellyTile(target,x*size+2,y*size+2,size-4,colors[v] || '#ff2d8d');
     target.globalAlpha=1;
   }
 
@@ -1249,10 +1262,7 @@ runStarCascade();
     const s=22, ox=(nextCanvas.width-next.shape[0].length*s)/2, oy=(nextCanvas.height-next.shape.length*s)/2;
     next.shape.forEach((row,r)=>row.forEach((v,c)=>{
       if(!v)return;
-      nextCtx.fillStyle=colors[next.variant];
-      nextCtx.fillRect(ox+c*s+2,oy+r*s+2,s-4,s-4);
-      nextCtx.strokeStyle='#07182c';
-      nextCtx.strokeRect(ox+c*s+3,oy+r*s+3,s-6,s-6);
+      drawJellyTile(nextCtx,ox+c*s+2,oy+r*s+2,s-4,colors[next.variant]);
     }));
   }
 
@@ -1507,11 +1517,9 @@ runStarCascade();
     for(let y=0;y<maze.length;y++)for(let x=0;x<maze[y].length;x++){
       const px=x*TILE,py=y*TILE;
       if(maze[y][x]==='#'){
-        ctx.fillStyle='rgba(255,45,141,.22)';
-        ctx.fillRect(px+2,py+2,TILE-4,TILE-4);
-        ctx.strokeStyle='#ff2d8d';ctx.strokeRect(px+4,py+4,TILE-8,TILE-8);
+        drawJellyTile(ctx,px+2,py+2,TILE-4,'#ac347e');
       } else if(pellets.has(`${x},${y}`)){
-        ctx.fillStyle='#fff8ec';ctx.fillRect(px+TILE/2-1,py+TILE/2-1,3,3);
+        ctx.fillStyle='#fff8ec';ctx.beginPath();ctx.arc(px+TILE/2,py+TILE/2,1.7,0,2*Math.PI);ctx.fill();
       }
     }
     drawHeart(player.x*TILE+TILE/2,player.y*TILE+TILE/2,14);
@@ -2138,6 +2146,8 @@ runStarCascade();
       ctx.beginPath();
       ctx.arc(cx,cy,radius,0,Math.PI*2);
       ctx.fill();
+      ctx.shadowBlur=0;
+      drawGlint(ctx,cx-radius*.35,cy-radius*.58,radius);
       ctx.restore();
 
       if (index === 0) {
@@ -2430,14 +2440,14 @@ runStarCascade();
     <section class="lovejoy-text-popup" role="dialog" aria-modal="true" aria-labelledby="lovejoy-text-title" aria-describedby="lovejoy-text-copy">
       <button class="lovejoy-text-close" type="button" aria-label="Close text updates popup">×</button>
       <div class="lovejoy-text-inner">
-        <p class="lovejoy-text-kicker">don’t be the last to know 👀</p>
+        <p class="lovejoy-text-kicker">a little love for your lock screen ♡</p>
         <h2 class="lovejoy-text-title" id="lovejoy-text-title">Get the <span>LoveJoy</span> texts 💌</h2>
         <p class="lovejoy-text-copy" id="lovejoy-text-copy">Tattoo openings, market dates, events, drops + occasional LoveJoy nonsense, straight to your phone.</p>
         <div class="lovejoy-text-sparkles" aria-hidden="true">✦ ♡ ✦ ♡ ✦</div>
-        <a class="lovejoy-text-cta" href="${smsHref}">Text me the good stuff</a>
+        <a class="lovejoy-text-cta" href="${smsHref}">Text me the good stuff ♡</a>
         <p class="lovejoy-text-fallback">Or text <strong>${keyword}</strong> to <strong>${phoneDisplay}</strong>.</p>
         <p class="lovejoy-text-fineprint">Tap to open a pre-filled ${keyword} text. Square will ask you to confirm your subscription. Message &amp; data rates may apply. Reply STOP to opt out.</p>
-        <button class="lovejoy-text-later" type="button">maybe later, keep me mysterious</button>
+        <button class="lovejoy-text-later" type="button">Maybe later ♡</button>
       </div>
     </section>`;
 
@@ -2728,4 +2738,110 @@ runStarCascade();
   });
   const direct=Object.keys(policies).find(k=>k!=='application' && policies[k][1]===page && (k!=='gift'||location.hash==='#certificate-policies'));
   if(direct)review(direct);
+})();
+
+// Local page search. Only public destinations are indexed, never form data or gift IDs.
+(() => {
+  const nav=document.querySelector('.site-shell.nav');
+  if(!nav || document.body.classList.contains('lj-embedded'))return;
+  const pages=[
+    ['tattoo-inquiry','Book a tattoo','appointment calendar availability dates times inquiry scheduling openings'],
+    ['holiday-certificates','Tattoo gift certificates','gift card holiday buy purchase square present'],
+    ['tattoo-sessions','Tattoo sessions + pricing','cost deposit payment square rates'],
+    ['market','Market','vendors makers shopping'],
+    ['popups','Pop-ups + events','popups calendar dates'],
+    ['starcade','Starcade games','arcade play'],
+    ['starcade#starfall','Starfall'],
+    ['starcade#block-party','Block Party'],
+    ['starcade#heart-attack','Heart Attack'],
+    ['starcade#glitterworm','Glitterworm'],
+    ['starcade#susan','Susan'],
+    ['starcade#sun-sign','Guess my sign','quiz'],
+    ['holiday-certificates#inquiry','Help with a gift certificate','lost link redeem prepaid credit booking'],
+    ['merch','Merch shop','buy prints shirts stickers order pickup shipping'],
+    ['index#lovejoy-reviews','Guestbook','reviews survey feedback'],
+    ['tattoos','Tattoos','artist studio'],
+    ['tattoo-get-in-asap','Tattoo openings','last minute asap'],
+    ['tattoo-walkins','Walk-in Saturdays','walkins'],
+    ['tattoo-session-1hour','1 hour tattoo session','one pricing deposit'],
+    ['tattoo-session-3hour','3 hour tattoo session','three pricing deposit'],
+    ['tattoo-session-fullday','6 hour tattoo session','six full day pricing deposit'],
+    ['tattoo-policies','Tattoo policies','rules deposit cancellation'],
+    ['holiday-certificates#certificate-policies','Gift certificate policies','terms'],
+    ['tattoo-consent','Tattoo consent','form'],
+    ['tattoo-parties','Tattoo parties','party'],
+    ['tattoo-party-inquiry','Tattoo party inquiry','book party'],
+    ['tattoo-party-booking','Tattoo party pricing','deposit'],
+    ['tattoo-party-types','Tattoo party types'],
+    ['tattoo-party-policies','Tattoo party policies'],
+    ['gallery','Client gallery','photos submit'],
+    ['selected-work','Selected work','portfolio art tattoos'],
+    ['profile','Artist profile','Jessie Jessica'],
+    ['profile-future','Coming soon','future profile'],
+    ['about','About LoveJoy','contact email location Fishers'],
+    ['index','Home'],
+    ['lovejoy-archives','LoveJoy archives','past events'],
+    ['market-applications','Market applications','apply vendor'],
+    ['market-application-vendor','Vendor interest list','apply market booth'],
+    ['market-application-featured-artist','Featured artist application','apply'],
+    ['market-application-guest-tattoo','Guest tattoo artist application','apply'],
+    ['market-application-workshop','Workshop + space rental','application class'],
+    ['market-application-partner','Community partner application','collaboration'],
+    ['market-faq','Market FAQ','questions'],
+    ['market-policies','Vendor policies','market'],
+    ['market-submit','How to submit to the market'],
+    ['market-waitlist','Market waitlist'],
+    ['market-accepted-vendor','Accepted vendor logistics','market setup'],
+    ['events-private','Private event inquiry','book'],
+    ['events-collaborate','Pop-up collaboration inquiry','events'],
+    ['events-programming','Event programming'],
+    ['events-faq','Event FAQ','questions']
+  ];
+  const trigger=document.createElement('button');
+  trigger.type='button';
+  trigger.className='lj-find';
+  trigger.setAttribute('aria-label','Search LoveJoy');
+  trigger.setAttribute('aria-haspopup','dialog');
+  trigger.innerHTML='<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>';
+  nav.append(trigger);
+  const dialog=document.createElement('dialog');
+  dialog.className='lj-search';
+  dialog.setAttribute('aria-labelledby','lj-find-label');
+  dialog.innerHTML=`<header><label id="lj-find-label" for="lj-query">Find it at LoveJoy ♡</label>
+    <button type="button" aria-label="Close search">×</button></header>
+    <input autofocus type="search" id="lj-query" autocomplete="off" placeholder="Try gifts, booking or games">
+    <small role="status"></small><div></div>`;
+  document.body.append(dialog);
+  const field=dialog.querySelector('input'),list=dialog.querySelector('div');
+  const normalize=s=>s.toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
+  function update(){
+    const q=normalize(field.value);
+    const terms=q.split(' ');
+    const results=q?pages.filter(([,label,tags=''])=>{
+      const haystack=normalize(label+' '+tags);
+      return terms.every(term=>haystack.includes(term)||term.length>3&&term.endsWith('s')&&haystack.includes(term.slice(0,-1)));
+    }):pages.slice(0,6);
+    list.replaceChildren();
+    dialog.querySelector('small').textContent=!q?'Quick links':results.length?results.length+' found':'No match yet. Try one word, like “tattoo”.';
+    for(const [route,label] of results){
+      const [file,anchor]=route.split('#');
+      const link=document.createElement('a');
+      link.href=file+'.html'+(anchor?'#'+anchor:'');
+      link.textContent=label;
+      list.append(link);
+    }
+    list.scrollTop=0;
+  }
+  trigger.onclick=()=>{
+    if(menu?.classList.contains('open'))menuButton?.click();
+    field.value=''; update();dialog.showModal();field.focus();
+  };
+  dialog.querySelector('button').onclick=()=>dialog.close();
+  list.onclick=e=>{if(e.target.closest('a'))dialog.close();};
+  field.oninput=update;
+  dialog.onkeydown=e=>{
+    if(e.key==='Escape'){e.preventDefault();dialog.close();}
+    e.stopPropagation();
+    if(e.target===field && e.key==='Enter' && !e.isComposing)list.firstElementChild?.click();
+  };
 })();
