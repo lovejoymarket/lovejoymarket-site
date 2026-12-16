@@ -1,5 +1,5 @@
 
-/* SUSAN · refined heart memory game with actual lamp lenses */
+/* SUSAN · Jelly memory board */
 
 .susan-section {
   position: relative;
@@ -17,12 +17,9 @@
   width: min(100%, 560px);
   margin: 0 auto;
   padding: 16px;
-  border: 1px solid rgba(7,24,44,.24);
-  background:
-    radial-gradient(circle at 14% 12%, rgba(255,45,141,.08) 0 1px, transparent 2px),
-    radial-gradient(circle at 88% 18%, rgba(7,24,44,.06) 0 1px, transparent 2px),
-    linear-gradient(180deg,#fffdf9,#fff7ed);
-  box-shadow: 3px 3px 0 rgba(255,45,141,.10);
+  border-radius:var(--lj-round);
+  background:var(--lj-glint),var(--lj-flakes),linear-gradient(125deg,#a2dcff91,#ddf9ffb8,#ffcafa94);
+  box-shadow:var(--lj-halo);
   overflow: hidden;
 }
 
@@ -61,10 +58,10 @@
 .susan-hud span {
   min-width: 56px;
   padding: 5px 6px;
-  border: 1px solid rgba(7,24,44,.18);
+  box-shadow:var(--lj-puff);
   background: rgba(255,255,255,.74);
-  color: rgba(7,24,44,.56);
-  font: 800 .46rem/1 "Courier New",monospace;
+  color:var(--navy);
+  font: 800 .66rem/1 "Courier New",monospace;
   text-align: center;
 }
 
@@ -77,205 +74,66 @@
 
 /* Grid overlay keeps everything physically inside the game card. */
 .susan-board {
-  display: grid;
-  place-items: center;
-  width: min(100%,430px);
-  aspect-ratio: 400 / 360;
-  margin: 0 auto;
-  isolation: isolate;
-  contain: layout paint;
+  width:min(100%,430px);
+  aspect-ratio:1;
+  margin:1rem auto;
+  position:relative;
+  container-type:inline-size;
+  border-radius:50%;
+  background:radial-gradient(circle,#101934 61%,#51478b 64%,#161337 65%,transparent 66%),
+    conic-gradient(#e4ffff,#8679ea,#ffc9f7,#fff,#85edff,#57559e,#ffeaff,#94bfff,#e4ffff);
+  box-shadow:inset 0 3px 4px white,inset 0 -5px 7px #411969aa,0 9px 16px #27105c66;
 }
-
-.susan-board > * {
-  grid-area: 1 / 1;
-}
-
-.susan-heart-svg {
-  display: block;
-  width: 100%;
-  height: 100%;
-  overflow: visible;
-  pointer-events: none;
-  filter: drop-shadow(0 11px 18px rgba(7,24,44,.11));
-  z-index: 1;
-}
-
-.susan-segment {
-  opacity: .22;
-  transition: opacity .11s ease, filter .11s ease;
-}
-
-.susan-segment-a { fill:#ff2d8d; }
-.susan-segment-b { fill:#ff8bc1; }
-.susan-segment-c { fill:#9f7cff; }
-.susan-segment-d { fill:#ffd86a; }
-
-.susan-segment.is-lit {
-  opacity: .62;
-  filter: brightness(1.35) saturate(1.15);
-}
-
-/* The actual "bulb" inside each quadrant. */
-.susan-lamp {
-  opacity: .34;
-  transition: opacity .08s ease, filter .08s ease;
-  pointer-events: none;
-}
-
-.susan-lamp-a { color:#ff2d8d; }
-.susan-lamp-b { color:#ff8bc1; }
-.susan-lamp-c { color:#9f7cff; }
-.susan-lamp-d { color:#ffd86a; }
-
-.susan-lamp-halo {
-  fill: currentColor;
-  opacity: .08;
-}
-
-.susan-lamp-glass {
-  fill: rgba(255,248,236,.24);
-  stroke: rgba(255,255,255,.42);
-  stroke-width: 2;
-}
-
-.susan-lamp-core {
-  fill: #e6f2ff;
-  opacity: .18;
-}
-
-.susan-lamp-shine {
-  fill: #fff;
-  opacity: .26;
-}
-
-.susan-lamp.is-lit {
-  opacity: 1;
-  filter: url(#susan-lamp-glow);
-}
-
-.susan-lamp.is-lit .susan-lamp-halo {
-  opacity: .82;
-}
-
-.susan-lamp.is-lit .susan-lamp-glass {
-  fill: url(#susan-lamp-white);
-  stroke: #fff;
-  stroke-width: 3;
-}
-
-.susan-lamp.is-lit .susan-lamp-core {
-  fill: #fff;
-  opacity: 1;
-}
-
-.susan-lamp.is-lit .susan-lamp-shine {
-  opacity: 1;
-}
-
-.susan-heart-outline {
-  fill:none;
-  stroke:var(--navy);
-  stroke-width:5px;
-  stroke-linejoin:round;
-  pointer-events:none;
-}
-
-.susan-seam {
-  stroke:rgba(7,24,44,.64);
-  stroke-width:3px;
-  stroke-linecap:round;
-  pointer-events:none;
-}
-
-/* Native HTML buttons make taps reliable on iPhone. */
 .susan-hit-grid {
-  z-index: 2;
-  width: 100%;
-  height: 100%;
-  display:grid;
-  grid-template-columns:1fr 1fr;
-  grid-template-rows:1fr 1fr;
-  overflow:hidden;
-  clip-path: polygon(
-    50% 100%,
-    30% 79%,
-    13% 62%,
-    4% 47%,
-    0% 32%,
-    3% 18%,
-    13% 7%,
-    27% 1%,
-    39% 4%,
-    47% 14%,
-    50% 20%,
-    53% 14%,
-    61% 4%,
-    73% 1%,
-    87% 7%,
-    97% 18%,
-    100% 32%,
-    96% 47%,
-    87% 62%,
-    70% 79%
-  );
+  position:absolute;inset:5%;
+  display:grid;grid-template:1fr 1fr / 1fr 1fr;gap:2cqw;
 }
-
-.susan-hit-grid button {
-  min-width:0;
-  min-height:0;
-  margin:0;
-  padding:0;
-  border:0;
-  background:transparent;
-  cursor:pointer;
-  touch-action:manipulation;
-  -webkit-tap-highlight-color:transparent;
+.susan-board button {
+  appearance:none;display:grid;place-items:center;
+  border:0;padding:0;opacity:1;touch-action:manipulation;
+  transition:transform .12s,filter .1s;
 }
-
-.susan-hit-grid button:disabled {
-  cursor:default;
+.susan-segment {
+  position:relative;
+  color:var(--glow);
+  background:radial-gradient(ellipse 30% 12% at var(--x) 22%,#fff9,transparent),
+    var(--lj-flakes),radial-gradient(ellipse at 48% 42%,#fff8,transparent 62%),
+    linear-gradient(155deg,var(--glow),var(--ink) 82%,var(--glow));
+  box-shadow:inset 0 2px 3px white,inset 4px 5px 12px #fffa,inset -4px -6px 9px #14004070,
+    inset 0 -1px 3px white,0 0 2cqw color-mix(in srgb,currentColor 45%,transparent);
 }
-
-.susan-hit-grid button:focus-visible {
-  outline:4px solid rgba(255,255,255,.9);
-  outline-offset:-10px;
+.susan-segment:nth-child(1) {--glow:#51ffda;--ink:#009b78;--x:72%;border-radius:94% 6% 6% 6%}
+.susan-segment:nth-child(2) {--glow:#ff86cf;--ink:#f50061;--x:28%;border-radius:6% 94% 6% 6%}
+.susan-segment:nth-child(3) {--glow:#fff774;--ink:#ff881a;--x:33%;border-radius:6% 6% 6% 94%}
+.susan-segment:nth-child(4) {--glow:#63eaff;--ink:#3655fa;--x:66%;border-radius:6% 6% 94% 6%}
+.susan-segment::before {
+  content:"";position:absolute;inset:5%;border-radius:inherit;
+  box-shadow:inset 0 1cqw .65cqw #fffb,inset 0 -.6cqw .7cqw #fff6;
 }
-
-/* Center heart is part of the same CSS grid, not absolutely positioned. */
+.susan-segment span {
+  font: bold 12cqw/1 Georgia,serif;color:#fffefa;
+  text-shadow:0 1px 1px white,0 .8cqw .4cqw var(--ink),0 0 3cqw white;
+}
+.susan-segment.is-lit {
+  background:radial-gradient(circle,white 26%,var(--glow) 70%);
+  box-shadow:0 0 7cqw currentColor,inset 0 0 4cqw white;
+  transform:scale(.96);
+}
+.susan-segment.is-lit span {color:#161337;transform:scale(1.35)}
+.susan-board button:focus-visible {outline:4px solid navy;outline-offset:-9px}
+.susan-board button:enabled:hover {filter:brightness(1.09)}
 .susan-start {
-  z-index: 4;
-  place-self:center;
-  width: 25%;
-  aspect-ratio: 1 / .92;
-  display:grid;
-  place-items:center;
-  padding:0 6px 8px;
-  border:0;
-  background:rgba(7,24,44,.96);
-  color:var(--cream);
-  clip-path:polygon(
-    50% 100%,14% 65%,3% 48%,1% 30%,8% 15%,21% 5%,35% 3%,46% 10%,
-    50% 18%,54% 10%,65% 3%,79% 5%,92% 15%,99% 30%,97% 48%,86% 65%
-  );
-  font-family:var(--heading-font);
-  font-weight:800;
-  cursor:pointer;
-  touch-action:manipulation;
-  transition:background .12s ease,color .12s ease,filter .12s ease;
+  position:absolute;inset:33%;border-radius:50%;
+  background:radial-gradient(ellipse 46% 18% at 50% 16%,#ffffffe0,transparent),
+    var(--lj-flakes),radial-gradient(circle at 45% 35%,#62398e,#100f34 56%,#996bdd 68%,#fff);
+  box-shadow:0 0 0 2cqw #131331,0 2cqw 4cqw #100e39,inset 0 1px 4px white;
+  color:white;font:700 3.6cqw/1 Verdana,sans-serif;
 }
-
-.susan-start span {
-  font-size:clamp(.6rem,2.4vw,.9rem);
-  letter-spacing:.04em;
+.susan-start span::before {
+  content:"♥";display:block;font:11cqw/.96 Georgia,serif;
+  color:#ff77c7;text-shadow:0 -1px white,0 0 3cqw #ff2d8d;
 }
-
-.susan-start:hover,
-.susan-start:focus-visible {
-  background:var(--pink);
-  color:var(--navy);
-  filter:drop-shadow(0 0 13px rgba(255,45,141,.48));
-  outline:none;
-}
+.susan-board .susan-start:focus-visible {outline-color:white}
 
 .susan-status {
   min-height:1.4em;
@@ -332,9 +190,9 @@
   .susan-hud { grid-template-columns:repeat(3,1fr); }
   .susan-hud span { min-width:0; }
   .susan-board { width:min(100%,350px); }
-  .susan-start { width:27%; }
+
 }
 
 @media (prefers-reduced-motion:reduce) {
-  .susan-segment,.susan-lamp,.susan-start { transition:none; }
+  .susan-segment,.susan-start { transition:none; }
 }

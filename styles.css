@@ -5849,7 +5849,7 @@ body .module-card > .module-title {
 }
 
 @layer lovejoyGlass {
-  :is(.starcade-screen,.arcade-canvas-wrap,.glitterworm-screen,.arcade-card,.portal-card,.susan-board) {
+  :is(.starcade-screen,.arcade-canvas-wrap,.glitterworm-screen,.arcade-card,.portal-card) {
     border:0!important;
     border-radius:1.5rem!important;
     box-shadow:var(--lj-halo)!important;
@@ -5887,14 +5887,27 @@ body .module-card > .module-title {
 .lovejoy-text-kicker,.lovejoy-text-title span,.lovejoy-text-fallback strong {color:#a60050}
 .lovejoy-text-fineprint {font: .8rem/1.45 Verdana,sans-serif;color:#233451}
 .lovejoy-text-later {font-size:.85rem;padding:.55rem;border:0}
-.susan-board {background:var(--lj-glint),var(--lj-flakes),var(--lj-frost)}
-.susan-heart-outline {stroke:#ffffff99;stroke-width:3px}
-.susan-seam {stroke:#ffffffaa}
-.susan-segment:not(.is-lit) {opacity:.46}
 .susan-hud span {border:0;border-radius:1rem;color:#07182c}
-.susan-start:not(:hover,:focus-visible) {background:var(--lj-night)}
+
 .holiday-price h3 button,.starcade-overlay button,.arcade-game-overlay button,.glitterworm-overlay button {
   border:0!important;border-radius:999px!important;background:var(--lj-gel)!important;
   color:#07182c!important;box-shadow:var(--lj-puff)!important;
 }
 .holiday-price h3 button[aria-pressed=true] {background:#07182c!important;color:#fff8ec!important}
+@layer lovejoyGlass {
+  .lovejoy-text-overlay,dialog:is(.lj-policy,.lj-search,.lj-appointment)::backdrop {
+    background:#07182c50!important;
+    -webkit-backdrop-filter:blur(3px)!important;
+    backdrop-filter:blur(3px)!important;
+  }
+  .lovejoy-text-popup,dialog:is(.lj-search,.lj-appointment,.lj-policy) {
+    --glass-tint:linear-gradient(120deg,#bdeaff9e,#e4faffbc 48%,#efc1ff96);
+    background:var(--lj-glint),var(--lj-flakes),var(--glass-tint)!important;
+    -webkit-backdrop-filter:blur(13px) saturate(160%)!important;
+    backdrop-filter:blur(13px) saturate(160%)!important;
+  }
+  dialog.lj-policy[open] {--glass-tint:linear-gradient(135deg,#31205cc9,#07182cce)}
+  .lj-policy [role=region] {background:#e6f2ffcf!important}
+  body.lj-embedded {background:transparent!important}
+  .lj-embedded .lj-inquiry {background:var(--lj-glint),#e6f2ff47!important}
+}
