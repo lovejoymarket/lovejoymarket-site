@@ -288,8 +288,13 @@ body { isolation:isolate }
 .event-post h2 { margin: 0 0 5px; color: var(--pink); font-size: 1.25rem; }
 .event-post p { margin: 0 0 7px; font-size: 0.86rem; }
 .friend-count { margin: 0 0 10px !important; color: rgba(17,17,17,.72); }
-.top-eight-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 9px 8px; }
+.top-eight-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
 .friend-card { text-decoration: none; text-align: center; display: grid; gap: 4px; color: var(--navy); }
+.top-eight-grid .friend-card { min-width:0; align-content:start; overflow-wrap:anywhere; }
+.top-eight-grid .friend-pic { width:100%; min-width:0; }
+@supports (grid-template-rows:subgrid) {
+  .top-eight-grid .friend-card { grid-row:span 3; grid-template-rows:subgrid; }
+}
 .friend-name { color: var(--pink); font-weight: 900; font-size: 0.76rem; min-height: 30px; display:flex; align-items:end; justify-content:center; }
 .friend-pic {
   aspect-ratio: 1 / 1;
@@ -372,7 +377,7 @@ body { isolation:isolate }
   .profile-left { grid-template-columns: 1fr 1fr; align-items: start; }
   .profile-photo-card, .music-card { grid-column: span 2; }
   .module-title { font-size: 0.86rem; }
-  .top-eight-grid { grid-template-columns: repeat(4, 1fr); gap: 7px 5px; }
+  .top-eight-grid { gap: 8px; }
   .friend-name { font-size: 0.68rem; min-height: 26px; }
   .friend-card small { font-size: 0.62rem; }
 }
@@ -384,7 +389,7 @@ body { isolation:isolate }
   .details-list > div { grid-template-columns: 74px 1fr; }
   .event-post { grid-template-columns: 66px 1fr; gap: 9px; }
   .event-date strong { font-size: 1.7rem; }
-  .top-eight-grid { grid-template-columns: repeat(4, 1fr); }
+
   .friend-pic { font-size: 1.25rem; }
   .comment-row { grid-template-columns: 40px 1fr; }
   .comment-icon { width:40px;height:40px; }
