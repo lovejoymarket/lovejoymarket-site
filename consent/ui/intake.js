@@ -87,6 +87,7 @@ function upload(node,key){
   preview.hidden=true;preview.alt='Selected identification preview';
   feedback.setAttribute('role','status');
   const remove=()=>{
+    if(files[key])invalidateSignatures();
     input.value='';delete files[key];preview.removeAttribute('src');preview.hidden=true;
     feedback.textContent='';changed();
   };
@@ -121,6 +122,7 @@ function upload(node,key){
   };
 }
 function section(k){
+  if(['guardian_signature','guardian_date','guardian_intent'].includes(k))return '7 · Sign your name';
   if(k.startsWith('guardian')||['authority','contact','relationship'].includes(k))return '3 · Parent or legal guardian';
   if(k==='client_id'||k.startsWith('id_'))return '2 · Identification';
   if(/^(med|screen)/.test(k))return '4 · Medical conditions and health screening';
@@ -130,7 +132,7 @@ function section(k){
   return '1 · Client and appointment';
 }
 function build(){
-  for(const key of ['first','last','booking',...Object.keys(fields).filter(k=>!['first','last','booking','intent','release'].includes(k)),'release']){
+  for(const key of ['dob','first','last','booking',...Object.keys(fields).filter(k=>!['dob','first','last','booking','intent','release'].includes(k)),'release']){
     if(key==='client_signature')add('intent');
     add(key);
   }
@@ -143,6 +145,7 @@ function build(){
       make(group,'summary',title);
       group.open=true;
       if(title.startsWith('1'))make(group,'p').id='age';
+      if(title.startsWith('7'))make(group,'p','Changing an answer clears signatures. Please sign after reviewing your answers.');
       if(title.startsWith('3'))make(group,'p','Remote consent alone does not authorize tattooing a minor. Bring your ID and proof of guardianship and attend in person.');
       if(title.startsWith('4'))make(group,'p','Please answer each question. Jessie reviews any concerns privately.');
       if(title.startsWith('5'))make(group,'p','Contact Jessie before initialing anything you don’t understand. Initial each statement separately.');
@@ -198,7 +201,16 @@ function changed(){
   $('dl').replaceChildren();
   err.textContent='';
   const years=age(session.day), minor=years!==null&&years<18;
-  $('#age').textContent=years===null?'':'Age at appointment · '+years+(age(session.today)<18?' · Currently under 18. Please speak with Jessie.':'');
+  const now=age(session.today);
+  const message=now===null||now>120?'Enter your date of birth to continue.':
+    now<18&&!minor?'Please sign on or after your 18th birthday. Ask Jessie for a new code if needed.':
+    minor&&!session.minorAllowed?'Please contact Jessie with your parent or legal guardian before completing paperwork.':'';
+  $('#age').setAttribute('role','status');
+  $('#age').textContent=message||'Age at appointment · '+years;
+  for(const [title,group] of Object.entries(groups)){
+    group.hidden=!title.startsWith('1')&&(!!message||(title.startsWith('3')&&!minor));
+  }
+  $('#review').disabled=!!message;
   const follow=Object.keys(nodes).some(k=>/^(med_|screen_)/.test(k)&&value(k)==='yes');
   let n=0,total=0;
   for(const [k,node] of Object.entries(nodes)){
@@ -213,12 +225,22 @@ function changed(){
     node.hidden=hide;
     if(!hide&&node.dataset.when!=='optional'){total++;if(value(k))n++;}
   }
-  groups['3 · Parent or legal guardian'].hidden=!minor;
+
   $('progress').value=Math.floor(100*n/total);
   $('#percent').textContent=$('progress').value+'%';
 }
-form.oninput=changed;
+function invalidateSignatures(){
+  if(!Object.keys(pads).length)return;
+  for(const key of Object.keys(pads))inputs[key].resetPad();
+  inputs.intent.checked=inputs.guardian_intent.checked=false;
+  $('#status').textContent='Answers changed. Please review and sign again.';
+}
+form.oninput=e=>{
+  if(![inputs.intent,inputs.guardian_intent,inputs.client_date,inputs.guardian_date].includes(e.target))invalidateSignatures();
+  changed();
+};
 function collect(){
+  if($('#review').disabled)return;
   const data={},bad=[];
   for(const [k,node] of Object.entries(nodes)){
     if(node.hidden)continue;
@@ -248,6 +270,7 @@ $('#review').onclick=()=>{
     make(dl,'dt',k==='session_total'?'Total sessions':fields[k]?.label||fields['screen_yes_'+k.slice(-1)]?.label||'Photo permission');
     make(dl,'dd',files[k]?'File selected':pads[k]?'Signature captured':v===true?'Acknowledged':v||'—');
   }
+  $('#status').textContent='';
   $('#summary').hidden=false;$('#summary').scrollIntoView();
 };
 form.onsubmit=async e=>{

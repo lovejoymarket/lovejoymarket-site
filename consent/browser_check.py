@@ -18,6 +18,16 @@ with sync_playwright() as pw:
         page.fill('#token',s.issue(str(day)))
         page.click('#begin')
         page.wait_for_selector('#review')
+        assert page.is_disabled('#review') and not page.is_visible('input[type=file]')
+        page.evaluate('''()=>{
+          const original=session;
+          session={today:'2026-02-28',day:'2026-03-02',minorAllowed:true};
+          inputs.dob.value='2008-03-01';changed();
+          if(!document.querySelector('#review').disabled||inputs.client_id.offsetWidth)throw Error('birthday gate');
+          session.minorAllowed=false;inputs.dob.value='2010-01-01';changed();
+          if(!document.querySelector('#review').disabled||inputs.client_id.offsetWidth)throw Error('minor gate');
+          session=original;
+        }''')
         data=sample(minor)
         page.evaluate("""d=>{
          inputs.dob.value=d.dob;form.elements.med_0.value="yes";changed();
@@ -29,6 +39,10 @@ with sync_playwright() as pw:
          }
          changed();
         }""",data)
+        if os.getenv('SAMPLE_OUT'):
+            page.locator('details').first.scroll_into_view_if_needed()
+            page.evaluate("document.querySelector('details').scrollIntoView()")
+            page.screenshot(path=os.path.join(os.environ['SAMPLE_OUT'],f'intake-{w}.png'))
         for file in page.locator('input[type=file]:visible').all():
             file.set_input_files({'name':'test.png','mimeType':'image/png','buffer':base64.b64decode(fake().split(',')[1])})
         for j,c in enumerate(page.locator('canvas:visible').all()):
@@ -50,9 +64,25 @@ with sync_playwright() as pw:
         print(w,page.locator('#error').text_content(),page.evaluate('document.body.scrollWidth'))
         assert page.evaluate('document.body.scrollWidth<=innerWidth')
         if not page.is_visible("#summary"):print(page.evaluate("Object.keys(inputs).filter(k=>inputs[k].getAttribute('aria-invalid')==='true')"));raise AssertionError
+        if w==768:
+            page.fill('input[autocomplete=given-name]','Corrected')
+            assert page.evaluate("!Object.keys(pads).length&&!inputs.intent.checked") and not page.is_visible('#summary')
+            page.fill('input[autocomplete=given-name]',data['first'])
+            page.evaluate("inputs.intent.click()")
+            c.scroll_into_view_if_needed()
+            rect=c.bounding_box()
+            page.mouse.move(rect['x']+10,rect['y']+10)
+            page.mouse.down()
+            page.mouse.move(rect['x']+170,rect['y']+55,steps=10)
+            page.mouse.up()
+            page.click('#review')
+            print('edit clears signature and permits re-signing',w)
         page.click('button[type=submit]')
         page.wait_for_selector('#done')
-        print('success',w)
+        with page.expect_download() as wait:
+            page.click('#download')
+        assert wait.value.path().read_bytes().startswith(b'%PDF-')
+        print('submitted and downloaded',w)
         page.close()
     b.close()
 server.should_exit=True

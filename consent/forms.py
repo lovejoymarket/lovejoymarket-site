@@ -59,6 +59,7 @@ def validate(data,appointment,today):
     day=date.fromisoformat(appointment)
     require(dob<today<=day and age(dob,today)<=120 and data['appointment_date']==appointment)
     minor=age(dob,day)<18
+    require(minor or age(dob,today)>=18)
     active={'always','optional'}
     if minor: active.add('minor')
     else: active.add('adult')

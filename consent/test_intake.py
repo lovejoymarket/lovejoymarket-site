@@ -63,6 +63,13 @@ class Tests(unittest.TestCase):
         self.assertEqual(age(date(2008,3,1),date(2026,3,1)),18)
         self.assertEqual(image(fake(fmt='PDF'))[0],'pdf')
         self.assertEqual(image(fake(fmt='JPEG'))[0],'jpg')
+    def test_birthday(self):
+        d=sample(False)
+        d.update(dob='2008-03-01',appointment_date='2026-03-02',id_expiration='2027-01-01',client_date='2026-02-28')
+        with self.assertRaises(ValueError):validate(d,d['appointment_date'],date(2026,2,28))
+        d['client_date']='2026-03-01'
+        validate(d,d['appointment_date'],date(2026,3,1))
+
     def test_recovery(self):
         token=s.issue(str(day))
         payload=dict(token=token,data=sample(True))

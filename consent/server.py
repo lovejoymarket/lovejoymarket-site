@@ -83,7 +83,7 @@ def process(action,body):
         today=datetime.now(ZONE).date().isoformat()
         if action=='start':
             require(row['state']=='invited')
-            return dict(day=row['day'],today=today,test=TEST)
+            return dict(day=row['day'],today=today,test=TEST,minorAllowed=TEST or os.getenv('CONSENT_MINORS')=='approved')
         if action=='copy':
             require(time.time()<row['stored']+900 and secrets.compare_digest(body['receipt'],row['receipt']))
             return Response(base64.b64decode(row['copy']),media_type='application/pdf',
