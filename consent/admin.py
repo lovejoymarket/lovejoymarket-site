@@ -9,11 +9,6 @@ def main(args):
     for key, in db.execute('select key from records').fetchall():
         row=load(key)
         require(row['mode']==os.getenv('CONSENT_MODE'))
-        if command=='purge-copies':
-            if 'copy' in row and time.time()>=row['stored']+900:
-                del row['copy']
-                save(key,row)
-            continue
         if command=='list':
             if 'timestamp' in row:row['local']=datetime.fromisoformat(row['timestamp']).astimezone(ZONE).isoformat()
             print(json.dumps({k:v for k,v in row.items() if k not in ['files','copy','proof','ids','receipt','email','invitee','reviews']}))
@@ -47,5 +42,5 @@ def main(args):
             save(key,row)
         else:raise ValueError('Unsupported operation')
         return
-    require(command in ['list','purge-copies'])
+    require(command=='list')
 if __name__=='__main__':main(sys.argv[1:])

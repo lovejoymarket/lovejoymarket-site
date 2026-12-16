@@ -58,7 +58,7 @@ def store(key,row):
         require(LIVE)
         row['location']=Drive().store(folders,files,row['ids'],lambda:save(key,row))
     row.update(state='Submitted - Pending Artist Review',stored=time.time(),admin='pending',client='pending',
-               copy=row['files'][row['filename']+'.pdf'],identification=True)
+               pdfHash=sha(files[row['filename']+'.pdf']),identification=True)
     del row['files']
     save(key,row)
 
@@ -86,7 +86,13 @@ def process(action,body):
             return dict(day=row['day'],today=today,test=TEST,minorAllowed=TEST or os.getenv('CONSENT_MINORS')=='approved')
         if action=='copy':
             require(time.time()<row['stored']+900 and secrets.compare_digest(body['receipt'],row['receipt']))
-            return Response(base64.b64decode(row['copy']),media_type='application/pdf',
+            if TEST:
+                content=(Path(row['location'])/(row['filename']+'.pdf')).read_bytes()
+                require(sha(content)==row['pdfHash'])
+            else:
+                require(LIVE)
+                content=Drive().signed_pdf(row)
+            return Response(content,media_type='application/pdf',
                             headers={'Content-Disposition':'attachment; filename="'+row['filename']+'.pdf"'})
         require(action=='submit')
         proof=sha(json.dumps(body['data'],sort_keys=True).encode())

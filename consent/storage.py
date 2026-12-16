@@ -11,7 +11,7 @@ class Drive:
         r.raise_for_status()
         self.headers={'Authorization':'Bearer '+r.json()['access_token']}
         self.root=os.environ['CONSENT_ROOT']
-        self.private(self.root)
+        require(self.private(self.root)['mimeType']=='application/vnd.google-apps.folder')
 
     def get(self,path,**params):
         r=requests.get('https://www.googleapis.com/drive/v3/'+path,headers=self.headers,params=params,timeout=15)
@@ -19,10 +19,23 @@ class Drive:
         return r.json()
 
     def private(self,key):
-        item=self.get('files/'+key,fields='ownedByMe,trashed,permissions(role,type),mimeType')
+        item=self.get('files/'+key,fields='parents,ownedByMe,trashed,permissions(role,type),mimeType')
         require(item['ownedByMe'] and not item['trashed'] and
                 item['permissions']==[{'role':'owner','type':'user'}])
         return item
+
+    def signed_pdf(self,row):
+        # Only server-recorded IDs. Never accept a file selector from the client.
+        parent=self.root
+        for key in ('folder0','folder1','folder2',row['filename']+'.pdf'):
+            file_id=row['ids'][key]
+            require(self.private(file_id)['parents']==[parent])
+            parent=file_id
+        response=requests.get('https://www.googleapis.com/drive/v3/files/'+file_id,
+                              params={'alt':'media'},headers=self.headers,timeout=20)
+        response.raise_for_status()
+        require(hashlib.sha256(response.content).hexdigest()==row['pdfHash'])
+        return response.content
 
     def create(self,meta,blob=None):
         url='https://www.googleapis.com/drive/v3/files'
@@ -68,6 +81,8 @@ class Drive:
         return 'https://drive.google.com/drive/folders/'+parent
 
 def notify(row,role):
+    if role=='admin':
+        require(row['location']=='https://drive.google.com/drive/folders/'+row['ids']['folder2'])
     admin='hello@lovejoymarket.co'
     msg=EmailMessage()
     msg['From']=admin
@@ -77,7 +92,7 @@ def notify(row,role):
     common='Paperwork received for '+day+'. Reference '+row['ref']+'. Pending artist review.'
     if role=='admin':
         msg['Subject']='New Tattoo Consent | '+row['name']+' | '+day
-        text=common+' Identification received. Guardian consent '+('received, verify in person' if row['minor'] else 'not required')+'. '+row['location']
+        text=common+' Identification received. Guardian consent '+('received, verify in person' if row['minor'] else 'not required')+'.\n\nOpen private paperwork while signed in to the studio Google account\n'+row['location']
     else:
         msg['Subject']='Paperwork? Handled. ♡'
         text=common+' Bring your valid government-issued ID. If under 18, your parent or guardian must attend with ID. This does not confirm an appointment or medical clearance. Download your signed copy on the confirmation screen within 15 minutes or request a copy in person.'

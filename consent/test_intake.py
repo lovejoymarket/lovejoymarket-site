@@ -82,6 +82,10 @@ class Tests(unittest.TestCase):
         self.assertTrue(s.process('copy',dict(token=token,receipt=r['receipt'])).body.startswith(b'%PDF'))
         with self.assertRaises(ValueError):s.process('submit',dict(token=token,data={}))
         row=s.load(key)
+        self.assertNotIn('copy',row)
+        self.assertNotIn('files',row)
+        with patch.object(s.time,'time',return_value=row['stored']+901), self.assertRaises(ValueError):
+            s.process('copy',dict(token=token,receipt=r['receipt']))
         self.assertEqual(row['client'],'simulated')
         self.assertEqual(len(list(Path(row['location']).iterdir())),4)
         with patch.object(s,'LIVE',True),patch.object(s,'notify',side_effect=OSError) as mock:
@@ -110,12 +114,31 @@ class Tests(unittest.TestCase):
         buf=io.BytesIO()
         im.save(buf,'PNG')
         with self.assertRaises(ValueError):image('data:,'+base64.b64encode(buf.getvalue()).decode(),True)
+    def test_private_download(self):
+        from storage import Drive
+        drive=Drive.__new__(Drive)
+        drive.root='root'
+        drive.headers={}
+        row=dict(ids=dict(folder0='year',folder1='month',folder2='record',**{'signed.pdf':'pdf','client_id.jpg':'id'}),
+                 filename='signed',pdfHash=sha(b'synthetic'))
+        parents={'year':'root','month':'year','record':'month','pdf':'record'}
+        with patch.object(drive,'private',side_effect=lambda k:dict(parents=[parents[k]])),patch('storage.requests.get') as get:
+            get.return_value.content=b'synthetic'
+            self.assertEqual(drive.signed_pdf(row),b'synthetic')
+            self.assertTrue(get.call_args.args[0].endswith('/pdf'))
+            get.return_value.content=b'other'
+            with self.assertRaises(ValueError):drive.signed_pdf(row)
+            parents['record']='moved'
+            with self.assertRaises(ValueError):drive.signed_pdf(row)
+            self.assertEqual(get.call_count,2)
+
     def test_notifications(self):
         from storage import notify
         with patch('storage.smtplib.SMTP_SSL') as smtp,patch.dict(os.environ,CONSENT_SMTP='example.org',CONSENT_SMTP_PASSWORD='dummy'):
             for role in ['admin','client']:
-                notify(dict(ref='test',name='Sample',day='2030-01-01',minor=True,email='a@example.org',location='PRIVATE'),role)
+                notify(dict(ref='test',name='Sample',day='2030-01-01',minor=True,email='a@example.org',location='https://drive.google.com/drive/folders/PRIVATE',ids={'folder2':'PRIVATE'}),role)
                 msg=smtp.return_value.__enter__.return_value.send_message.call_args.args[0]
                 self.assertEqual('PRIVATE' in msg.get_content(),role=='admin')
+                self.assertEqual(msg['To'],'hello@lovejoymarket.co' if role=='admin' else 'a@example.org')
                 self.assertFalse(msg.is_multipart())
 if __name__=='__main__':unittest.main()
