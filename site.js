@@ -2456,6 +2456,65 @@ runStarCascade();
 })();
 
 
+/* Three-question nonsense survey. Nothing leaves this page. */
+(() => {
+  const panel = document.getElementById('nonsense');
+  if (!panel) return;
+  const questions = [
+    ['Who gets the spare key?', 'A mall fountain', 'The prettiest pigeon', 'My other purse'],
+    ['What’s in your tiny purse?', 'One ravioli', 'A smaller purse', 'Evidence'],
+    ['Pick a scent for the moon.', 'Hot copier paper', 'Blue raspberry', 'Auntie’s car'],
+    ['Which snack knows too much?', 'String cheese', 'A single olive', 'The gas station egg'],
+    ['You own a mall now. What stays?', 'The carpet', 'One escalator', 'The ear piercing lady'],
+    ['What would you name a pet cloud?', 'Linda', 'Misdemeanor', 'Lil Mist Thing'],
+    ['Your flip phone rings. Who is it?', 'Me from Thursday', 'A very wet frog', 'My old away message'],
+    ['What belongs in a locket?', 'A tiny receipt', 'One googly eye', 'Emergency ranch'],
+    ['Where are we having prom?', 'The car wash', 'A carpet warehouse', 'Inside a snow globe'],
+    ['What’s your talent show act?', 'Crying on beat', 'Parallel parking', 'Guessing the yogurt'],
+    ['Pick a minor superpower.', 'Unpeel a banana', 'Speak fluent fax', 'Find the cold pillow'],
+    ['What’s the dress code at the DMV?', 'Full pageant', 'Matching windbreakers', 'Just add wings']
+  ];
+  const titles = ['Mall psychic', 'Fountain heiress', 'Prom chaperone', 'Licensed cloud stylist', 'Regional snack director', 'Hotline to the moon'];
+  const prompt = panel.querySelector('h2');
+  const choices = panel.querySelector('[data-choices]');
+  const shuffle = panel.querySelector('[data-shuffle]');
+  let deck = [], round, total;
+  function ask() {
+    if (!deck.length) {
+      deck = questions.slice();
+      for (let i=deck.length-1; i>0; i--) {
+        const j = Math.floor(Math.random()*(i+1));
+        [deck[i],deck[j]] = [deck[j],deck[i]];
+      }
+    }
+    const [question,...options] = deck.pop();
+    prompt.textContent = (round+1) + '/3 ♡ ' + question;
+    choices.replaceChildren();
+    options.forEach((option,i) => {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.textContent = option;
+      button.onclick = () => {
+        total += (round+1)*i + question.length;
+        if (++round < 3) ask();
+        else {
+          prompt.textContent = 'Your official title ♡ ' + titles[total % titles.length];
+          choices.textContent = 'Please update your résumé immediately.';
+        }
+        prompt.focus({preventScroll:true});
+      };
+      choices.append(button);
+    });
+  }
+  function restart() {
+    round = total = 0;
+    ask();
+  }
+  shuffle.onclick = () => { restart(); prompt.focus({preventScroll:true}); };
+  restart();
+  panel.hidden = false;
+})();
+
 /* Tiny useless tattoo survey */
 (() => {
   const select = document.querySelector('[data-weird-survey]');
@@ -2832,6 +2891,7 @@ runStarCascade();
     ['starcade#sun-sign','Guess my sign','quiz'],
     ['holiday-certificates#inquiry','Help with a gift certificate','lost link redeem prepaid credit booking'],
     ['merch','Merch shop','buy prints shirts stickers order pickup shipping'],
+    ['index#nonsense','Extremely Important Survey','random nonsense quiz games'],
     ['index#lovejoy-reviews','Guestbook','reviews survey feedback'],
     ['tattoos','Tattoos','artist studio'],
     ['tattoo-get-in-asap','Tattoo openings','last minute asap'],

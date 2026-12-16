@@ -183,7 +183,7 @@
 }
 
 @media (max-width:620px) {
-  .susan-machine { padding:13px 10px; box-shadow:none; }
+  .susan-machine { padding:13px 10px; }
   .susan-title-row { grid-template-columns:1fr; gap:8px; }
   .susan-heading { text-align:center; font-size:clamp(3rem,15vw,4.1rem); }
   .susan-tagline { text-align:center; }
