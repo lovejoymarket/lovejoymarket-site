@@ -25,16 +25,19 @@ function giftRecord_(props,id,hours){
   const map=JSON.parse(props.getProperty('GIFT_HEADERS'));
   const names=['id','hours','link','purchaser','paid','eligible','unused'].map(k=>map[k]);
   check_(new Set(names).size===names.length);
-  const headers=registry.getRange(1,1,1,registry.getLastColumn()).getValues()[0];
+  const headerRow=4, firstDataRow=headerRow+1;
+  const headers=registry.getRange(headerRow,1,1,registry.getLastColumn()).getValues()[0];
   const column=k=>{
     const i=headers.indexOf(map[k]);
     check_(map[k] && i>=0 && headers.lastIndexOf(map[k])===i);
     return i+1;
   };
-  const ids=registry.getRange(2,column('id'),registry.getLastRow()-1,1).getValues().flat();
+  const count=registry.getLastRow()-headerRow;
+  check_(count>0);
+  const ids=registry.getRange(firstDataRow,column('id'),count,1).getValues().flat();
   const index=ids.indexOf(id);
   check_(index>=0 && ids.lastIndexOf(id)===index);
-  const read=k=>registry.getRange(index+2,column(k)).getValue();
+  const read=k=>registry.getRange(firstDataRow+index,column(k)).getValue();
   const link='https://lovejoymarket.co/certificate-reveal.html#'+id;
   check_(Number(read('hours'))===hours && read('link')===link);
   const sheet=book.getSheetByName('Gift Delivery');
@@ -133,12 +136,8 @@ function checkGiftSender(){
 
 function giftContent_(record,f){
   const escape=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
-  const retail={1:100,3:250,6:500}[record.hours];
-  const details=record.hours+'-hour tattoo session · $'+retail+' regular value';
-  const terms=Date.now()<studio.credit ?
-    'Includes a 20-minute consultation. Complete by February 28, 2027. From March 1, only the unused amount paid becomes credit toward regular pricing.' :
-    'The original promotion has ended. Only the unused amount paid is credit toward regular tattoo pricing.';
-  const lines=['Hi '+f.first+' ♡ A gift from '+f.sender,f.message,details,terms].filter(Boolean);
+  // Keep the session and price behind the interactive reveal.
+  const lines=['Hi '+f.first+' ♡ A gift from '+f.sender,f.message].filter(Boolean);
   const greeting=lines.map(escape).join('\n\n').replace(/\n/g,'<br>');
   return {html:giftTemplate_.replace('{{link}}',record.link).replace('{{greeting}}',()=>greeting),
     text:lines.join('\n\n')+'\n\nUnwrap your gift ♡\n'+record.link+

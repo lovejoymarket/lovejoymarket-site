@@ -1,15 +1,15 @@
 # Certificate delivery · disabled by default
 
-This is a draft. Keep GIFT_MODE absent. The local tests use only invented certificates, an in-memory workbook and a fake Gmail service. They cannot deliver anything. Opening the gift does not redeem it. Issuance, payment verification and redemption stay manual. Never treat a link or a successful send as proof of payment.
+For new installations keep GIFT_MODE absent. Preserve existing deployment properties during maintenance. The local tests use only invented certificates, an in-memory workbook and a fake Gmail service. They cannot deliver anything. Opening the gift does not redeem it. Issuance, payment verification and redemption stay manual. Never treat a link or a successful send as proof of payment.
 
 ## After separate approval for account setup
 
 1. In the Google account that owns LoveJoy Studio, open Gmail settings → Accounts and Import → Send mail as. Check whether hello@lovejoymarket.co is already verified with an external Zoho SMTP relay. Otherwise add the address and complete Zoho's verification. Use the outgoing host listed for the mailbox in Zoho Mail settings (US smtp.zoho.com or smtppro.zoho.com), full address as username, SSL 465 or STARTTLS 587 and a Zoho app password if required. Enter it only in Gmail. Do not enable a different sender, change defaults or expose credentials to the site. If the existing plan disallows SMTP, Google lacks Gmail, the data center differs or relay settings are unavailable, stop. No upgrade is authorized.
 2. Save the current Apps Script code, manifest and deployment version privately. Run `node studio/build-gift.cjs > /tmp/LoveJoy-Code.gs` from the repository root. Replace Code.gs once with that complete bundle, including calendar rules, existing hashes, delivery code, email and GIF. Replace appsscript.json with the studio manifest. Retain existing properties. For a standard Cloud project enable Gmail API too. Run checkGiftSender as the deployment owner. Review gmail.send and gmail.settings.basic (Gmail settings access, including the ability to modify basic settings). The code only reads the verified alias and requires the Zoho relay. A successful check does not prove inbox delivery.
-3. Set private Script Properties GIFT_BOOK_ID to the existing spreadsheet ID and GIFT_HEADERS to JSON matching its exact row-one headers and typed values. Example only:
+3. Set private Script Properties GIFT_BOOK_ID to the existing spreadsheet ID and GIFT_HEADERS to JSON matching its exact row-4 headers and typed values. Certificate records begin on row 5. The separate Gift Delivery ledger still uses row 1 for headers. Example only:
 
 ```json
-{"id":"Certificate ID","hours":"Hours","link":"Gift link","purchaser":"Purchaser email","paid":"Payment status","paidValue":"Paid","unused":"Redeemed","unusedValue":false,"eligible":"Gift eligible","eligibleValue":true}
+{"id":"Certificate ID","hours":"Hours","link":"Gift link","purchaser":"Purchase email","paid":"Payment status","paidValue":"Paid","unused":"Redeemed","unusedValue":false,"eligible":"Gift eligible","eligibleValue":true}
 ```
 
 Use unique columns. Verify all six allocations against Square and confirm an explicit eligibility flag and unredeemed status before enabling. If the fields do not exist, obtain approval for the schema first. No field migration runs automatically. Never repurpose an ambiguous blank flag. Do not move or regenerate slots.
