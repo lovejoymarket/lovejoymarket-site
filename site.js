@@ -69,50 +69,30 @@ function lovejoyArcadeGameIsActive(node) {
   return !panel || panel.dataset.arcadeActive === 'true';
 }
 
-const starGlyphs = ['✦', '★', '✧'];
 const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
+// One quiet layer behind the page. Click bursts use a separate foreground layer.
 function buildAmbientStars() {
-  const layer = document.querySelector('.ambient-stars');
-  if (!layer) return;
-  const count = window.innerWidth < 700 ? 18 : 30;
-
-  for (let i = 0; i < count; i += 1) {
-    const star = document.createElement('span');
-    star.className = 'ambient-star';
-    star.textContent = starGlyphs[i % starGlyphs.length];
-    star.style.left = `${Math.random() * 98}%`;
-    star.style.top = `${Math.random() * 98}%`;
-    star.style.setProperty('--ambient-size', `${8 + Math.random() * 9}px`);
-    star.style.setProperty('--twinkle-speed', `${2.6 + Math.random() * 3.4}s`);
-    star.style.animationDelay = `${Math.random() * 3}s`;
-    layer.appendChild(star);
+  const layer = document.querySelector('.ambient-stars') || document.createElement('div');
+  if (!layer.isConnected) {
+    layer.className = 'ambient-stars';
+    layer.setAttribute('aria-hidden','true');
+    document.body.prepend(layer);
+  }
+  const glyphs = ['♥','✦','·','⋆','♡','✧','·','★'];
+  for (let i=0; i<20; i++) {
+    const stream = document.createElement('span');
+    const length = 5 + Math.floor(Math.random()*5);
+    const speed = 17 + Math.random()*13;
+    stream.textContent = Array.from({length}, () =>
+      glyphs[Math.floor(Math.random()*glyphs.length)]).join('\n');
+    stream.style.left = (2 + (i*61 % 96)) + '%';
+    stream.style.animationDuration = speed + 's';
+    stream.style.animationDelay = -speed*((i+Math.random())%7)/7 + 's';
+    layer.appendChild(stream);
   }
 }
-
-function runStarCascade() {
-  if (reduceMotion) return;
-  const layer = document.querySelector('.star-rain');
-  if (!layer) return;
-  const count = window.innerWidth < 700 ? 34 : 56;
-
-  for (let i = 0; i < count; i += 1) {
-    const star = document.createElement('span');
-    star.className = 'falling-star';
-    star.textContent = starGlyphs[Math.floor(Math.random() * starGlyphs.length)];
-    star.style.left = `${Math.random() * 100}%`;
-    star.style.setProperty('--star-size', `${9 + Math.random() * 13}px`);
-    star.style.setProperty('--fall-duration', `${2.7 + Math.random() * 2.4}s`);
-    star.style.setProperty('--fall-delay', `${Math.random() * 1.3}s`);
-    star.style.setProperty('--drift', `${-28 + Math.random() * 56}px`);
-    layer.appendChild(star);
-  }
-
-  window.setTimeout(() => layer.replaceChildren(), 6000);
-}
-
 buildAmbientStars();
-runStarCascade();
 
 
 /* LoveJoy Extremely Scientific Quiz */
@@ -2977,4 +2957,80 @@ runStarCascade();
     e.stopPropagation();
     if(e.target===field && e.key==='Enter' && !e.isComposing)list.firstElementChild?.click();
   };
+})();
+
+// One player per top-level page. Keep it out of the embedded appointment form.
+(() => {
+  if (window !== window.top || document.querySelector('.lj-player')) return;
+  const id = '2QO3gqVHrJfkumjNfnis8m';
+  const dock = document.createElement('aside');
+  dock.className = 'lj-player';
+  dock.setAttribute('aria-label', 'LoveJoy music');
+  dock.innerHTML = `
+    <button type="button" aria-controls="lj-music-panel" aria-label="Show music player">♫</button>
+    <div id="lj-music-panel">
+      <a href="https://open.spotify.com/playlist/${id}" target="_blank" rel="noopener">Soft Girl, Regardless ↗</a>
+      <div class="lj-track"><div></div></div>
+    </div>`;
+  document.body.append(dock);
+  const toggle = dock.querySelector('button');
+  const panel = dock.querySelector('#lj-music-panel');
+  const slot = dock.querySelector('.lj-track');
+  const mount = slot.firstElementChild;
+  const link = dock.querySelector('a');
+  const remember = (key,value) => {
+    try { sessionStorage.setItem('lj-music-'+key,value); } catch {}
+  };
+  const read = key => {
+    try { return sessionStorage.getItem('lj-music-'+key); } catch { return null; }
+  };
+  function expand(open) {
+    panel.hidden = !open;
+    toggle.textContent = open ? '−' : '♫';
+    toggle.setAttribute('aria-expanded',String(open));
+    toggle.setAttribute('aria-label',open ? 'Minimize music player' : 'Show music player');
+  }
+  expand(read('open') === 'true');
+  toggle.onclick = () => {
+    expand(panel.hidden);
+    remember('open',!panel.hidden);
+  };
+  dock.onkeydown = event => {
+    if (event.key === 'Escape') { expand(false); toggle.focus(); remember('open',false); }
+  };
+  let player;
+  link.title = 'Open Spotify separately for continuous listening and shuffle';
+  link.onclick = event => {
+    player?.pause();
+    remember('paused',true);
+    if (matchMedia('(min-width: 900px)').matches && !event.ctrlKey && !event.metaKey) {
+      const popup = window.open(link.href,'lovejoySpotify','popup,width=480,height=660');
+      if (popup) { popup.opener = null; event.preventDefault(); }
+    }
+  };
+  const api = document.createElement('script');
+  const fallback = () => { slot.remove(); link.textContent = 'Open playlist in Spotify ↗'; };
+  const timeout = setTimeout(fallback,12000);
+  window.onSpotifyIframeApiReady = spotify => {
+    if (!mount.isConnected) return;
+    try {
+      spotify.createController(mount,{uri:'spotify:playlist:'+id,width:'100%',height:80,theme:'dark'},controller => {
+        player = controller;
+        const frame = slot.querySelector('iframe');
+        if (frame) frame.title = 'Soft Girl, Regardless on Spotify';
+        let played = false;
+        controller.addListener('playback_update',({data}) => {
+          if (!data.isPaused) played = true;
+          if (played && !document.hidden) remember('paused',data.isPaused);
+        });
+        controller.addListener('ready',() => {
+          clearTimeout(timeout);
+          if (slot.isConnected && !document.hidden && read('paused') !== 'true') controller.play();
+        });
+      });
+    } catch { fallback(); }
+  };
+  api.src = 'https://open.spotify.com/embed/iframe-api/v1';
+  api.onerror = fallback;
+  document.head.appendChild(api);
 })();
