@@ -5576,3 +5576,28 @@ body dialog.lj-policy [role=region] h3 {font-size:1.15rem!important}
     }
   }
 }
+
+/* Only show possible studio start windows, never private calendar intervals. */
+.lj-calendar .lj-windows h3 {
+  font:700 1rem/1.4 Verdana,sans-serif!important;
+  color:#fff8ec!important;
+  margin:1rem auto .6rem;
+}
+.lj-windows [role=group] {
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(min(100%,11rem),1fr));
+  gap:.5rem;
+}
+.lj-calendar .lj-windows button {
+  background:#fff8ec!important;
+  color:#07182c!important;
+  font-variant-numeric:tabular-nums;
+  scroll-margin-top:6rem;
+}
+.lj-calendar .lj-windows button span {display:block;color:inherit!important;font-size:.88em}
+.lj-calendar .lj-windows button:disabled {background:#07182c!important;color:#fff8ec!important;border:1px dashed currentColor;opacity:.75}
+.lj-calendar .lj-windows button:is([aria-pressed=true],:enabled:hover) {background:#ff2d8d!important}
+@media (max-width:960px) {
+  .lj-windows [role=group] {grid-template-columns:repeat(2,minmax(0,1fr))}
+  .lj-calendar .lj-windows button {font-size:.88rem;padding:.6rem .15rem}
+}

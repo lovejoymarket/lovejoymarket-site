@@ -181,7 +181,10 @@
       <div data-month hidden>
         <p>Cream · Open  ♡  Pink · Limited</p>
         ${monthUI}
-        <p data-taken hidden></p>
+        <section class="lj-windows" hidden>
+          <h3></h3>
+          <div role="group" aria-label="Appointment windows in Eastern time"></div>
+        </section>
         <div data-picks hidden>
           <label>Requested start<select name="requested"></select></label>
           <label>Backup, optional<select name="alternate"></select></label>
@@ -224,6 +227,35 @@
       primary.required=!!selected;
       primary.disabled=backup.disabled=!selected;
     }
+    const windows=q('.lj-windows');
+    const clock=new Intl.DateTimeFormat('en-US',{timeZone:'America/Indiana/Indianapolis',hour:'numeric',minute:'2-digit'});
+    function showWindows(day){
+      const group=windows.querySelector('div');
+      group.replaceChildren();
+      windows.hidden=!day;
+      if(!day)return;
+      windows.querySelector('h3').textContent=stamp(day)+' · Eastern time';
+      const duration=(studio.hours[session.value]*60+studio.consult)*60000;
+      for(const t of [...slots[day],...taken[day]].sort((a,b)=>a-b)){
+        const button=document.createElement('button');
+        button.type='button';
+        button.dataset.start=t;
+        button.disabled=!slots[day].includes(t);
+        button.textContent=clock.format(t)+' – '+clock.format(t+duration);
+        const state=document.createElement('span');
+        state.textContent=button.disabled?'Unavailable':'Available';
+        button.append(state);
+        button.onclick=()=>{
+          primary.value=t;
+          primary.dispatchEvent(new Event('change',{bubbles:true}));
+        };
+        group.append(button);
+      }
+    }
+    function focusWindows(){
+      windows.querySelector('button:enabled')?.focus({preventScroll:true});
+      windows.scrollIntoView({block:'nearest'});
+    }
     function choose(day,keep=false){
       if(selected && !day){
         if(context==='gift')document.querySelector('[data-holiday-form]').elements.availability.value='';
@@ -231,9 +263,7 @@
       }
       selected=day;
       picks.hidden=!day;
-      const unavailable=q('[data-taken]');
-      unavailable.hidden=!taken?.[day]?.length;
-      unavailable.textContent=unavailable.hidden?'':'Unavailable starts · '+taken[day].map(t=>new Date(t).toLocaleTimeString('en-US',{timeZone:'America/Indiana/Indianapolis',hour:'numeric',minute:'2-digit'})).join(', ');
+      showWindows(day);
       const old=primary.value, alt=backup.value;
       primary.replaceChildren(new Option(day?'Choose a time · '+stamp(day):'Choose a date',''));
       for(const t of slots?.[day]||[]) primary.add(new Option(label(t),t));
@@ -242,6 +272,11 @@
       for(const button of grid.querySelectorAll('button')) button.setAttribute('aria-pressed',button.dataset.day===day);
     }
     function alternatives(old){
+      for(const button of windows.querySelectorAll('button:enabled')){
+        const active=button.dataset.start===primary.value;
+        button.setAttribute('aria-pressed',active);
+        button.firstElementChild.textContent=active?'♡ Selected':'Available';
+      }
       backup.replaceChildren(new Option('No backup',''));
       if(primary.value) for(const t of Object.values(slots).flat()){
         if(t!==+primary.value) backup.add(new Option(label(t),t));
@@ -273,17 +308,18 @@
       }
       draw(panel,months[index],d=>slots[d]?.length?(taken[d].length?'partial':'open'):'',d=>{
         if(context==='gift'){
-          choose(d);primary.focus();
+          choose(d);focusWindows();
           const inquiry=document.querySelector('[data-holiday-form]');
           inquiry.elements.availability.value=stamp(d)+' ET';
           inquiry.elements.session.selectedIndex=['1hour','3hour','fullday'].indexOf(session.value)+1;
           return;
         }
         if(outside){location.href='tattoo-inquiry.html?session='+session.value+'&day='+d+'#availability';return;}
-        choose(d);primary.focus();
+        choose(d);focusWindows();
       });
       choose(slots[selected]?.length?selected:'',true);
     }
+    let arrival=!!selected && location.hash==='#availability';
     async function load(){
       clearTimeout(expiry);
       refresh.disabled=true;
@@ -313,6 +349,8 @@
         message.textContent='Live times are unavailable. Send your preferred dates and I’ll check them personally.';
       } finally {
         refresh.hidden=!studioEndpoint;refresh.disabled=false;render();
+        if(arrival && selected)focusWindows();
+        arrival=false;
       }
     }
     prev.onclick=()=>{index--;render();};next.onclick=()=>{index++;render();};
