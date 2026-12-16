@@ -1,0 +1,56 @@
+.lj-calendar,.lj-gift,.lj-uploads {
+  --ink:#07182c;--rose:#ff2d8d;--paper:#fff8ec;
+  box-sizing:border-box;min-width:0;max-width:100%;grid-column:1/-1;
+  font-family:Arial,Verdana,sans-serif;line-height:1.5;overflow-wrap:anywhere;
+}
+.lj-calendar,.lj-gift {
+  position:relative;background:var(--ink);color:var(--paper);text-align:center;
+  margin:1.4rem auto;padding:clamp(.5rem,3vw,2rem);border:2px solid var(--rose);
+  border-radius:1.4rem;width:min(100%,42rem);
+}
+.lj-gift{overflow:hidden;width:min(94%,42rem);padding-block:3rem}
+.lj-gift h1,.lj-gift h2,.lj-gift p,.lj-calendar h2,.lj-calendar p,.lj-calendar summary,.lj-calendar label,.lj-calendar strong,.lj-calendar span,.lj-gift a:not(.session-button){color:var(--paper)!important}
+.lj-gift h1,.lj-gift h2,.lj-calendar h2{font:700 clamp(1.35rem,4vw,2.3rem)/1.2 Unique,sans-serif}
+.lj-gift article{margin:1rem auto;padding:1rem;border-block:2px dotted var(--rose)}
+.lj-gift i{position:absolute;top:46%;left:50%;color:var(--rose);font-size:1.7rem;pointer-events:none}
+.lj-gift i:nth-child(even){color:var(--paper)}
+.parcel{position:relative;margin:6rem auto 3rem;width:11rem;height:9rem;border-radius:.6rem;background:linear-gradient(90deg,#fff8ec 41%,#ff2d8d 41% 59%,#fff8ec 59%);box-shadow:0 0 45px #ff2d8d66;animation:floatGift 3s ease-in-out infinite}
+.parcel b{position:absolute;inset:-1rem -.6rem auto;height:2.4rem;background:inherit;border-radius:.5rem;box-shadow:0 6px 8px #07182c30}
+.parcel b:before,.parcel b:after{content:'';position:absolute;bottom:100%;right:50%;width:3rem;height:2rem;border:10px solid var(--rose);border-radius:60% 60% 0 60%;transform:rotate(14deg);transform-origin:bottom right}
+.parcel b:after{left:50%;transform:scaleX(-1) rotate(14deg);transform-origin:center;bottom:110%}
+.parcel span{position:absolute;top:32%;left:61%;color:var(--rose);font-size:3rem;transform:rotate(-15deg)}
+.parcel:after{content:'✦  ✧';position:absolute;left:-26%;top:-25%;color:var(--rose);font-size:1.6rem}
+.opening .parcel b{animation:openGift .75s forwards}
+@keyframes floatGift{50%{transform:translateY(-7px) rotate(-2deg)}}
+@keyframes openGift{to{transform:translate(4rem,-8rem) rotate(35deg);opacity:0}}
+.lj-nav{display:flex;align-items:center;justify-content:space-between;margin-top:1rem}
+.lj-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px;margin:1rem auto}
+.lj-calendar button,.lj-uploads button,.holiday-price h3 button,.lj-gift .session-button {
+  font:700 1rem Arial,sans-serif;cursor:pointer;background:#ff2d8d!important;color:#07182c!important;border:0;border-radius:.55rem;padding:.6em;min-height:42px;max-width:100%;
+}
+.lj-grid button{background:#fff8ec!important;padding:0;font-size:clamp(.75rem,2.4vw,1rem);min-width:0}
+.lj-calendar button:disabled{opacity:.55;cursor:default}
+.lj-calendar [aria-pressed=true],.holiday-price:has([aria-pressed=true]){outline:3px solid #ff2d8d;outline-offset:1px}
+.lj-calendar select,.lj-uploads input{max-width:100%;min-width:0;display:block;margin:.6rem auto}
+.lj-uploads{padding:1em 0;margin:1rem 0;border-block:2px dotted #ff2d8d}
+.lj-uploads img{display:block;width:76px;height:76px;object-fit:contain}
+.lj-uploads button{margin:.25rem}
+.lj-trap{position:absolute!important;left:-10000px!important;width:1px!important}
+.lj-calendar [hidden],.lj-gift [hidden],form[data-certificate][hidden]{display:none!important}
+:is(.lj-gift,.lj-calendar,.lj-uploads,.holiday-price) :focus-visible{outline:3px solid #ff2d8d;outline-offset:3px;box-shadow:0 0 0 3px #fff8ec}
+@media(prefers-reduced-motion:reduce){.parcel,.opening .parcel b{animation:none}}
+.lj-calendar a{color:#fff8ec!important;text-decoration:underline}
+.lj-calendar select{background:#fff8ec!important;color:#07182c!important;font:1rem Arial,sans-serif;padding:.5em;border-radius:.5em}
+.lj-calendar .lj-grid button{white-space:normal;letter-spacing:0;font-family:Arial,sans-serif}
+.lj-calendar ul{padding-inline:1rem;list-style:none}
+.lj-calendar summary{cursor:pointer}
+.lj-calendar :is(p,li,summary,label,span){font:1rem/1.5 Arial,sans-serif}
+.lj-calendar .lj-grid [aria-pressed=true]{background:#ff2d8d!important}
+@media(max-width:480px){.lj-grid button{font-size:.78rem;line-height:1.1}}
+
+.lj-nav button{min-width:44px}
+.lj-calendar .lj-nav strong{font:700 1.1rem Arial,sans-serif}
+.lj-calendar .lj-grid button:disabled{background:#d3d5da!important;opacity:.75}
+.lj-calendar .lj-grid button[aria-label$=" partial"]{background:#ffc9df!important}
+.lj-gift .session-button{display:inline-block}
+.lj-gift button.session-button{margin:1rem auto 0}

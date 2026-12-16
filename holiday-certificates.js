@@ -29,13 +29,13 @@
     booking: {
       label: 'Holiday certificate booking',
       headline: 'Let’s get you on the books.',
-      intro: 'Send me your Square order number and a few dates that work for you. Come in by February 28, 2027 to use your holiday tattoo time.',
+      intro: 'Open your gift email to request a date, or contact me below. Come in by February 28, 2027 to use your holiday tattoo time.',
       action: 'Book with your certificate'
     },
     credit: {
       label: 'Holiday certificate credit',
       headline: 'Put your credit toward your next tattoo.',
-      intro: 'The unused amount you paid is yours to put toward a tattoo at my regular prices. It also covers the deposit. Send me your order details and we’ll find a date.',
+      intro: 'The unused amount you paid is yours to put toward a tattoo at my regular prices. It also covers the deposit. Use your gift link or contact me below.',
       action: 'Book with your credit'
     }
   };
@@ -214,3 +214,20 @@ document.addEventListener('click', function(event) {
     setTimeout(() => spark.remove(), 700);
   }
 });
+
+document.querySelectorAll('.holiday-price').forEach(card=>{
+  const heading=card.querySelector('h3');
+  const pick=document.createElement('button');
+  pick.type='button';
+  pick.textContent=heading.textContent+' ♡';
+  pick.setAttribute('aria-pressed','false');
+  pick.onclick=()=>{
+    document.querySelectorAll('.holiday-price button').forEach(b=>b.setAttribute('aria-pressed',String(b===pick)));
+    const hours=card.querySelector('[data-holiday-buy]').dataset.holidayBuy;
+    const field=document.querySelector('[data-holiday-form] select[name=session]');
+    if(field) field.selectedIndex=['1','3','6'].indexOf(hours)+1;
+    document.querySelector('#lj-choice').textContent='Selected: '+hours+' hour'+(hours==='1'?'':'s')+'. Choose this length at Square when purchasing.';
+  };
+  heading.replaceChildren(pick);
+});
+document.querySelector('.holiday-prices')?.insertAdjacentHTML('afterend','<p id="lj-choice" role="status"></p>');

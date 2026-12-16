@@ -1,0 +1,146 @@
+// V8. Bundle with studio-rules.js and gift-pool.js. No sheet or event writes.
+function json_(obj) {
+  return ContentService.createTextOutput(JSON.stringify(obj)).setMimeType(ContentService.MimeType.JSON);
+}
+function check_(ok) { if (!ok) throw Error('invalid'); }
+function busy_(fresh) {
+  const id=PropertiesService.getScriptProperties().getProperty('STUDIO_CALENDAR_ID');
+  check_(id);
+  const cache=CacheService.getScriptCache();
+  const cached=cache.get('spring27');
+  if(!fresh && cached) return JSON.parse(cached);
+  const first=Date.parse(studio.first+'T00:00:00'+studio.offset(studio.first));
+  const last=Date.parse(studio.last+'T00:00:00'+studio.offset(studio.last))+86400000;
+  const result=Calendar.Freebusy.query({items:[{id:id}],timeMin:new Date(first).toISOString(),
+    timeMax:new Date(last).toISOString(),timeZone:'America/Indiana/Indianapolis'});
+  const calendar=result.calendars[id];
+  check_(calendar && !calendar.errors?.length && Array.isArray(calendar.busy));
+  const busy=calendar.busy.map(item=>{
+    const a=Math.max(first,Date.parse(item.start)),b=Math.min(last,Date.parse(item.end));
+    check_(a<b);return [a,b];
+  });
+  cache.put('spring27',JSON.stringify(busy),30);
+  return busy;
+}
+function doGet(){
+  try{return json_({ok:true,busy:busy_(false)});}
+  catch(e){return json_({ok:false});}
+}
+function hash_(s){
+  return Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256,s,Utilities.Charset.UTF_8)
+    .map(b=>('0'+(b&255).toString(16)).slice(-2)).join('');
+}
+function photos_(images,tattoo){
+  check_(Array.isArray(images) && images.length<=6);
+  const counts={reference:0,placement:0};
+  return images.map(({role,data})=>{
+    check_(role==='reference'||(tattoo&&role==='placement'));
+    check_(++counts[role]<=(role==='placement'?1:5));
+    check_(typeof data==='string' && data.length<=2800000 && data.length%4===0 && !/[^A-Za-z0-9+/=]/.test(data));
+    const bytes=Utilities.base64Decode(data);
+    check_(bytes.length>=100 && bytes.length<=2100000 && bytes[0]===-1 && bytes[1]===-40 &&
+      bytes[2]===-1 && bytes[bytes.length-2]===-1 && bytes[bytes.length-1]===-39);
+    // Browser canvas emits baseline JPEG. Require valid frame dimensions and scan.
+    let frame=false,scan=false;
+    const size=i=>(bytes[i]&255)*256+(bytes[i+1]&255);
+    for(let i=2;i<bytes.length-4;){
+      check_(bytes[i]===-1);
+      const marker=bytes[i+1]&255,len=size(i+2);
+      check_(len>=2 && i+2+len<bytes.length);
+      if(marker===192||marker===194){
+        check_(len>=11 && size(i+5)>0 && size(i+5)<=1920 && size(i+7)>0 && size(i+7)<=1920);
+        frame=true;
+      }
+      if(marker===218){scan=true;break;}
+      i+=len+2;
+    }
+    check_(frame && scan);
+    return Utilities.newBlob(bytes,'image/jpeg',role+'-'+counts[role]+'.jpg');
+  });
+}
+function verify_(kind,f){
+  const tattoo='name email session placement size availability guest idea booking_acknowledged guests_acknowledged policies_acknowledged';
+  const collab='name email collaboration_type role pitch budget acknowledgment';
+  const specs={
+    'tattoo-inquiry':['Traditional tattoo',tattoo],
+    'certificate-booking':['Certificate tattoo',tattoo+' certificate original_hours'],
+    'tattoo-party-inquiry':['Tattoo party','host_name email phone party_type preferred_date age_ack policy_ack'],
+    'holiday-certificates':['Certificate help','name email terms'],
+    'events-private':['Private event','name email event_type guests concept'],
+    'events-collaborate':['Collaboration',collab],
+    'market-application-partner':['Market partner',collab],
+    'market-application-vendor':['Market vendor','name business email offerings'],
+    gallery:['Gallery','name email type face permission']
+  };
+  check_(Object.prototype.hasOwnProperty.call(specs,kind) && !f.company_url);
+  const [title,keys]=specs[kind];
+  check_(JSON.stringify(f).length<=30000 && Object.keys(f).every(k=>/^[a-z_]{1,40}$/.test(k)&&typeof f[k]==='string'&&f[k].length<=8000));
+  function requireFields(keys){check_(keys.split(' ').every(k=>f[k]?.trim()));}
+  requireFields(keys);
+  check_(f.email.length<=200 && /^[^\s@,;<>]+@[^\s@,;<>]+\.[^\s@,;<>]+$/.test(f.email));
+  if(keys===collab){
+    check_(f.acknowledgment==='on');
+    f.collaboration_type.split(', ').forEach(branch=>{
+      check_(['event','project'].includes(branch));
+      requireFields(branch==='event'?'event_name event_type event_timing event_location event_role event_experience':'project_type project_timing project_location project_role project_deliverables project_usage');
+    });
+  }
+  if(kind==='gallery')check_(f.permission==='on');
+  if(kind==='holiday-certificates')check_(f.terms==='on');
+  if(kind==='tattoo-party-inquiry')check_(f.age_ack==='yes'&&f.policy_ack==='yes');
+  if(keys.startsWith(tattoo)){
+    const h=studio.hours[f.session];
+    check_(([1,3,6].includes(h)||f.session==='unsure') && ['none','adult','child'].includes(f.guest));
+    check_([f.booking_acknowledged,f.guests_acknowledged,f.policies_acknowledged].every(v=>v==='yes'));
+    if(kind==='certificate-booking'){
+      const hours=giftPool[hash_(f.certificate)];
+      check_(hours && hours===Number(f.original_hours) && (Date.now()>=studio.credit||hours===h));
+    }
+    check_(!f.alternate||f.requested && +f.alternate!==+f.requested);
+    if(f.requested){
+      const busy=busy_(true);
+      for(const stamp of [f.requested,f.alternate].filter(Boolean)){
+        const day=Utilities.formatDate(new Date(+stamp),'America/Indiana/Indianapolis','yyyy-MM-dd');
+        if(kind==='certificate-booking' && Date.now()<studio.credit && day>studio.promoLast)throw Error('busy');
+        if(!studio.starts(day,h,busy).includes(+stamp)) throw Error('busy');
+      }
+    }
+  }
+  return title;
+}
+function doPost(e){
+  const lock=LockService.getScriptLock();
+  try{
+    check_(e.postData.contents.length<=12100000 && e.contentLength<=12100000);
+    const {requestId,started,kind,fields:f,images}=JSON.parse(e.postData.contents);
+    check_(/^[a-f0-9-]{36}$/.test(requestId) && Number.isFinite(started) && Date.now()-started>=1500);
+    check_(lock.tryLock(3000));
+    const cache=CacheService.getScriptCache();
+    const key='sent-'+hash_(requestId+JSON.stringify(f));
+    if(cache.get(key))return json_({ok:true,requestId});
+    const rate='rate-'+hash_(String(f.email).toLowerCase());
+    const count=Number(cache.get(rate)||0),globalCount=Number(cache.get('total')||0);
+    check_(count<4 && globalCount<30 && MailApp.getRemainingDailyQuota()>0);
+    const title=verify_(kind,f);
+    const attachments=photos_(images,['tattoo-party-inquiry','tattoo-inquiry','certificate-booking'].includes(kind));
+    check_(kind!=='gallery'||attachments.length);
+    const lines=Object.keys(f).filter(k=>f[k]&&k!=='company_url').map(k=>{
+      const value=['requested','alternate'].includes(k)?Utilities.formatDate(new Date(+f[k]),'America/Indiana/Indianapolis','MMM d, yyyy h:mm a')+' ET':f[k];
+      return k.replace(/_/g,' ')+': '+value;
+    });
+    if(kind==='certificate-booking')lines.unshift('Verify payment and redemption privately. '+(Date.now()<studio.credit?'Promotional request':'Paid credit only'));
+    cache.put(rate,String(count+1),600);cache.put('total',String(globalCount+1),600);
+    MailApp.sendEmail({to:'hello@lovejoymarket.co',replyTo:f.email,subject:'LoveJoy | '+title+' inquiry',
+      body:lines.join('\n\n'),attachments});
+    cache.put(key,'yes',21600);
+    return json_({ok:true,requestId});
+  }catch(err){return json_({ok:false,error:err.message==='busy'?'busy':'unconfirmed'});}
+  finally{if(lock.hasLock())lock.releaseLock();}
+}
+
+// Run once in the Apps Script editor, never from the public web app.
+function authorizeStudio() {
+  busy_(true);
+  check_(MailApp.getRemainingDailyQuota()>0);
+  console.log('Calendar FreeBusy and email quota checks passed. No message sent.');
+}
