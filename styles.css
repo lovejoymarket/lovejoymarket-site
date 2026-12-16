@@ -5713,10 +5713,10 @@ body .module-card > .module-title {
       radial-gradient(ellipse 9% 5px at 86% 6px,#fffe,transparent),
       radial-gradient(ellipse 6px 34% at 5px 31%,#fffc,transparent),
       radial-gradient(ellipse 24% 6px at 65% calc(100% - 5px),#fff9,transparent);
-    --lj-frost: radial-gradient(ellipse at 98% 8%,#ffb6f777,transparent 53%),
-      linear-gradient(128deg,#a2dcffae,#ddf9ffce 44%,#e7cafeb8);
-    --lj-night: radial-gradient(ellipse at 4% 4%,#ff2d8d50,transparent 52%),
-      radial-gradient(ellipse at 95% 93%,#379ce452,transparent 55%),#07182cbe;
+    --lj-frost: radial-gradient(ellipse at 98% 8%,#ffb6f7ae,transparent 53%),
+      linear-gradient(128deg,#a2dcffdc,#ddf9ffef 44%,#e7caffe6);
+    --lj-night: radial-gradient(ellipse at 4% 4%,#ff2d8d70,transparent 52%),
+      radial-gradient(ellipse at 95% 93%,#379ce46e,transparent 55%),#07182ce8;
     --lj-gel: var(--lj-glint),var(--lj-flakes),
       radial-gradient(ellipse 80% 46% at 46% 7%,#ffffffa6,transparent),
       linear-gradient(177deg,#ff2d8d,#ffa6da 32%,#ff63ac 61%,#ff419e 80%,#ffa4f9);
@@ -5805,7 +5805,7 @@ body .module-card > .module-title {
   .lj-windows button:not(:hover,[aria-pressed=true]):nth-of-type(even) {background:#c8dcff66!important}
   .lj-calendar .lj-windows button:focus-visible {outline-offset:-5px!important}
   .lj-gift,.lj-calendar {
-    background:var(--lj-glint),radial-gradient(ellipse,#07182cc0 14%,#07182c70 59%,transparent 85%),
+    background:var(--lj-glint),radial-gradient(ellipse,#07182cda 14%,#07182c80 59%,transparent 85%),
       var(--lj-flakes),var(--lj-night)!important;
   }
   :is(.lj-gel,.session-button,.holiday-button,.lj-send,.lj-nav button,.lj-review,.market-primary-link) {
@@ -5817,7 +5817,7 @@ body .module-card > .module-title {
     box-shadow:inset 1px 3px 4px #fffc,inset -2px -5px 6px #6357b54a,0 2px 6px #75dbff40!important;
   }
   .lj-survey fieldset,.lj-gift article,.lj-uploads {
-    background:linear-gradient(130deg,#fff5,#dceeff66),var(--lj-flakes),#dcf3ff87!important;
+    background:linear-gradient(130deg,#fff8,#dceeff9c),var(--lj-flakes),#dcf3ffb8!important;
     border-radius:1.5rem!important;
     box-shadow:inset 3px 4px 7px #fff9,inset -5px -6px 12px #7466cf40!important;
   }
