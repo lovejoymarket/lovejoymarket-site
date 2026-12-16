@@ -5669,3 +5669,8 @@ body.home-page{background-color:#07182c;background-image:radial-gradient(ellipse
 .lj-review-entry h4{margin:0;color:#07182c;font-size:.87rem}
 .lj-review-entry .lj-review-stars{color:#b00050;font-weight:bold;letter-spacing:.1em}
 .lj-review-entry p{margin:.35rem 0;white-space:pre-wrap}
+
+/* Make pink the leading color, navy the framing color, and ice the readable surface. */
+body.home-page{background-color:#ff2d8d;background-image:radial-gradient(ellipse at 15% 0%,#ffb6db 0%,transparent 48%),radial-gradient(ellipse at 85% 45%,#a40950 0%,transparent 58%),repeating-linear-gradient(0deg,#ffffff0d 0 2px,#07182c08 2px 4px)}
+.home-page .site-header,.home-page .site-footer{background:#07182c}
+.home-page .module-card{border-color:#07182c;box-shadow:inset 0 0 0 1px #fff,0 3px 0 #07182c,0 0 10px #07182c33}
