@@ -30,6 +30,38 @@ if (menuButton && menu) {
 }
 
 
+// Cache glossy tiles so the maze and falling blocks only paint gradients once per color and size.
+const jellyTiles=new Map();
+function drawGlint(ctx,x,y,r){
+  ctx.save();
+  ctx.fillStyle='#ffffffcb';
+  ctx.beginPath();ctx.ellipse(x,y,r*.32,r*.13,-.42,0,Math.PI*2);ctx.fill();
+  ctx.restore();
+}
+function drawJellyTile(ctx,x,y,size,color){
+  const key=size+':'+color;
+  let tile=jellyTiles.get(key);
+  if(!tile){
+    tile=document.createElement('canvas');
+    tile.width=tile.height=Math.ceil(size*2);
+    const c=tile.getContext('2d');
+    c.scale(2,2);
+    c.beginPath();
+    if(c.roundRect)c.roundRect(0,0,size,size,size*.3);
+    else c.rect(0,0,size,size);
+    c.fillStyle=color;c.fill();
+    const gloss=c.createLinearGradient(0,0,0,size);
+    gloss.addColorStop(0,'#ffffffc0');
+    gloss.addColorStop(.48,'#ffffff08');
+    gloss.addColorStop(.88,'#41083c55');
+    gloss.addColorStop(1,'#ffdbf0aa');
+    c.fillStyle=gloss;c.fill();
+    drawGlint(c,size*.29,size*.22,size*.58);
+    jellyTiles.set(key,tile);
+  }
+  ctx.drawImage(tile,x,y,size,size);
+}
+
 /* Starcade carousel helper.
    Standalone game pages remain active because they have no data-arcade-panel ancestor. */
 function lovejoyArcadeGameIsActive(node) {
@@ -603,9 +635,9 @@ runStarCascade();
   let bullets = [];
   let sparkles = [];
   let enemies = [];
-  let enemyDir = 1;
-  let enemySpeed = .35;
-  let lastFire = 0;
+  let waveTime, nextDive, shots, shield, triple, cooldown;
+  let gesturePointerId = null;
+  const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
   let lastFrame = 0;
 
   function getHigh() {
@@ -634,32 +666,90 @@ runStarCascade();
     player = { x: W/2 - 14, y: H - 38, w: 28, h: 16, speed: 3.7 };
     bullets = [];
     sparkles = [];
-    enemyDir = 1;
-    enemySpeed = .35;
+    keys.clear();
+    gesturePointerId = null;
+    shield = triple = cooldown = 0;
     makeWave();
     updateHud();
     refreshHigh();
   }
 
+  const bonusWave = () => wave % 4 === 0;
+  const twin = () => player.w > 28;
+
+  function setTwin(enabled) {
+    const center = player.x + player.w/2;
+    player.w = enabled ? 60 : 28;
+    player.x = Math.max(8, Math.min(W-player.w-8, center-player.w/2));
+  }
+
   function makeWave() {
+    waveTime = 0;
+    nextDive = 2700;
+    shots = [];
+    bullets = [];
     enemies = [];
-    const rows = Math.min(3 + Math.floor((wave-1)/2), 5);
-    const cols = W >= 400 ? 8 : 7;
-    const spacing = W >= 400 ? 45 : 38;
-    const startX = W >= 400 ? 31 : 28;
-    for (let row = 0; row < rows; row += 1) {
-      for (let col = 0; col < cols; col += 1) {
+    const rows = bonusWave() ? 2 : Math.min(3 + Math.floor((wave-1)/2), 5);
+    for (let row=0; row<rows; row++) {
+      for (let col=0; col<8; col++) {
+        const offset = col-3.5;
+        const bend = [0, 3.5-Math.abs(offset), Math.abs(offset)][(wave-1)%3];
+        const delay = row*225 + Math.floor(col/2)*110;
         enemies.push({
-          x: startX + col * spacing,
-          y: 46 + row * 30,
-          w: 18,
-          h: 17,
-          alive: true,
-          phase: (row + col) % 3
+          x:-30, y:-30, w:18, h:17, alive:true, phase:(row+col)%3,
+          homeX:W/2-9+offset*44, homeY:42+row*32+bend*14,
+          side:col%2 ? 1 : -1, delay, dive:null
         });
       }
     }
-    enemySpeed = .32 + (wave-1) * .08;
+    moveFormation(0);
+  }
+
+  function moveFormation(dt) {
+    const speed = Math.min(2,1+(wave-1)*.09);
+    const sway = Math.sin(waveTime*.0011*speed)*28;
+    for (const e of enemies) {
+      if (!e.alive) continue;
+      const x = e.homeX+sway;
+      const y = e.homeY+Math.sin(waveTime*.002+e.homeX*.012)*6;
+      if (bonusWave()) {
+        const age = Math.max(0,waveTime-e.delay);
+        e.x = x;
+        e.y = e.homeY + 60 + 54*Math.sin(age*.003+e.homeX*.014) - Math.max(0,1-age/900)*250;
+        continue;
+      }
+      const d = e.dive;
+      if (d) {
+        d.age += dt;
+        // A warning ring precedes each dive. Lock the target before descending.
+        if (d.age < 520) continue;
+        const t = (d.age-520)/d.duration;
+        if (t < 1) {
+          e.x = d.x+(d.aim-d.x)*t+Math.sin(t*Math.PI*2)*d.curve;
+          e.y = d.y+(H+20-d.y)*t*t;
+          if (!d.fired && t>.28) {
+            d.fired = true;
+            shots.push({x:e.x+6,y:e.y+16,w:6,h:10,vx:(d.aim-e.x)/1800,vy:.17+.028*speed});
+          }
+          continue;
+        }
+        e.dive = null;
+        e.delay = waveTime;
+      }
+      const entry = Math.min(1,Math.max(0,(waveTime-e.delay)/1000));
+      e.x = x + (1-entry)**2*(W/2+e.side*225-x) + e.side*42*Math.sin(entry*Math.PI*2)*(1-entry);
+      e.y = y-(1-entry)**2*(y+30)+Math.sin(entry*Math.PI)*64;
+    }
+    if (!bonusWave() && waveTime >= nextDive) {
+      const ready = enemies.filter(e=>e.alive && !e.dive && waveTime-e.delay>=1000);
+      const count = wave%3===0 && ready.length>1 ? 2 : 1;
+      for(let i=0;i<count && ready.length;i++){
+        const e=ready.splice(Math.floor(Math.random()*ready.length),1)[0];
+        const aim = Math.max(36,Math.min(W-54,player.x+player.w/2-9+(i ? e.side*75 : 0)));
+        e.dive={age:-i*350,x:e.x,y:e.y,aim,curve:e.x<W/2?30:-30,duration:2050/speed};
+      }
+      nextDive=waveTime+Math.max(1050,2250/speed);
+    }
   }
 
   function updateHud() {
@@ -674,13 +764,15 @@ runStarCascade();
   }
 
   function fire() {
-    const now = performance.now();
-    if (!running || now - lastFire < 220) return;
-    lastFire = now;
-    const muzzleX = player.x + player.w/2;
-    const muzzleY = player.y - 7;
-    bullets.push({ x: muzzleX - 2, y: muzzleY - 1, w: 4, h: 10 });
-    spawnSparkles(muzzleX, muzzleY, 5, .9);
+    if (!running || cooldown>0) return;
+    cooldown = (triple>0 ? 145 : 190) - Math.min(50, (wave-1)*8);
+    for (const offset of twin() ? [14,46] : [14]) {
+      const x=player.x+offset, y=player.y-8;
+      for(const vx of triple>0 ? [-.18,0,.18] : [0]){
+        bullets.push({x:x-2,y,w:4,h:10,vx});
+      }
+      spawnSparkles(x,y,4,.9);
+    }
   }
 
   function rects(a,b) {
@@ -688,6 +780,7 @@ runStarCascade();
   }
 
   function spawnSparkles(x, y, count=10, energy=1) {
+    if(reduceMotion.matches) return;
     for (let i = 0; i < count; i += 1) {
       const angle = Math.random() * Math.PI * 2;
       const speed = (.25 + Math.random() * 1.5) * energy;
@@ -741,112 +834,93 @@ runStarCascade();
   }
 
   function hitPlayer() {
-    lives -= 1;
+    if (twin()) setTwin(false);
+    else lives -= 1;
     updateHud();
     if (lives <= 0) {
       endGame('GAME OVER, BABE');
       return true;
     }
-    enemies.forEach((enemy) => { enemy.y -= 42; });
+    shield=1800;
+    triple=0;
+    shots=[];
+    spawnSparkles(player.x+14,player.y,22,1.6);
     return false;
   }
 
   function update(dt) {
+    waveTime+=dt;
+    cooldown-=dt;
+    shield=Math.max(0,shield-dt);
+    triple=Math.max(0,triple-dt);
     const move = player.speed * (dt/16.67);
     if (keys.has('ArrowLeft') || keys.has('a') || keys.has('A')) player.x -= move;
     if (keys.has('ArrowRight') || keys.has('d') || keys.has('D')) player.x += move;
     player.x = Math.max(8, Math.min(W-player.w-8, player.x));
-
-    bullets.forEach((b) => b.y -= 5.5 * (dt/16.67));
-    bullets = bullets.filter((b) => b.y + b.h > 0);
+    if(keys.has(' ') || gesturePointerId!==null) fire();
     updateSparkles(dt);
+    moveFormation(dt);
 
-    let left = Infinity, right = -Infinity;
-    enemies.forEach((e) => {
-      if (!e.alive) return;
-      left = Math.min(left, e.x);
-      right = Math.max(right, e.x + e.w);
-    });
-
-    if ((right >= W-9 && enemyDir > 0) || (left <= 9 && enemyDir < 0)) {
-      enemyDir *= -1;
-      enemies.forEach((e) => { if (e.alive) e.y += 10; });
-    }
-
-    enemies.forEach((e) => {
-      if (!e.alive) return;
-      e.x += enemyDir * enemySpeed * (dt/16.67);
-      if (e.y + e.h >= player.y) {
-        if (hitPlayer()) return;
-      }
-    });
-
-    bullets.forEach((b) => {
-      enemies.forEach((e) => {
-        if (!e.alive) return;
-        if (rects(b,e)) {
-          spawnSparkles(e.x + e.w/2, e.y + e.h/2, 15, 1.35);
-          e.alive = false;
-          b.y = -99;
-          score += 10;
-          updateHud();
-        }
-      });
-    });
-    bullets = bullets.filter((b) => b.y > -20);
-
-    if (enemies.every((e) => !e.alive)) {
-      wave += 1;
-      score += 50;
+    for (const b of bullets) {
+      b.y-=.46*dt;
+      b.x+=b.vx*dt;
+      const e=enemies.find(e=>e.alive && e.y>=0 && rects(b,e));
+      if(!e)continue;
+      const diving=e.dive && e.dive.age>=520;
+      if(diving) triple=4600;
+      spawnSparkles(e.x+9,e.y+8,diving?32:15,diving?2:1.35);
+      e.alive=false;
+      b.spent=true;
+      score+=bonusWave()?30:diving?40:10;
       updateHud();
+    }
+    bullets=bullets.filter(b=>!b.spent && b.y+b.h>0 && b.x>-4 && b.x<W);
+    for(const b of shots){b.x+=b.vx*dt;b.y+=b.vy*dt;}
+    shots=shots.filter(b=>b.y<H);
+    if(!shield && (shots.some(b=>rects(player,b)) ||
+       enemies.some(e=>e.alive && e.dive && rects(player,e)))){
+      if(hitPlayer())return;
+    }
+    const cleared = enemies.every(e=>!e.alive);
+    if (cleared || (bonusWave() && waveTime>=10000)) {
+      if (cleared) {
+        score += bonusWave() ? 500 : 50;
+        setTwin(true);
+        spawnSparkles(player.x+30,player.y,30,2);
+      }
+      wave++;
       makeWave();
+      updateHud();
     }
   }
 
   function drawHeartTarget(x,y,phase) {
-    const cream = '#fff8ec';
-    const pink = '#ff2d8d';
-    const ink = '#07182c';
-
-    // chunky pixel heart
-    ctx.fillStyle = phase === 1 ? pink : cream;
-    ctx.fillRect(x+3, y+2, 5, 5);
-    ctx.fillRect(x+10, y+2, 5, 5);
-    ctx.fillRect(x+1, y+5, 16, 5);
-    ctx.fillRect(x+4, y+10, 10, 4);
-    ctx.fillRect(x+7, y+14, 4, 3);
-
-    // tiny dark center detail so cream hearts still read
-    if (phase === 2) {
-      ctx.fillStyle = ink;
-      ctx.fillRect(x+8, y+7, 2, 2);
-    }
+    ctx.save();
+    ctx.translate(x,y);
+    ctx.fillStyle=phase===1?'#ff2d8d':'#fff8ec';
+    ctx.beginPath();
+    ctx.moveTo(9,17);
+    ctx.bezierCurveTo(-7,5,5,-3,9,5);
+    ctx.bezierCurveTo(13,-3,25,5,9,17);
+    ctx.fill();
+    ctx.shadowBlur=0;
+    ctx.fillStyle=phase===2?'#07182c':'#ff86c2';
+    ctx.beginPath();ctx.arc(9,9,1.3,0,Math.PI*2);ctx.fill();
+    drawGlint(ctx,5,5,7);
+    ctx.restore();
   }
 
   function drawSmileyTarget(x,y,phase) {
-    const cream = '#fff8ec';
-    const pink = '#ff2d8d';
-    const ink = '#07182c';
-
-    // pixel face
-    ctx.fillStyle = phase === 1 ? pink : cream;
-    ctx.fillRect(x+3, y+1, 12, 2);
-    ctx.fillRect(x+1, y+3, 16, 10);
-    ctx.fillRect(x+3, y+13, 12, 2);
-
-    // eyes + smile
-    ctx.fillStyle = ink;
-    ctx.fillRect(x+5, y+5, 2, 2);
-    ctx.fillRect(x+11, y+5, 2, 2);
-    ctx.fillRect(x+5, y+10, 2, 1);
-    ctx.fillRect(x+7, y+11, 4, 1);
-    ctx.fillRect(x+11, y+10, 2, 1);
-
-    // little LoveJoy pink cheek/detail
-    if (phase === 2) {
-      ctx.fillStyle = pink;
-      ctx.fillRect(x+14, y+8, 2, 2);
+    ctx.fillStyle=phase===1?'#ff2d8d':'#fff8ec';
+    ctx.beginPath();ctx.arc(x+9,y+8,8,0,Math.PI*2);ctx.fill();
+    ctx.shadowBlur=0;
+    ctx.fillStyle=ctx.strokeStyle='#07182c';
+    for(const dx of [6,12]){
+      ctx.beginPath();ctx.arc(x+dx,y+7,1.1,0,Math.PI*2);ctx.fill();
     }
+    ctx.lineCap='round';ctx.lineWidth=1.4;
+    ctx.beginPath();ctx.arc(x+9,y+9,3.3,.25,Math.PI-.25);ctx.stroke();
+    drawGlint(ctx,x+6,y+3,7);
   }
 
   function drawLoveJoyTarget(x,y,phase) {
@@ -898,8 +972,36 @@ runStarCascade();
     }
 
     enemies.forEach((e) => {
-      if (e.alive) drawLoveJoyTarget(e.x,e.y,e.phase);
+      if(!e.alive) return;
+      if(e.dive){
+        ctx.save();
+        ctx.strokeStyle='#ffdf72';
+        ctx.lineWidth=2;
+        ctx.beginPath();
+        ctx.arc(e.x+9,e.y+8,e.dive.age<520?16:12,0,Math.PI*2);
+        ctx.stroke();
+        ctx.restore();
+      }
+      drawLoveJoyTarget(e.x,e.y,e.phase);
     });
+
+    ctx.save();
+    ctx.fillStyle='#ffdf72';
+    for(const b of shots){
+      ctx.beginPath();ctx.ellipse(b.x+3,b.y+5,3,5,0,0,Math.PI*2);ctx.fill();
+    }
+    if(shield){
+      ctx.strokeStyle='#92f3ff';
+      ctx.lineWidth=2;
+      ctx.beginPath();ctx.ellipse(player.x+player.w/2,player.y+8,player.w/2+8,22,0,0,Math.PI*2);ctx.stroke();
+    }
+    ctx.textAlign='center';
+    ctx.font='bold 14px Verdana, sans-serif';
+    const banner = bonusWave() ? '✦ BONUS · '+Math.ceil((10000-waveTime)/1000)+'s · PERFECT +500 ✦'
+      : waveTime<1500 ? '♡ WAVE '+wave+(twin()?' · TWIN SHIPS':'')+(wave%3===0?' · DOUBLE DIVE':'')
+      : triple ? '✦ '+(twin()?'SIX':'TRIPLE')+' SHOT  '+(triple/1000).toFixed(1)+'s ✦' : '';
+    ctx.fillText(banner,W/2,21);
+    ctx.restore();
 
     // Sparkly laser shots.
     bullets.forEach((b, i) => {
@@ -919,18 +1021,24 @@ runStarCascade();
       drawTinySparkle(s.x, s.y, s.size * Math.max(.45,s.life), s.life, s.pink);
     });
 
-    // Ship with a soft cream glow.
-    ctx.save();
-    ctx.shadowColor = '#fff8ec';
-    ctx.shadowBlur = 9;
-    ctx.fillStyle = '#fff8ec';
-    ctx.fillRect(player.x+10, player.y, 8, 4);
-    ctx.fillRect(player.x+6, player.y+4, 16, 4);
-    ctx.fillRect(player.x+2, player.y+8, 24, 4);
-    ctx.fillRect(player.x, player.y+12, 28, 4);
-    ctx.fillStyle = '#ff2d8d';
-    ctx.fillRect(player.x+11, player.y+6, 6, 6);
-    ctx.restore();
+    for (const offset of twin() ? [0,32] : [0]) {
+      ctx.save();
+      ctx.translate(player.x+offset,player.y);
+      const hull=ctx.createLinearGradient(0,0,0,17);
+      hull.addColorStop(0,'#fff');
+      hull.addColorStop(.42,offset?'#7defff':'#ff9ade');
+      hull.addColorStop(1,offset?'#5383ff':'#ff2d8d');
+      ctx.shadowColor=offset?'#70eaff':'#ff77c8';
+      ctx.shadowBlur=8;
+      ctx.fillStyle=hull;
+      ctx.beginPath();ctx.moveTo(0,16);
+      ctx.quadraticCurveTo(14,-17,28,16);
+      ctx.quadraticCurveTo(14,12,0,16);ctx.fill();
+      ctx.fillStyle='#fff8ec';
+      ctx.beginPath();ctx.arc(14,8,4,0,Math.PI*2);ctx.fill();
+      drawGlint(ctx,12,5,5);
+      ctx.restore();
+    }
 
     // Tiny animated sparkle halo around the player.
     for (let i=0;i<3;i+=1) {
@@ -950,7 +1058,9 @@ runStarCascade();
 
   function loop(ts) {
     if (!running) return;
-    if (!lovejoyArcadeGameIsActive(canvas)) {
+    if (!lovejoyArcadeGameIsActive(canvas) || document.hidden || document.querySelector('dialog[open],.lovejoy-text-overlay.is-open')) {
+      keys.clear();
+      gesturePointerId=null;
       lastFrame = ts;
       raf = requestAnimationFrame(loop);
       return;
@@ -978,8 +1088,9 @@ runStarCascade();
     if (!lovejoyArcadeGameIsActive(canvas)) return;
     if (['ArrowLeft','ArrowRight',' ','a','A','d','D'].includes(event.key)) {
       if (running) event.preventDefault();
+      if (!running) return;
+      press(event.key);
       if (event.key === ' ') fire();
-      else press(event.key);
     }
   });
   window.addEventListener('keyup', (event) => release(event.key));
@@ -1004,15 +1115,9 @@ runStarCascade();
     fireBtn.addEventListener('touchstart', (e) => { e.preventDefault(); fire(); }, { passive:false });
   }
 
-  /* Mobile gesture controls:
-     - drag/slide anywhere on the canvas to move horizontally
-     - quick tap on the canvas to fire
-  */
-  let gesturePointerId = null;
-  let gestureStartX = 0;
-  let gestureStartY = 0;
-  let gestureStartTime = 0;
-  let gestureMoved = false;
+  // Tap for one shot or keep holding while steering.
+  window.addEventListener('blur',()=>{keys.clear();gesturePointerId=null;});
+  canvas.addEventListener('lostpointercapture',()=>{gesturePointerId=null;});
 
   function canvasXFromPointer(event) {
     const rect = canvas.getBoundingClientRect();
@@ -1031,41 +1136,23 @@ runStarCascade();
     if (!running) return;
     event.preventDefault();
 
+    if(gesturePointerId!==null)return;
     gesturePointerId = event.pointerId;
-    gestureStartX = event.clientX;
-    gestureStartY = event.clientY;
-    gestureStartTime = performance.now();
-    gestureMoved = false;
-
     try { canvas.setPointerCapture(event.pointerId); } catch (error) {}
     movePlayerToPointer(event);
+    fire();
   });
 
   canvas.addEventListener('pointermove', (event) => {
     if (!running || event.pointerId !== gesturePointerId) return;
     event.preventDefault();
 
-    const dx = event.clientX - gestureStartX;
-    const dy = event.clientY - gestureStartY;
-
-    if (Math.hypot(dx, dy) > 8) gestureMoved = true;
     movePlayerToPointer(event);
   });
 
   canvas.addEventListener('pointerup', (event) => {
     if (event.pointerId !== gesturePointerId) return;
     event.preventDefault();
-
-    const elapsed = performance.now() - gestureStartTime;
-    const dx = event.clientX - gestureStartX;
-    const dy = event.clientY - gestureStartY;
-    const distance = Math.hypot(dx, dy);
-
-    // A short, mostly-stationary tap fires.
-    if (running && !gestureMoved && distance < 10 && elapsed < 320) {
-      fire();
-    }
-
     try { canvas.releasePointerCapture(event.pointerId); } catch (error) {}
     gesturePointerId = null;
   });
@@ -1080,6 +1167,8 @@ runStarCascade();
   if (resetBtn) resetBtn.addEventListener('click', start);
 
   resetState();
+  waveTime = 2000;
+  moveFormation(0);
   draw();
 })();
 
@@ -1225,10 +1314,7 @@ runStarCascade();
 
   function drawCell(x,y,v,alpha=1, target=ctx, size=CELL) {
     target.globalAlpha=alpha;
-    target.fillStyle=colors[v] || '#ff2d8d';
-    target.fillRect(x*size+2,y*size+2,size-4,size-4);
-    target.strokeStyle='#07182c';
-    target.strokeRect(x*size+3,y*size+3,size-6,size-6);
+    drawJellyTile(target,x*size+2,y*size+2,size-4,colors[v] || '#ff2d8d');
     target.globalAlpha=1;
   }
 
@@ -1249,10 +1335,7 @@ runStarCascade();
     const s=22, ox=(nextCanvas.width-next.shape[0].length*s)/2, oy=(nextCanvas.height-next.shape.length*s)/2;
     next.shape.forEach((row,r)=>row.forEach((v,c)=>{
       if(!v)return;
-      nextCtx.fillStyle=colors[next.variant];
-      nextCtx.fillRect(ox+c*s+2,oy+r*s+2,s-4,s-4);
-      nextCtx.strokeStyle='#07182c';
-      nextCtx.strokeRect(ox+c*s+3,oy+r*s+3,s-6,s-6);
+      drawJellyTile(nextCtx,ox+c*s+2,oy+r*s+2,s-4,colors[next.variant]);
     }));
   }
 
@@ -1507,11 +1590,9 @@ runStarCascade();
     for(let y=0;y<maze.length;y++)for(let x=0;x<maze[y].length;x++){
       const px=x*TILE,py=y*TILE;
       if(maze[y][x]==='#'){
-        ctx.fillStyle='rgba(255,45,141,.22)';
-        ctx.fillRect(px+2,py+2,TILE-4,TILE-4);
-        ctx.strokeStyle='#ff2d8d';ctx.strokeRect(px+4,py+4,TILE-8,TILE-8);
+        drawJellyTile(ctx,px+2,py+2,TILE-4,'#ac347e');
       } else if(pellets.has(`${x},${y}`)){
-        ctx.fillStyle='#fff8ec';ctx.fillRect(px+TILE/2-1,py+TILE/2-1,3,3);
+        ctx.fillStyle='#fff8ec';ctx.beginPath();ctx.arc(px+TILE/2,py+TILE/2,1.7,0,2*Math.PI);ctx.fill();
       }
     }
     drawHeart(player.x*TILE+TILE/2,player.y*TILE+TILE/2,14);
@@ -2138,6 +2219,8 @@ runStarCascade();
       ctx.beginPath();
       ctx.arc(cx,cy,radius,0,Math.PI*2);
       ctx.fill();
+      ctx.shadowBlur=0;
+      drawGlint(ctx,cx-radius*.35,cy-radius*.58,radius);
       ctx.restore();
 
       if (index === 0) {
@@ -2373,6 +2456,65 @@ runStarCascade();
 })();
 
 
+/* Three-question nonsense survey. Nothing leaves this page. */
+(() => {
+  const panel = document.getElementById('nonsense');
+  if (!panel) return;
+  const questions = [
+    ['Who gets the spare key?', 'A mall fountain', 'The prettiest pigeon', 'My other purse'],
+    ['What’s in your tiny purse?', 'One ravioli', 'A smaller purse', 'Evidence'],
+    ['Pick a scent for the moon.', 'Hot copier paper', 'Blue raspberry', 'Auntie’s car'],
+    ['Which snack knows too much?', 'String cheese', 'A single olive', 'The gas station egg'],
+    ['You own a mall now. What stays?', 'The carpet', 'One escalator', 'The ear piercing lady'],
+    ['What would you name a pet cloud?', 'Linda', 'Misdemeanor', 'Lil Mist Thing'],
+    ['Your flip phone rings. Who is it?', 'Me from Thursday', 'A very wet frog', 'My old away message'],
+    ['What belongs in a locket?', 'A tiny receipt', 'One googly eye', 'Emergency ranch'],
+    ['Where are we having prom?', 'The car wash', 'A carpet warehouse', 'Inside a snow globe'],
+    ['What’s your talent show act?', 'Crying on beat', 'Parallel parking', 'Guessing the yogurt'],
+    ['Pick a minor superpower.', 'Unpeel a banana', 'Speak fluent fax', 'Find the cold pillow'],
+    ['What’s the dress code at the DMV?', 'Full pageant', 'Matching windbreakers', 'Just add wings']
+  ];
+  const titles = ['Mall psychic', 'Fountain heiress', 'Prom chaperone', 'Licensed cloud stylist', 'Regional snack director', 'Hotline to the moon'];
+  const prompt = panel.querySelector('h2');
+  const choices = panel.querySelector('[data-choices]');
+  const shuffle = panel.querySelector('[data-shuffle]');
+  let deck = [], round, total;
+  function ask() {
+    if (!deck.length) {
+      deck = questions.slice();
+      for (let i=deck.length-1; i>0; i--) {
+        const j = Math.floor(Math.random()*(i+1));
+        [deck[i],deck[j]] = [deck[j],deck[i]];
+      }
+    }
+    const [question,...options] = deck.pop();
+    prompt.textContent = (round+1) + '/3 ♡ ' + question;
+    choices.replaceChildren();
+    options.forEach((option,i) => {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.textContent = option;
+      button.onclick = () => {
+        total += (round+1)*i + question.length;
+        if (++round < 3) ask();
+        else {
+          prompt.textContent = 'Your official title ♡ ' + titles[total % titles.length];
+          choices.textContent = 'Please update your résumé immediately.';
+        }
+        prompt.focus({preventScroll:true});
+      };
+      choices.append(button);
+    });
+  }
+  function restart() {
+    round = total = 0;
+    ask();
+  }
+  shuffle.onclick = () => { restart(); prompt.focus({preventScroll:true}); };
+  restart();
+  panel.hidden = false;
+})();
+
 /* Tiny useless tattoo survey */
 (() => {
   const select = document.querySelector('[data-weird-survey]');
@@ -2430,14 +2572,14 @@ runStarCascade();
     <section class="lovejoy-text-popup" role="dialog" aria-modal="true" aria-labelledby="lovejoy-text-title" aria-describedby="lovejoy-text-copy">
       <button class="lovejoy-text-close" type="button" aria-label="Close text updates popup">×</button>
       <div class="lovejoy-text-inner">
-        <p class="lovejoy-text-kicker">don’t be the last to know 👀</p>
+        <p class="lovejoy-text-kicker">a little love for your lock screen ♡</p>
         <h2 class="lovejoy-text-title" id="lovejoy-text-title">Get the <span>LoveJoy</span> texts 💌</h2>
         <p class="lovejoy-text-copy" id="lovejoy-text-copy">Tattoo openings, market dates, events, drops + occasional LoveJoy nonsense, straight to your phone.</p>
         <div class="lovejoy-text-sparkles" aria-hidden="true">✦ ♡ ✦ ♡ ✦</div>
-        <a class="lovejoy-text-cta" href="${smsHref}">Text me the good stuff</a>
+        <a class="lovejoy-text-cta" href="${smsHref}">Text me the good stuff ♡</a>
         <p class="lovejoy-text-fallback">Or text <strong>${keyword}</strong> to <strong>${phoneDisplay}</strong>.</p>
         <p class="lovejoy-text-fineprint">Tap to open a pre-filled ${keyword} text. Square will ask you to confirm your subscription. Message &amp; data rates may apply. Reply STOP to opt out.</p>
-        <button class="lovejoy-text-later" type="button">maybe later, keep me mysterious</button>
+        <button class="lovejoy-text-later" type="button">Maybe later ♡</button>
       </div>
     </section>`;
 
@@ -2589,6 +2731,7 @@ runStarCascade();
 // Share the published policy text across standalone pages, checkout and inquiries.
 (() => {
   const policies = {
+    application: ['Application terms',location.pathname.split('/').pop(),'[data-application-terms]'],
     gift: ['Gift certificate policies','holiday-certificates.html','#certificate-policies'],
     tattoo: ['Tattoo policies','tattoo-policies.html','.tattoo-policy-grid, [data-appointment-preparation]'],
     party: ['Tattoo party policies','tattoo-party-policies.html','main .module-card:not(.party-next)'],
@@ -2661,8 +2804,8 @@ runStarCascade();
     }
   }
 
-  const form=document.querySelector('[data-booking-inquiry],[data-holiday-form],[data-tattoo-party-form],[data-vendor-form]');
-  const required=form?.hasAttribute('data-certificate')?['gift','tattoo']:
+  const form=document.querySelector('[data-booking-inquiry],[data-holiday-form],[data-tattoo-party-form],[data-vendor-form],[data-application]');
+  const required=form?.hasAttribute('data-application')?['application']:form?.hasAttribute('data-certificate')?['gift','tattoo']:
     form?.hasAttribute('data-booking-inquiry')?['tattoo']:form?.hasAttribute('data-holiday-form')?['gift']:
     form?.hasAttribute('data-tattoo-party-form')?['party']:form?['vendor']:[];
   const checks=form ? [...form.querySelectorAll('[name=terms],[name=policy_ack],[name=booking_acknowledged],[name=guests_acknowledged],[name=policies_acknowledged]')] : [];
@@ -2695,7 +2838,7 @@ runStarCascade();
     };
     form.addEventListener('submit',guard,true);
     form.addEventListener('click',e=>{
-      if(e.target.closest('button[type=submit],input[type=submit],[data-holiday-copy],[data-vendor-copy],[data-party-copy],[data-booking-copy]'))guard(e);
+      if(e.target.closest('button[type=submit],input[type=submit],[data-application-copy],[data-holiday-copy],[data-vendor-copy],[data-party-copy],[data-booking-copy]'))guard(e);
     },true);
     form.addEventListener('reset',()=>{reviewed.clear();sync();});
     window.addEventListener('pageshow',sync);
@@ -2705,7 +2848,7 @@ runStarCascade();
     const link=e.target.closest('a[href]');
     if(!link || link.origin!==location.origin)return;
     const file=link.pathname.split('/').pop();
-    const key=Object.keys(policies).find(k=>policies[k][1]===file && (k!=='gift'||link.hash==='#certificate-policies'));
+    const key=Object.keys(policies).find(k=>k!=='application' && policies[k][1]===file && (k!=='gift'||link.hash==='#certificate-policies'));
     if(key){
       e.preventDefault();
       review(key);
@@ -2725,6 +2868,113 @@ runStarCascade();
       else review('gift',()=>{checkoutReady=true;go();},true);
     });
   });
-  const direct=Object.keys(policies).find(k=>policies[k][1]===page && (k!=='gift'||location.hash==='#certificate-policies'));
+  const direct=Object.keys(policies).find(k=>k!=='application' && policies[k][1]===page && (k!=='gift'||location.hash==='#certificate-policies'));
   if(direct)review(direct);
+})();
+
+// Local page search. Only public destinations are indexed, never form data or gift IDs.
+(() => {
+  const nav=document.querySelector('.site-shell.nav');
+  if(!nav || document.body.classList.contains('lj-embedded'))return;
+  const pages=[
+    ['tattoo-inquiry','Book a tattoo','appointment calendar availability dates times inquiry scheduling openings'],
+    ['holiday-certificates','Tattoo gift certificates','gift card holiday buy purchase square present'],
+    ['tattoo-sessions','Tattoo sessions + pricing','cost deposit payment square rates'],
+    ['market','Market','vendors makers shopping'],
+    ['popups','Pop-ups + events','popups calendar dates'],
+    ['starcade','Starcade games','arcade play'],
+    ['starcade#starfall','Starfall'],
+    ['starcade#block-party','Block Party'],
+    ['starcade#heart-attack','Heart Attack'],
+    ['starcade#glitterworm','Glitterworm'],
+    ['starcade#susan','Susan'],
+    ['starcade#sun-sign','Guess my sign','quiz'],
+    ['holiday-certificates#inquiry','Help with a gift certificate','lost link redeem prepaid credit booking'],
+    ['merch','Merch shop','buy prints shirts stickers order pickup shipping'],
+    ['index#nonsense','Extremely Important Survey','random nonsense quiz games'],
+    ['index#lovejoy-reviews','Guestbook','reviews survey feedback'],
+    ['tattoos','Tattoos','artist studio'],
+    ['tattoo-get-in-asap','Tattoo openings','last minute asap'],
+    ['tattoo-walkins','Walk-in Saturdays','walkins'],
+    ['tattoo-session-1hour','1 hour tattoo session','one pricing deposit'],
+    ['tattoo-session-3hour','3 hour tattoo session','three pricing deposit'],
+    ['tattoo-session-fullday','6 hour tattoo session','six full day pricing deposit'],
+    ['tattoo-policies','Tattoo policies','rules deposit cancellation'],
+    ['holiday-certificates#certificate-policies','Gift certificate policies','terms'],
+    ['tattoo-consent','Tattoo consent','form'],
+    ['tattoo-parties','Tattoo parties','party'],
+    ['tattoo-party-inquiry','Tattoo party inquiry','book party'],
+    ['tattoo-party-booking','Tattoo party pricing','deposit'],
+    ['tattoo-party-types','Tattoo party types'],
+    ['tattoo-party-policies','Tattoo party policies'],
+    ['gallery','Client gallery','photos submit'],
+    ['selected-work','Selected work','portfolio art tattoos'],
+    ['profile','Artist profile','Jessie Jessica'],
+    ['profile-future','Coming soon','future profile'],
+    ['about','About LoveJoy','contact email location Fishers'],
+    ['index','Home'],
+    ['lovejoy-archives','LoveJoy archives','past events'],
+    ['market-applications','Market applications','apply vendor'],
+    ['market-application-vendor','Vendor interest list','apply market booth'],
+    ['market-application-featured-artist','Featured artist application','apply'],
+    ['market-application-guest-tattoo','Guest tattoo artist application','apply'],
+    ['market-application-workshop','Workshop + space rental','application class'],
+    ['market-application-partner','Community partner application','collaboration'],
+    ['market-faq','Market FAQ','questions'],
+    ['market-policies','Vendor policies','market'],
+    ['market-submit','How to submit to the market'],
+    ['market-waitlist','Market waitlist'],
+    ['market-accepted-vendor','Accepted vendor logistics','market setup'],
+    ['events-private','Private event inquiry','book'],
+    ['events-collaborate','Pop-up collaboration inquiry','events'],
+    ['events-programming','Event programming'],
+    ['events-faq','Event FAQ','questions']
+  ];
+  const trigger=document.createElement('button');
+  trigger.type='button';
+  trigger.className='lj-find';
+  trigger.setAttribute('aria-label','Search LoveJoy');
+  trigger.setAttribute('aria-haspopup','dialog');
+  trigger.innerHTML='<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>';
+  nav.append(trigger);
+  const dialog=document.createElement('dialog');
+  dialog.className='lj-search';
+  dialog.setAttribute('aria-labelledby','lj-find-label');
+  dialog.innerHTML=`<header><label id="lj-find-label" for="lj-query">Find it at LoveJoy ♡</label>
+    <button type="button" aria-label="Close search">×</button></header>
+    <input autofocus type="search" id="lj-query" autocomplete="off" placeholder="Try gifts, booking or games">
+    <small role="status"></small><div></div>`;
+  document.body.append(dialog);
+  const field=dialog.querySelector('input'),list=dialog.querySelector('div');
+  const normalize=s=>s.toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
+  function update(){
+    const q=normalize(field.value);
+    const terms=q.split(' ');
+    const results=q?pages.filter(([,label,tags=''])=>{
+      const haystack=normalize(label+' '+tags);
+      return terms.every(term=>haystack.includes(term)||term.length>3&&term.endsWith('s')&&haystack.includes(term.slice(0,-1)));
+    }):pages.slice(0,6);
+    list.replaceChildren();
+    dialog.querySelector('small').textContent=!q?'Quick links':results.length?results.length+' found':'No match yet. Try one word, like “tattoo”.';
+    for(const [route,label] of results){
+      const [file,anchor]=route.split('#');
+      const link=document.createElement('a');
+      link.href=file+'.html'+(anchor?'#'+anchor:'');
+      link.textContent=label;
+      list.append(link);
+    }
+    list.scrollTop=0;
+  }
+  trigger.onclick=()=>{
+    if(menu?.classList.contains('open'))menuButton?.click();
+    field.value=''; update();dialog.showModal();field.focus();
+  };
+  dialog.querySelector('button').onclick=()=>dialog.close();
+  list.onclick=e=>{if(e.target.closest('a'))dialog.close();};
+  field.oninput=update;
+  dialog.onkeydown=e=>{
+    if(e.key==='Escape'){e.preventDefault();dialog.close();}
+    e.stopPropagation();
+    if(e.target===field && e.key==='Enter' && !e.isComposing)list.firstElementChild?.click();
+  };
 })();

@@ -70,7 +70,7 @@
 .party-date input {width:100%}
 .party-date > span {
   position:absolute;inset:1px 2.7rem 1px 1px;display:flex;align-items:center;
-  padding-left:12px;background:#fff8ec;color:#07182c;border-radius:inherit;
+  padding-left:12px;background:#e6f2ff;color:#07182c;border-radius:inherit;
   font:1rem Arial,sans-serif;pointer-events:none
 }
 .party-date input:focus-visible + span {display:none}

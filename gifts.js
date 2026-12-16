@@ -9,7 +9,7 @@
     hours = giftPool[Array.from(new Uint8Array(hash),b=>b.toString(16).padStart(2,'0')).join('')];
   }
   if (!hours) {
-    box.innerHTML='<h1>Looking for your gift?</h1><p>Open the full link from your gift email or <a href="holiday-certificates.html#inquiry">ask Jessie for help</a>.</p>';
+    box.innerHTML='<h1>Lost the ribbon? ♡</h1><p>Open the full link from your gift email or <a href="holiday-certificates.html#inquiry">ask Jessie for help</a>.</p>';
     return;
   }
   function terms(){
@@ -48,7 +48,7 @@
       card.querySelector('.session-button').href='certificate-booking.html#'+id;
       card.hidden=false;
       button.disabled=false;
-      button.textContent='Replay ♡';
+      button.textContent='Unwrap it again ♡';
       card.querySelector('h2').focus();
       button.onclick=()=>{box.querySelector('.parcel').hidden=false;openGift();};
     },motion?720:0);

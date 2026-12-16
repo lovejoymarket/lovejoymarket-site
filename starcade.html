@@ -6,8 +6,8 @@
 <meta content="width=device-width, initial-scale=1" name="viewport"/>
 <meta content="Play LoveJoy Starcade: browser games, glitter, fake astrology, and highly unnecessary internet nonsense." name="description"/>
 <title>Starcade | LoveJoy Market</title>
-<link href="styles.css?v=20261216-read" rel="stylesheet"/>
-<link href="susan-game.css?v=20260923-lamps3" rel="stylesheet"/>
+<link href="styles.css?v=jelly4" rel="stylesheet"/>
+<link href="susan-game.css?v=jelly4" rel="stylesheet"/>
 <link href="https://lovejoymarket.co/starcade.html" rel="canonical"/>
 <meta content="#07182c" name="theme-color"/>
 <meta content="website" property="og:type"/>
@@ -138,7 +138,7 @@
 
 <article class="arcade-game-panel is-active" data-arcade-active="true" data-arcade-label="Starfall" data-arcade-panel="starfall">
 <img alt="Starfall" class="unique-heading starfall-heading" src="starfall-title.png"/>
-<p class="starfall-copy">Clear the LoveJoy formation before it reaches you. The hearts are innocent. The smiley faces know what they did. Everything is sparkling for no defensible reason.</p>
+<p class="starfall-copy">Clear a wave and your bestie flies in ♡ Twin ships fire together and take one hit before you lose a life. Every fourth wave is a 10-second bonus round. Pop them all for 500 extra points!</p>
 <div class="starcade-v3-game-layout">
 <div class="starcade-screen starcade-v3-screen">
 <div class="starcade-hud">
@@ -150,13 +150,13 @@
 <canvas aria-label="Starfall arcade game" data-lovejoy-game="" height="450" width="420"></canvas>
 <div class="starcade-overlay" data-game-overlay="">
 <strong>STARFALL</strong>
-<span>phone: slide to move · tap to fire</span>
-<button data-game-start="" type="button">enter the situation ✦</button>
+<span>Pop a diving heart or smiley for triple shots ♡</span>
+<button data-game-start="" type="button">play Starfall ✦</button>
 </div>
 </div>
 <aside class="starfall-side">
-<div class="arcade-card"><span class="post-meta">PHONE</span><strong>your screen is the controller</strong><p>Slide your finger left/right on the game to steer. Tap the game to fire.</p></div>
-<div class="arcade-card"><span class="post-meta">DESKTOP</span><strong>retro rules apply</strong><p>Arrow keys or A/D to move. Space to fire.</p></div>
+<div class="arcade-card"><span class="post-meta">PHONE</span><strong>your screen is the controller</strong><p>Tap to fire or hold and slide to keep shooting. Dodge the gold drops!</p></div>
+<div class="arcade-card"><span class="post-meta">DESKTOP</span><strong>catch them on the dive</strong><p>Steer with ← → or A/D and hold Space. Hit a gold-ringed target as it dives for 40 points and triple shots.</p></div>
 <div class="arcade-card arcade-status-card"><span class="post-meta">LOCAL HIGH SCORE</span><strong data-high-score-card="">0000</strong><p>Saved in this browser only. Deeply prestigious. Barely verifiable.</p></div>
 </aside>
 </div>
@@ -264,95 +264,13 @@
     </div>
 
     <div class="susan-board">
-      <svg class="susan-heart-svg" viewBox="0 0 400 360" aria-hidden="true">
-        <defs>
-          <clipPath id="susan-heart-clip">
-            <path d="M200 347
-                     C185 330 151 302 121 276
-                     C74 235 34 199 17 156
-                     C-4 103 17 48 65 22
-                     C111 -3 164 11 200 55
-                     C236 11 289 -3 335 22
-                     C383 48 404 103 383 156
-                     C366 199 326 235 279 276
-                     C249 302 215 330 200 347 Z"/>
-          </clipPath>
-
-          <radialGradient id="susan-lamp-white" cx="50%" cy="45%" r="55%">
-            <stop offset="0%" stop-color="#ffffff"/>
-            <stop offset="25%" stop-color="#fffdf4"/>
-            <stop offset="58%" stop-color="#fff8ec" stop-opacity=".68"/>
-            <stop offset="100%" stop-color="#fff8ec" stop-opacity="0"/>
-          </radialGradient>
-
-          <filter id="susan-lamp-glow" x="-180%" y="-180%" width="460%" height="460%">
-            <feGaussianBlur stdDeviation="12" result="blur1"/>
-            <feGaussianBlur stdDeviation="24" result="blur2"/>
-            <feMerge>
-              <feMergeNode in="blur2"/>
-              <feMergeNode in="blur1"/>
-              <feMergeNode in="SourceGraphic"/>
-            </feMerge>
-          </filter>
-        </defs>
-
-        <g clip-path="url(#susan-heart-clip)">
-          <rect class="susan-segment susan-segment-a" data-susan-segment="0" x="0" y="0" width="200" height="178"/>
-          <rect class="susan-segment susan-segment-b" data-susan-segment="1" x="200" y="0" width="200" height="178"/>
-          <rect class="susan-segment susan-segment-c" data-susan-segment="2" x="0" y="178" width="200" height="182"/>
-          <rect class="susan-segment susan-segment-d" data-susan-segment="3" x="200" y="178" width="200" height="182"/>
-
-          <g class="susan-lamp susan-lamp-a" data-susan-bulb="0" transform="translate(112 102)">
-            <circle class="susan-lamp-halo" r="49"/>
-            <circle class="susan-lamp-glass" r="24"/>
-            <circle class="susan-lamp-core" r="10"/>
-            <circle class="susan-lamp-shine" cx="-7" cy="-8" r="4"/>
-          </g>
-
-          <g class="susan-lamp susan-lamp-b" data-susan-bulb="1" transform="translate(288 102)">
-            <circle class="susan-lamp-halo" r="49"/>
-            <circle class="susan-lamp-glass" r="24"/>
-            <circle class="susan-lamp-core" r="10"/>
-            <circle class="susan-lamp-shine" cx="-7" cy="-8" r="4"/>
-          </g>
-
-          <g class="susan-lamp susan-lamp-c" data-susan-bulb="2" transform="translate(128 235)">
-            <circle class="susan-lamp-halo" r="49"/>
-            <circle class="susan-lamp-glass" r="24"/>
-            <circle class="susan-lamp-core" r="10"/>
-            <circle class="susan-lamp-shine" cx="-7" cy="-8" r="4"/>
-          </g>
-
-          <g class="susan-lamp susan-lamp-d" data-susan-bulb="3" transform="translate(272 235)">
-            <circle class="susan-lamp-halo" r="49"/>
-            <circle class="susan-lamp-glass" r="24"/>
-            <circle class="susan-lamp-core" r="10"/>
-            <circle class="susan-lamp-shine" cx="-7" cy="-8" r="4"/>
-          </g>
-        </g>
-
-        <path class="susan-heart-outline"
-              d="M200 347
-                 C185 330 151 302 121 276
-                 C74 235 34 199 17 156
-                 C-4 103 17 48 65 22
-                 C111 -3 164 11 200 55
-                 C236 11 289 -3 335 22
-                 C383 48 404 103 383 156
-                 C366 199 326 235 279 276
-                 C249 302 215 330 200 347 Z"/>
-        <line class="susan-seam" x1="200" y1="48" x2="200" y2="327"/>
-        <line class="susan-seam" x1="39" y1="178" x2="361" y2="178"/>
-      </svg>
-
-      <div class="susan-hit-grid" aria-label="Susan memory buttons">
-        <button data-susan-pad="0" type="button" aria-label="Upper-left Susan light" disabled></button>
-        <button data-susan-pad="1" type="button" aria-label="Upper-right Susan light" disabled></button>
-        <button data-susan-pad="2" type="button" aria-label="Lower-left Susan light" disabled></button>
-        <button data-susan-pad="3" type="button" aria-label="Lower-right Susan light" disabled></button>
+      <div class="susan-hit-grid">
+        <button type="button" class="susan-segment" data-susan-segment="0" data-susan-pad="0" aria-label="Mint star" disabled><span data-susan-bulb="0" aria-hidden="true">✦</span></button>
+        <button type="button" class="susan-segment" data-susan-segment="1" data-susan-pad="1" aria-label="Pink heart" disabled><span data-susan-bulb="1" aria-hidden="true">♥</span></button>
+        <button type="button" class="susan-segment" data-susan-segment="2" data-susan-pad="2" aria-label="Gold sun" disabled><span data-susan-bulb="2" aria-hidden="true">☀</span></button>
+        <button type="button" class="susan-segment" data-susan-segment="3" data-susan-pad="3" aria-label="Blue moon" disabled><span data-susan-bulb="3" aria-hidden="true">☾</span></button>
       </div>
-
-      <button class="susan-start" data-susan-start type="button" aria-label="Start Susan">
+      <button class="susan-start" data-susan-start type="button">
         <span>START</span>
       </button>
     </div>
@@ -361,7 +279,7 @@
   </div>
 </div>
 <aside class="susan-side">
-<div class="arcade-card"><span class="post-meta">HOW</span><strong>watch Susan first</strong><p>She lights the heart sections in order. When she is done, tap the same sections back.</p></div>
+<div class="arcade-card"><span class="post-meta">HOW</span><strong>watch Susan first</strong><p>Watch the charms light up, then tap them in the same order.</p></div>
 <div class="arcade-card"><span class="post-meta">OBJECTIVE</span><strong>remember more</strong><p>Every successful round adds one more step to the pattern.</p></div>
 <div class="arcade-card"><span class="post-meta">IMPORTANT RESEARCH</span><strong>Susan remembers.</strong><p>Whether you do is between you and Susan.</p></div>
 </aside>
@@ -439,7 +357,7 @@
 </div>
 </footer>
 
-<script src="site.js?v=20260922-popups1"></script>
+<script src="site.js?v=jelly4"></script>
 <script src="susan-game.js?v=20260923-lamps3"></script>
 </body>
 </html>

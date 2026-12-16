@@ -10,33 +10,33 @@
   const campaigns = {
     preview: {
       label: 'Small Business Saturday · November 28',
-      headline: 'Pick your time in my studio.',
+      headline: 'A tattoo, with a bow ♡',
       intro: 'My custom tattoo gift certificates go on sale November 28. Pick one out for yourself or someone you love. We can spend the session on one piece or a few little ones.',
       action: 'See the sessions'
     },
     saturday: {
       label: 'Small Business Saturday · November 28',
-      headline: 'Pick your time in my studio.',
-      intro: 'Pick up a tattoo gift certificate for yourself or someone you love. We can spend the session on one custom piece or a few little ones.',
+      headline: 'A tattoo, with a bow ♡',
+      intro: 'One big idea or a few tiny ones? Pick a tattoo session for your favorite person. Yes, that can be you.',
       action: 'Choose your session'
     },
     holiday: {
       label: 'Holiday gift certificates · Through December 23',
-      headline: 'Gift a custom tattoo session.',
-      intro: 'You pick the session. They get to sit down with me and decide what we’re making. You can pick up a certificate for yourself, too.',
-      action: 'Shop gift certificates'
+      headline: 'Give a tattoo. Keep the surprise ♡',
+      intro: 'You pick the time. They dream up the tattoo with me. Shopping for yourself? I love that for you.',
+      action: 'Pick a gift ♡'
     },
     booking: {
       label: 'Holiday certificate booking',
       headline: 'Let’s get you on the books.',
       intro: 'Open your gift email to request a date, or contact me below. Come in by February 28, 2027 to use your holiday tattoo time.',
-      action: 'Book with your certificate'
+      action: 'Request a date ♡'
     },
     credit: {
       label: 'Holiday certificate credit',
       headline: 'Put your credit toward your next tattoo.',
       intro: 'The unused amount you paid is yours to put toward a tattoo at my regular prices. It also covers the deposit. Use your gift link or contact me below.',
-      action: 'Book with your credit'
+      action: 'Use your tattoo credit ♡'
     }
   };
   let campaignTimer;
@@ -87,7 +87,7 @@
 
       document.querySelectorAll('[data-holiday-announcement]').forEach(link => {
         link.textContent = saleOver ? copy.action : phase === 'preview'
-          ? 'Custom tattoo gift certificates ♡ Opening November 28' : 'Custom tattoo gift certificates ♡ Through December 23';
+          ? 'Custom tattoo gift certificates ♡ Opening November 28' : 'Give a little ink ♡ Tattoo gifts through December 23';
         link.setAttribute('href', saleOver ? 'holiday-certificates.html#inquiry' : 'holiday-certificates.html');
       });
       if (saleOver) {
@@ -202,7 +202,7 @@ document.querySelectorAll('.holiday-price').forEach(card=>{
     const hours=card.querySelector('[data-holiday-buy]').dataset.holidayBuy;
     const field=document.querySelector('[data-holiday-form] select[name=session]');
     if(field) field.selectedIndex=['1','3','6'].indexOf(hours)+1;
-    document.querySelector('#lj-choice').textContent='Selected: '+hours+' hour'+(hours==='1'?'':'s')+'. Choose this length at Square when purchasing.';
+    document.querySelector('#lj-choice').textContent='You picked '+hours+' hour'+(hours==='1'?'':'s')+' ♡ Choose the same length at Square checkout.';
   };
   heading.replaceChildren(pick);
 });
