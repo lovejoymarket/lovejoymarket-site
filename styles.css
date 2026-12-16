@@ -153,8 +153,8 @@ img { max-width: 100%; display: block; }
   pointer-events: none;
   overflow: hidden;
 }
-.star-rain { z-index: 100; }
-.ambient-stars { z-index: 0; }
+.star-rain { z-index: 100; opacity:.75; }
+.ambient-stars { z-index: 0; opacity:.8; }
 .falling-star,
 .ambient-star {
   position: absolute;
@@ -5638,7 +5638,7 @@ body.lj-embedded > :not(.lj-appointment-body,dialog,.lj-spark) {display:none!imp
 .lj-full-day .lj-windows h3 {color:#e6f2ff!important;font:700 1rem/1.5 Verdana,sans-serif!important}
 
 /* LoveJoy Aqua skin. Retain profile grids and existing page structure. */
-:root{--ice:#e6f2ff;--cream:var(--ice);--aqua-pink:#ff2d8d;--aqua-navy:#07182c}
+:root{--ice:#e6f2ff;--cream:#fff8ec;--aqua-pink:#ff2d8d;--aqua-navy:#07182c}
 body.home-page{background-color:#07182c;background-image:radial-gradient(ellipse at 12% 10%,#ff2d8d21,transparent 45%),repeating-linear-gradient(0deg,#ffffff08 0 1px,transparent 1px 4px)}
 .home-page .module-card{background:linear-gradient(145deg,#ffffff 0%,#e6f2ff 55%,#c9deef 100%);color:#07182c;border:2px solid #ff2d8d;border-radius:14px;box-shadow:inset 0 0 0 1px #fff,0 4px 0 #07182c,0 0 16px #ff2d8d35;overflow:hidden}
 body .module-title{background:linear-gradient(#ffc2df 0%,#ff77b7 46%,#ff2d8d 49%,#ec1477 100%);color:#07182c;border-bottom:1px solid #07182c;text-shadow:0 1px #ffd6e9;font-weight:900}
@@ -5708,31 +5708,19 @@ body .module-card > .module-title {
 @layer lovejoyGlass {
   :root {
     --lj-flakes:url("vinyl-glitter.svg") repeat;
-    --lj-glint:
-      radial-gradient(ellipse 29% 8px at 31% 5px,#fff 0%,#ffffff80 35%,transparent 75%),
-      radial-gradient(ellipse 9% 5px at 86% 6px,#fffe,transparent),
-      radial-gradient(ellipse 6px 34% at 5px 31%,#fffc,transparent),
-      radial-gradient(ellipse 24% 6px at 65% calc(100% - 5px),#fff9,transparent);
-    --lj-frost: radial-gradient(ellipse at 98% 8%,#ffb6f7ae,transparent 53%),
-      linear-gradient(128deg,#a2dcffdc,#ddf9ffef 44%,#e7caffe6);
-    --lj-night: radial-gradient(ellipse at 4% 4%,#ff2d8d70,transparent 52%),
-      radial-gradient(ellipse at 95% 93%,#379ce46e,transparent 55%),#07182ce8;
-    --lj-gel: var(--lj-glint),var(--lj-flakes),
-      radial-gradient(ellipse 80% 46% at 46% 7%,#ffffffa6,transparent),
-      linear-gradient(177deg,#ff2d8d,#ffa6da 32%,#ff63ac 61%,#ff419e 80%,#ffa4f9);
-    --lj-puff:inset 0 2px 3px #fff9,inset 4px 5px 9px #fff6,
-      inset -4px -7px 9px #84055d57,inset 0 -2px 3px #fff8,0 5px 10px #63034835;
-    --lj-halo:inset 2px 3px 4px #fff9,inset -3px -4px 5px #ce76ff66,
-      inset 6px 9px 17px #96e7ff70,inset -7px -11px 20px #5650b866,
-      0 16px 32px #01081a40,0 0 26px #bc70ff40;
-    --lj-round:clamp(1.65rem,3.6vw,3rem);
+    --lj-glint:linear-gradient(175deg,#ffffff42,transparent 32%);
+    --lj-frost:linear-gradient(125deg,#fff8ecf5,#fffaf2ed 62%,#f6e6eddc);
+    --lj-night:linear-gradient(140deg,#102642ef,#07182cf5);
+    --lj-gel:var(--lj-glint),var(--lj-flakes),
+      linear-gradient(177deg,#ff90c3,#ff66ac 45%,#ff4499);
+    --lj-puff:inset 0 2px 3px #fff7,inset 0 -3px 5px #84055d29,0 3px 6px #07182c18;
+    --lj-halo:inset 0 1px 2px #ffffff47,0 8px 20px #01081a26;
+    --lj-round:8px;
+    --lj-inner:5px;
   }
   body:not(.lj-embedded) {
-    background-image: radial-gradient(ellipse at 0 20%,#ff2d8d26,transparent 48%),
-      radial-gradient(ellipse at 95% 72%,#529fff26,transparent 53%),
-      radial-gradient(#d0ebff1c .75px,transparent 1px) !important;
-    background-size:100% 100vh,100% 100vh,6px 6px !important;
-    background-attachment:fixed !important;
+    background-image:radial-gradient(ellipse at 10% 8%,#ff2d8d0e,transparent 55%)!important;
+    background-size:100% 100vh!important;
   }
   :is(.module-card,.holiday-feature,.holiday-section,.lj-inquiry,.lj-review-wall,.lj-appointment,.lj-policy,.lj-calendar,.lj-gift) {
     border:0!important;
@@ -5740,7 +5728,7 @@ body .module-card > .module-title {
     box-shadow:var(--lj-halo)!important;
   }
   :is(.home-page .module-card,.holiday-feature,.holiday-section,.lj-inquiry,.lj-review-wall,.lj-gift article) {
-    background:var(--lj-glint),var(--lj-flakes),var(--lj-frost)!important;
+    background:var(--lj-frost)!important;
   }
   :is(.lj-calendar,.lj-gift,.holiday-feature,.lj-appointment,.lj-policy) {
     -webkit-backdrop-filter:blur(16px);
@@ -5749,44 +5737,62 @@ body .module-card > .module-title {
   .module-title,.lj-review-wall h3,.lj-appointment>header {
     border:0!important;
     border-radius:var(--lj-round) var(--lj-round) 0 0!important;
-    background:var(--lj-gel)!important;
-    box-shadow:var(--lj-puff)!important;
+    background:linear-gradient(110deg,#ffdae7,#fff8ec)!important;
+    color:#07182c!important;
+    padding-block:.28em!important;
+    box-shadow:none!important;
+    text-shadow:none!important;
   }
+  .lj-appointment>header {background:#07182cf5!important;color:#fff8ec!important}
+  .lj-window-dots {display:none}
+  :is(.module-card,.holiday-stage,.gallery-grid,.profile-photo-wrap,.section-route-card,.lj-uploads) img,
+  .event-cta-row a,.profile-photo-wrap,.friend-pic,.spotify-frame,.portal-symbol,.lovejoy-text-later,.lj-survey fieldset {
+    border-radius:var(--lj-inner)!important;
+  }
+  .module-card > .module-title {padding-inline:12px!important}
+  .module-card > .module-body {min-width:0}
+  .profile-banner,.profile-strip,.section-route-card {border-radius:var(--lj-round)!important}
+  .lovejoy-text-close,.lj-appointment>header button {border-radius:50%!important}
+  .lj-calendar h2,.lj-upload-title {margin-inline:0!important}
+  .lj-calendar h2 {text-align:center}
+  .lj-calendar .lj-nav {align-items:center}
   .lj-survey-body,.lj-nav,.lj-grid,.lj-survey fieldset {
     border:0!important;
     background:transparent!important;
     box-shadow:none!important;
   }
   .lj-calendar h2,.lj-gift h1,.lj-upload-title {
-    background:var(--lj-gel)!important;
+    background:transparent!important;
     border:0!important;
-    border-radius:2.25rem!important;
-    box-shadow:var(--lj-puff)!important;
+    padding-block:.25em!important;
+    box-shadow:none!important;
+    text-shadow:none!important;
   }
+  .lj-calendar h2,.lj-gift h1 {color:#fff8ec!important}
+  .lj-calendar h2::before {content:none}
   :is(.lj-grid button,.lj-nav button,.lj-gel,.session-button,.holiday-button,.holiday-controls button,
       .lj-inquiry button,.lj-review,.lj-send,.lj-appointment>header button,.lj-policy button,.download-button,.market-primary-link) {
     border:0!important;
-    border-radius:999px!important;
+    border-radius:var(--lj-inner)!important;
     box-shadow:0 4px 13px #07182c18!important;
   }
-  .lj-grid button {border-radius:38% / 50%!important}
   .lj-grid button:enabled {box-shadow:0 2px 12px #aadfff26!important}
   .lj-grid button[aria-pressed=true] {box-shadow:0 0 16px #ff2d8d99!important}
   :is(.lj-uploads,.booking-note,.booking-payment,.booking-session-summary,.booking-rules,
       .holiday-notice,.holiday-price,.lj-gift article,.lj-gift article h2,.tattoo-policy-check,.tattoo-attachment-note) {
     border:0!important;
-    border-radius:1.25rem!important;
+    border-radius:var(--lj-inner)!important;
     box-shadow:0 6px 20px #07182c13!important;
   }
   .lj-uploads,.holiday-price,.booking-session-summary {background:linear-gradient(115deg,#ffffffaf,#ffdaef9c)!important}
   :is(.lj-inquiry,.lj-survey,.holiday-form,.lj-calendar) :is(input:not([type=checkbox],[type=radio]),select,textarea) {
     border:0!important;
-    border-radius:1rem!important;
+    border-radius:var(--lj-inner)!important;
     background-color:#ffffffbf!important;
     box-shadow:inset 0 3px 9px #314d8519,0 5px 12px #30518c0c!important;
   }
-  .lj-uploads input::file-selector-button {border:0!important;border-radius:999px!important;background:var(--lj-gel)!important}
-  .lj-gift .parcel,.lj-gift .parcel b {border:0!important;border-radius:1rem!important;box-shadow:0 0 35px #ff2d8d55!important}
+  .lj-uploads input::file-selector-button {border:0!important;border-radius:var(--lj-inner)!important;background:var(--lj-gel)!important}
+  .lj-gift .parcel,.lj-gift .parcel b {border:0!important;border-radius:var(--lj-inner)!important;box-shadow:0 0 35px #ff2d8d55!important}
   .profile-strip {background:var(--lj-gel)!important;color:#07182c!important}
   .profile-strip,.profile-banner,.site-header,.site-footer,.lj-calendar-jump,.lj-window-dots i,.lj-review-entry,.lj-review-entry p {
     border:0!important;box-shadow:none!important;
@@ -5796,7 +5802,7 @@ body .module-card > .module-title {
     box-shadow:0 0 0 7px #fff8ec!important;
   }
   .section-backbar,.currently-line,.holiday-stage,.lj-windows [role=group] {
-    border:0!important;border-radius:1.15rem!important;box-shadow:none!important;
+    border:0!important;border-radius:var(--lj-inner)!important;box-shadow:none!important;
   }
   .holiday-stage {overflow:hidden}
   .currently-line {background:#b6d5ff14!important}
@@ -5805,8 +5811,7 @@ body .module-card > .module-title {
   .lj-windows button:not(:hover,[aria-pressed=true]):nth-of-type(even) {background:#c8dcff66!important}
   .lj-calendar .lj-windows button:focus-visible {outline-offset:-5px!important}
   .lj-gift,.lj-calendar {
-    background:var(--lj-glint),radial-gradient(ellipse,#07182cda 14%,#07182c80 59%,transparent 85%),
-      var(--lj-flakes),var(--lj-night)!important;
+    background:var(--lj-night)!important;
   }
   :is(.lj-gel,.session-button,.holiday-button,.lj-send,.lj-nav button,.lj-review,.market-primary-link) {
     background:var(--lj-gel)!important;
@@ -5817,9 +5822,9 @@ body .module-card > .module-title {
     box-shadow:inset 1px 3px 4px #fffc,inset -2px -5px 6px #6357b54a,0 2px 6px #75dbff40!important;
   }
   .lj-survey fieldset,.lj-gift article,.lj-uploads {
-    background:linear-gradient(130deg,#fff8,#dceeff9c),var(--lj-flakes),#dcf3ffb8!important;
-    border-radius:1.5rem!important;
-    box-shadow:inset 3px 4px 7px #fff9,inset -5px -6px 12px #7466cf40!important;
+    background:#fff8eccf!important;
+    border-radius:var(--lj-inner)!important;
+    box-shadow:none!important;
   }
 }
 
@@ -5842,16 +5847,16 @@ body .module-card > .module-title {
   }
   .lj-search::backdrop {background:#07182ccb;backdrop-filter:blur(6px)}
   .lj-search header {display:flex;align-items:center;justify-content:space-between;gap:.5rem;font:700 2rem/1.15 Unique,sans-serif}
-  .lj-search input {width:100%;margin:1rem 0 .6rem;padding:.8rem;border:0;border-radius:1rem;background:#fffc;color:inherit;font:inherit}
+  .lj-search input {width:100%;margin:1rem 0 .6rem;padding:.8rem;border:0;border-radius:var(--lj-inner);background:#fffc;color:inherit;font:inherit}
   .lj-search div {overscroll-behavior:contain;margin-top:.4rem;max-height:45dvh;overflow:auto;padding:6px}
-  .lj-search a {display:block;padding:.75rem;border-radius:1rem;color:inherit;text-decoration:none;min-height:44px}
+  .lj-search a {display:block;padding:.75rem;border-radius:var(--lj-inner);color:inherit;text-decoration:none;min-height:44px}
   .lj-search a:is(:focus-visible,:hover) {background:#ffbcdc}
 }
 
 @layer lovejoyGlass {
   :is(.starcade-screen,.arcade-canvas-wrap,.glitterworm-screen,.arcade-card,.portal-card) {
     border:0!important;
-    border-radius:1.5rem!important;
+    border-radius:var(--lj-inner)!important;
     box-shadow:var(--lj-halo)!important;
   }
   :is(.starcade-screen,.arcade-canvas-wrap,.glitterworm-screen) {
@@ -5860,12 +5865,12 @@ body .module-card > .module-title {
   :is(.starcade-screen,.arcade-canvas-wrap,.glitterworm-screen) canvas,.next-piece-canvas {
     image-rendering:auto!important;
     border:0!important;
-    border-radius:.6rem!important;
+    border-radius:var(--lj-inner)!important;
   }
   :is(.desktop-game-controls,.worm-desktop-controls) button,.arcade-carousel-arrow {
     background:var(--lj-gel)!important;
     color:#07182c!important;
-    border:0!important;border-radius:999px!important;
+    border:0!important;border-radius:var(--lj-inner)!important;
     box-shadow:var(--lj-puff)!important;
   }
 }
@@ -5880,17 +5885,17 @@ body .module-card > .module-title {
   background:var(--lj-gel);border:0;box-shadow:var(--lj-puff);padding-left:1.45rem;
 }
 .lovejoy-text-close,.lovejoy-text-cta {
-  border:0;border-radius:999px;background:var(--lj-gel);box-shadow:var(--lj-puff);
+  border:0;border-radius:var(--lj-inner);background:var(--lj-gel);box-shadow:var(--lj-puff);
 }
 .lovejoy-text-close {background:var(--lj-glint),#fff8ec;right:12px;top:6px}
 .lovejoy-text-cta:is(:hover,:focus-visible) {background:var(--lj-night);box-shadow:var(--lj-puff)}
 .lovejoy-text-kicker,.lovejoy-text-title span,.lovejoy-text-fallback strong {color:#a60050}
 .lovejoy-text-fineprint {font: .8rem/1.45 Verdana,sans-serif;color:#233451}
 .lovejoy-text-later {font-size:.85rem;padding:.55rem;border:0}
-.susan-hud span {border:0;border-radius:1rem;color:#07182c}
+.susan-hud span {border:0;border-radius:var(--lj-inner);color:#07182c}
 
 .holiday-price h3 button,.starcade-overlay button,.arcade-game-overlay button,.glitterworm-overlay button {
-  border:0!important;border-radius:999px!important;background:var(--lj-gel)!important;
+  border:0!important;border-radius:var(--lj-inner)!important;background:var(--lj-gel)!important;
   color:#07182c!important;box-shadow:var(--lj-puff)!important;
 }
 .holiday-price h3 button[aria-pressed=true] {background:#07182c!important;color:#fff8ec!important}
@@ -5901,8 +5906,8 @@ body .module-card > .module-title {
     backdrop-filter:blur(3px)!important;
   }
   .lovejoy-text-popup,dialog:is(.lj-search,.lj-appointment,.lj-policy) {
-    --glass-tint:linear-gradient(120deg,#bdeaff9e,#e4faffbc 48%,#efc1ff96);
-    background:var(--lj-glint),var(--lj-flakes),var(--glass-tint)!important;
+    --glass-tint:linear-gradient(120deg,#fff8ecad,#fffaf2c7 48%,#f7dde6a8);
+    background:var(--lj-glint),var(--glass-tint)!important;
     -webkit-backdrop-filter:blur(13px) saturate(160%)!important;
     backdrop-filter:blur(13px) saturate(160%)!important;
   }
@@ -5914,12 +5919,12 @@ body .module-card > .module-title {
 
 @layer lovejoyGlass {
   .lj-calendar-jump:not(:hover,:focus-visible) {
-    background:var(--lj-glint),var(--lj-flakes),var(--lj-frost)!important;
-    box-shadow:inset 0 -3px 6px #73429035,inset 0 2px 4px #fffa!important;
+    background:var(--lj-frost)!important;
+    box-shadow:none!important;
   }
   .lj-calendar-jump {padding:.5rem .85rem;text-align:center}
   .holiday-notice {
-    background:var(--lj-glint),var(--lj-flakes),var(--lj-frost)!important;
+    background:var(--lj-frost)!important;
     box-shadow:var(--lj-halo)!important;
   }
   .holiday-notice strong {color:#920747}
@@ -5933,7 +5938,7 @@ body .module-card > .module-title {
 #nonsense h2 {font:700 2rem/1.15 Unique,sans-serif;margin:.25rem 0 .75rem;color:#07182c}
 #nonsense [data-choices] {display:grid;gap:.4rem;color:#07182c}
 #nonsense button {
-  width:100%;min-height:44px;padding:.65rem;border:0;border-radius:1.5rem;
+  width:100%;min-height:44px;padding:.65rem;border:0;border-radius:var(--lj-inner);
   font:700 .92rem/1.4 Verdana,sans-serif;color:#07182c;
   background:var(--lj-glint),#ffffffab;box-shadow:var(--lj-puff);
 }
