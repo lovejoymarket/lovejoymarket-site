@@ -105,7 +105,7 @@
     canvas.hidden = false;
     started = 0;
     previous = 0;
-    const count = width < 700 ? 180 : 280;
+    const count = width < 700 ? 144 : 224;
     waves = [
       { at: 0, x: .5, y: .44, count },
       { at: .22, x: .14, y: .64, count },
