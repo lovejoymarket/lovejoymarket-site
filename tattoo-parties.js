@@ -119,11 +119,12 @@
     backdrop.dataset.partyMailChoice='';
     backdrop.innerHTML=`<div class="party-mail-choice" role="dialog" aria-modal="true" aria-label="Choose how to send your tattoo party inquiry">
       <div class="party-mail-choice-head">Your party email is ready ♡</div>
+      <button type="button" class="party-mail-choice-close" data-close-choice aria-label="Close email options">×</button>
       <div class="party-mail-choice-body"><p>Choose where to open it. Please send the email there so I receive your inquiry.</p>
         <div class="party-mail-choice-actions"><a href="${urls.gmail}" target="_blank" rel="noopener">open in Gmail →</a>
         <a href="${urls.mailto}">open in my email app →</a>
         <button type="button" data-copy-choice>copy the inquiry →</button>
-        <button type="button" class="party-mail-choice-close" data-close-choice>close</button></div></div></div>`;
+      </div></div></div>`;
     document.body.appendChild(backdrop);
     backdrop.querySelector('[data-close-choice]').addEventListener('click',()=>backdrop.remove());
     backdrop.addEventListener('click',(e)=>{if(e.target===backdrop)backdrop.remove();});

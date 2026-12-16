@@ -145,43 +145,27 @@ img { max-width: 100%; display: block; }
 .nav-links a:hover, .nav-links a[aria-current="page"] { color: var(--pink); }
 .mobile-menu { display: none; color: var(--cream); background: none; border: 1px solid rgba(230,242,255,.5); padding: 5px 8px; font: inherit; font-weight: 800; }
 
-/* star layers */
-.star-rain,
+/* Low-contrast columns drift independently, behind the page. */
+body { isolation:isolate }
 .ambient-stars {
-  position: fixed;
-  inset: 0;
-  pointer-events: none;
-  overflow: hidden;
+  position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none;
+  user-select:none;
 }
-.star-rain { z-index: 100; opacity:.75; }
-.ambient-stars { z-index: 0; opacity:.8; }
-.falling-star,
-.ambient-star {
-  position: absolute;
-  color: var(--cream);
-  line-height: 1;
-  text-shadow: 0 0 5px rgba(230,242,255,.35);
-  font-family: "Courier New", monospace;
-  user-select: none;
+.ambient-stars span {
+  position:absolute;top:0;white-space:pre;text-align:center;
+  color:#ff74b6;font:14px/1.45 monospace;
+  mask-image:linear-gradient(transparent,#0004 60%,#0009);
+  animation:lovejoy-drift linear infinite;
 }
-.falling-star {
-  top: -12vh;
-  font-size: var(--star-size, 15px);
-  opacity: .95;
-  animation: starFall var(--fall-duration, 3.8s) steps(18, end) forwards;
-  animation-delay: var(--fall-delay, 0s);
+.ambient-stars span:nth-child(3n) {color:#fff8ec;opacity:.62}
+.ambient-stars span:nth-child(even) {font-size:11px}
+@keyframes lovejoy-drift {
+  from {transform:translateY(-100%)}
+  to {transform:translateY(100vh)}
 }
-@keyframes starFall {
-  0% { transform: translate3d(0,-12vh,0) rotate(0deg); opacity: 0; }
-  8% { opacity: .95; }
-  100% { transform: translate3d(var(--drift, 0px),116vh,0) rotate(180deg); opacity: .2; }
-}
-.ambient-star {
-  font-size: var(--ambient-size, 12px);
-  opacity: .28;
-  animation: twinkle var(--twinkle-speed, 3.6s) steps(2,end) infinite;
-}
-@keyframes twinkle { 0%,100% { opacity:.15; transform:scale(.8) } 50% { opacity:.62; transform:scale(1.08) } }
+@media(max-width:900px){.ambient-stars span:nth-child(n+13){display:none}}
+@media(max-width:550px){.ambient-stars span:nth-child(n+8){display:none}}
+@media(prefers-reduced-motion:reduce){.ambient-stars {display:none}}
 
 /* page structure */
 .myspace-page { position: relative; z-index: 1; padding: 28px 0 54px; }
@@ -409,7 +393,7 @@ img { max-width: 100%; display: block; }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; scroll-behavior: auto !important; }
-  .star-rain { display: none; }
+
 }
 
 
@@ -3110,8 +3094,7 @@ a {
     grid-template-areas:
       "photo photo"
       "contact details"
-      "request details"
-      "music music";
+      "request details";
     align-items: start;
   }
 
@@ -3132,9 +3115,7 @@ a {
     margin: 0;
   }
 
-  .home-page .music-card {
-    grid-area: music;
-  }
+
 
   /* Compress the MySpace request just enough for the half-width column. */
   .home-page .friend-request-slot .friend-request-top {
@@ -3197,8 +3178,7 @@ a {
       "photo"
       "contact"
       "request"
-      "details"
-      "music";
+      "details";
   }
 }
 
@@ -5711,17 +5691,14 @@ body .module-card > .module-title {
     --lj-glint:linear-gradient(175deg,#ffffff42,transparent 32%);
     --lj-frost:linear-gradient(125deg,#fff8ecf5,#fffaf2ed 62%,#f6e6eddc);
     --lj-night:linear-gradient(140deg,#102642ef,#07182cf5);
-    --lj-gel:var(--lj-glint),var(--lj-flakes),
-      linear-gradient(177deg,#ff90c3,#ff66ac 45%,#ff4499);
-    --lj-puff:inset 0 2px 3px #fff7,inset 0 -3px 5px #84055d29,0 3px 6px #07182c18;
+    --lj-gel:linear-gradient(165deg,#ffffff46,transparent 55%),
+      linear-gradient(108deg,#ffd7ebba,#ff9ccbab 62%,#ffe2f2c2);
+    --lj-puff:inset 0 1px 1px #ffffffa1,inset 0 -1px 2px #ff7bb955,0 3px 8px #07182c14;
     --lj-halo:inset 0 1px 2px #ffffff47,0 8px 20px #01081a26;
     --lj-round:8px;
     --lj-inner:5px;
   }
-  body:not(.lj-embedded) {
-    background-image:radial-gradient(ellipse at 10% 8%,#ff2d8d0e,transparent 55%)!important;
-    background-size:100% 100vh!important;
-  }
+  body:not(.lj-embedded) {background:#07182c!important}
   :is(.module-card,.holiday-feature,.holiday-section,.lj-inquiry,.lj-review-wall,.lj-appointment,.lj-policy,.lj-calendar,.lj-gift) {
     border:0!important;
     border-radius:var(--lj-round)!important;
@@ -5734,7 +5711,7 @@ body .module-card > .module-title {
     -webkit-backdrop-filter:blur(16px);
     backdrop-filter:blur(16px);
   }
-  .module-title,.lj-review-wall h3,.lj-appointment>header {
+  .module-title,.lj-review-wall h3 {
     border:0!important;
     border-radius:var(--lj-round) var(--lj-round) 0 0!important;
     background:linear-gradient(110deg,#ffdae7,#fff8ec)!important;
@@ -5743,7 +5720,6 @@ body .module-card > .module-title {
     box-shadow:none!important;
     text-shadow:none!important;
   }
-  .lj-appointment>header {background:#07182cf5!important;color:#fff8ec!important}
   .lj-window-dots {display:none}
   :is(.module-card,.holiday-stage,.gallery-grid,.profile-photo-wrap,.section-route-card,.lj-uploads) img,
   .event-cta-row a,.profile-photo-wrap,.friend-pic,.spotify-frame,.portal-symbol,.lovejoy-text-later,.lj-survey fieldset {
@@ -5751,7 +5727,7 @@ body .module-card > .module-title {
   }
   .module-card > .module-title {padding-inline:12px!important}
   .module-card > .module-body {min-width:0}
-  .profile-banner,.profile-strip,.section-route-card {border-radius:var(--lj-round)!important}
+  .profile-banner,.section-route-card {border-radius:var(--lj-round)!important}
   .lovejoy-text-close,.lj-appointment>header button {border-radius:50%!important}
   .lj-calendar h2,.lj-upload-title {margin-inline:0!important}
   .lj-calendar h2 {text-align:center}
@@ -5793,7 +5769,17 @@ body .module-card > .module-title {
   }
   .lj-uploads input::file-selector-button {border:0!important;border-radius:var(--lj-inner)!important;background:var(--lj-gel)!important}
   .lj-gift .parcel,.lj-gift .parcel b {border:0!important;border-radius:var(--lj-inner)!important;box-shadow:0 0 35px #ff2d8d55!important}
-  .profile-strip {background:var(--lj-gel)!important;color:#07182c!important}
+  .profile-strip {
+    background:linear-gradient(110deg,#ffe4f01c,#ff86bd29,#e5efff1a)!important;
+    color:var(--cream)!important;
+    border-radius:0!important;
+  }
+  .profile-strip a:focus-visible {outline-color:var(--cream)!important}
+  :is(.profile-strip,.lj-gel,.session-button,.holiday-button,.lj-send,.lj-nav button,
+      .lj-review,.market-primary-link,.lovejoy-text-cta,.lj-find,.lj-search button) {
+    -webkit-backdrop-filter:blur(12px) saturate(125%);
+    backdrop-filter:blur(12px) saturate(125%);
+  }
   .profile-strip,.profile-banner,.site-header,.site-footer,.lj-calendar-jump,.lj-window-dots i,.lj-review-entry,.lj-review-entry p {
     border:0!important;box-shadow:none!important;
   }
@@ -5878,7 +5864,7 @@ body .module-card > .module-title {
 /* Crystal finish for the text club and game controls. */
 .lovejoy-text-popup {
   border:0;border-radius:var(--lj-round);box-shadow:var(--lj-halo);
-  background:var(--lj-glint),var(--lj-flakes),var(--lj-frost),#e6f2ff99;
+  background:#ffffffad;
   max-height:calc(100dvh - 40px);overflow-y:auto;overscroll-behavior:contain;
 }
 .lovejoy-text-popup::before {
@@ -5900,19 +5886,57 @@ body .module-card > .module-title {
 }
 .holiday-price h3 button[aria-pressed=true] {background:#07182c!important;color:#fff8ec!important}
 @layer lovejoyGlass {
-  .lovejoy-text-overlay,dialog:is(.lj-policy,.lj-search,.lj-appointment)::backdrop {
+  /* Match the Text Club window across search, policies, appointments and email. */
+  .lovejoy-text-overlay,.party-mail-choice-backdrop,dialog:is(.lj-sent,.lj-policy,.lj-search,.lj-appointment)::backdrop {
     background:#07182c50!important;
     -webkit-backdrop-filter:blur(3px)!important;
     backdrop-filter:blur(3px)!important;
   }
-  .lovejoy-text-popup,dialog:is(.lj-search,.lj-appointment,.lj-policy) {
-    --glass-tint:linear-gradient(120deg,#fff8ecad,#fffaf2c7 48%,#f7dde6a8);
-    background:var(--lj-glint),var(--glass-tint)!important;
-    -webkit-backdrop-filter:blur(13px) saturate(160%)!important;
-    backdrop-filter:blur(13px) saturate(160%)!important;
+  .lovejoy-text-popup,.party-mail-choice,dialog:is(.lj-sent,.lj-search,.lj-appointment,.lj-policy) {
+    background:var(--lj-glint),rgb(255 255 255 / 64%)!important;
+    -webkit-backdrop-filter:blur(12px) saturate(70%)!important;
+    backdrop-filter:blur(12px) saturate(70%)!important;
+    color:#07182c!important;
+    border:0!important;
+    border-radius:var(--lj-round)!important;
+    box-shadow:var(--lj-halo)!important;
   }
-  dialog.lj-policy[open] {--glass-tint:linear-gradient(135deg,#31205cc9,#07182cce)}
-  .lj-policy [role=region] {background:#e6f2ffcf!important}
+  .party-mail-choice {position:relative;max-height:90dvh;overflow:auto}
+  dialog:is(.lj-sent,.lj-policy,.lj-search) {padding:0 1rem 1rem!important}
+  dialog:is(.lj-sent,.lj-policy,.lj-search)>header {margin-inline:-1rem}
+  .lovejoy-text-popup::before,.party-mail-choice-head,dialog:is(.lj-sent,.lj-policy,.lj-search,.lj-appointment)>header {
+    display:flex;align-items:center;box-sizing:border-box;flex:none;
+    min-height:46px;padding:8px 56px 8px 1.45rem!important;
+    border:0!important;border-radius:var(--lj-round) var(--lj-round) 0 0!important;
+    background:var(--lj-gel)!important;box-shadow:var(--lj-puff)!important;
+    color:#07182c!important;
+    font:800 1.45rem/1.2 Unique,sans-serif!important;
+    text-transform:uppercase;letter-spacing:.08em;text-align:left;text-shadow:none;
+  }
+  dialog:is(.lj-sent,.lj-policy,.lj-search)>header {position:relative}
+  dialog:is(.lj-sent,.lj-policy,.lj-search,.lj-appointment)>header>:is(h2,label,strong) {
+    margin:0;font:inherit!important;color:inherit!important;letter-spacing:inherit!important;
+    text-transform:inherit!important;overflow-wrap:anywhere;
+  }
+  dialog:is(.lj-sent,.lj-policy,.lj-search,.lj-appointment)>header>:is(h2,label,strong)::before,
+  .party-mail-choice-head::before {content:'✦';margin-right:.45em}
+  .lovejoy-text-close,.party-mail-choice-close,dialog:is(.lj-sent,.lj-policy,.lj-search,.lj-appointment)>header button {
+    position:absolute;right:12px;top:6px;display:grid!important;place-items:center;
+    margin:0!important;text-decoration:none!important;
+    width:34px;height:34px;min-width:34px!important;min-height:34px!important;padding:0!important;
+    border:0!important;border-radius:50%!important;background:var(--lj-glint),#fff8ec!important;
+    color:#07182c!important;box-shadow:var(--lj-puff)!important;font:1.25rem/1 Arial,sans-serif!important;
+  }
+  :is(.lovejoy-text-close,.party-mail-choice-close,dialog.lj-policy>header button,
+    dialog.lj-sent>header button,dialog.lj-search>header button,dialog.lj-appointment>header button):is(:hover,:focus-visible) {
+    background:#07182c!important;color:#fff8ec!important;
+  }
+  .lj-policy [role=region] {background:#ffffff50!important;padding:.85rem!important}
+  .lj-policy [role=status] {color:#07182c!important}
+  .lj-policy>button,.party-mail-choice-actions :is(a,button) {
+    background:var(--lj-gel)!important;box-shadow:var(--lj-puff)!important;
+    border:0!important;border-radius:var(--lj-inner)!important;color:#07182c!important;
+  }
   body.lj-embedded {background:transparent!important}
   .lj-embedded .lj-inquiry {background:var(--lj-glint),#e6f2ff47!important}
 }
@@ -5948,3 +5972,86 @@ body .module-card > .module-title {
   #nonsense {grid-column:1/-1}
   #nonsense h2 {color:#07182c!important}
 }
+
+/* Keep the profile modules on one visual rhythm. */
+@layer lovejoyGlass {
+  .home-page .myspace-shell {--profile-gap:clamp(16px,2vw,24px)}
+  .home-page :is(.myspace-grid,.profile-left,.profile-main) {
+    gap:var(--profile-gap)!important;
+    grid-auto-rows:max-content;
+  }
+  .home-page .profile-banner {
+    padding:clamp(16px,3vw,32px) 0!important;
+    margin:0!important;
+    background:transparent!important;
+  }
+  .home-page .currently-line {
+    display:block!important;
+    background:transparent!important;
+    padding:0!important;
+    margin:1rem 0 0!important;
+  }
+  .home-page .home-gift-link {margin:0 0 var(--profile-gap)!important}
+  .home-page .module-card > .module-title {
+    background:transparent!important;
+    padding:14px 14px 4px!important;
+  }
+  .home-page .module-card > .module-body {padding:10px 14px 16px!important}
+  .home-page .profile-photo-wrap {margin:10px 14px 14px}
+  @media (min-width:900px) {
+    .home-page .profile-banner {
+      display:grid;
+      grid-template-columns:38% minmax(0,1fr);
+      column-gap:5%;
+      align-content:center;
+      align-items:center;
+      justify-items:start;
+    }
+    .home-page .profile-banner > :not(.profile-wordmark) {grid-column:2}
+    .home-page .profile-wordmark {
+      grid-area:1/1/6/2;
+      width:100%!important;
+      margin:0!important;
+    }
+  }
+}
+@layer lovejoyGlass {
+  .home-page .friend-pic {
+    background:linear-gradient(145deg,#192d46,#07182c)!important;
+    color:var(--cream);
+    border:0;
+  }
+  .home-page .friend-card:is(:hover,:focus-visible) .friend-pic {
+    color:var(--pink);
+    background:#07182c!important;
+  }
+}
+
+.lj-player {
+  position:fixed;z-index:90;
+  bottom:calc(12px + env(safe-area-inset-bottom));right:12px;
+  max-width:calc(100vw - 24px);border-radius:var(--lj-round);
+  background:#07182ce8;box-shadow:0 3px 12px #07182c42;
+  -webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);
+}
+.lj-player button {
+  position:absolute;right:0;top:0;display:grid;place-items:center;
+  width:44px;height:44px;padding:0;border:0;border-radius:var(--lj-round);
+  font:700 22px/1 Verdana,sans-serif;background:var(--lj-gel);color:#07182c;
+}
+.lj-player:has(> #lj-music-panel[hidden]) {width:44px;height:44px}
+.lj-player a {
+  display:flex;align-items:center;min-height:44px;padding:0 52px 0 12px;
+  color:#fff8ec;font:700 14px/1.35 Verdana,sans-serif;text-decoration:none;
+}
+.lj-player a:hover {text-decoration:underline}
+.lj-track {width:min(340px,calc(100vw - 24px))}
+.lj-track iframe {display:block;width:100%;height:80px;border:0;border-radius:6px}
+
+dialog.lj-sent {
+  width:min(92vw,27rem);max-height:90dvh;margin:auto;overflow:auto;
+  text-align:center;font:1rem/1.55 Verdana,sans-serif;
+}
+.lj-sent header {text-align:left}
+.lj-sent p {margin:1.4rem auto;color:#07182c;font:inherit}
+.lj-sent > button {min-height:44px;width:100%;font:700 1rem/1.3 Verdana,sans-serif}
