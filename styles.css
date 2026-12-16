@@ -5601,3 +5601,24 @@ body dialog.lj-policy [role=region] h3 {font-size:1.15rem!important}
   .lj-windows [role=group] {grid-template-columns:repeat(2,minmax(0,1fr))}
   .lj-calendar .lj-windows button {font-size:.88rem;padding:.6rem .15rem}
 }
+
+html:has(.lj-appointment[open]) {overflow:hidden}
+dialog.lj-appointment {
+  width:min(96vw,52rem);max-width:96vw;max-height:92dvh;margin:auto;
+  padding:0;border:2px solid #ff2d8d;border-radius:1rem;
+  background:#fff8ec;color:#07182c;overscroll-behavior:contain;
+}
+.lj-appointment::backdrop {background:#07182cdb}
+.lj-appointment > header {
+  position:sticky;top:0;z-index:5;display:flex;align-items:center;justify-content:space-between;
+  background:#07182c;color:#fff8ec;padding:.4rem .8rem;font:1rem/1.4 Verdana,sans-serif;
+}
+.lj-appointment > header button {background:#ff2d8d;color:#07182c;border:0;border-radius:50%;width:44px;height:44px;font-size:1.6rem;flex:none}
+.lj-appointment iframe {display:block;border:0;width:100%;height:calc(90dvh - 4rem)}
+body.lj-embedded {background:#fff8ec;color:#07182c}
+body.lj-embedded > :not(.lj-appointment-body,dialog,.lj-spark) {display:none!important}
+.lj-appointment-body,.lj-appointment > form {padding:clamp(.6rem,2vw,1.3rem)}
+:is(.lj-appointment,.lj-appointment-body) .lj-calendar {display:block;margin:0 auto .8rem;padding:.85rem}
+:is(.lj-appointment,.lj-appointment-body) .lj-has-day :is(.lj-grid,.lj-nav,h2,[data-month]>p,[data-refresh],[role=status]) {display:none}
+:is(.lj-appointment,.lj-appointment-body) .lj-has-day [data-picks] {display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;justify-content:center}
+:is(.lj-appointment,.lj-appointment-body) .lj-has-day [data-picks] label {flex:1 1 15rem;min-width:0}

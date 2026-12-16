@@ -252,9 +252,74 @@
         group.append(button);
       }
     }
-    function focusWindows(){
-      windows.querySelector('button:enabled')?.focus({preventScroll:true});
-      windows.scrollIntoView({block:'nearest'});
+    // Preserve the original form, upload previews, validation and policy listeners.
+    const giftHelp=context==='gift'?document.querySelector('[data-holiday-form]'):null;
+    const embedded=form && window.frameElement?.closest('.lj-appointment') && params.get('view')==='appointment';
+    let dialog, frame, pending;
+    const restore=[];
+    function moveIntoDialog(node){
+      const marker=document.createComment('inquiry position');
+      node.before(marker);
+      restore.push(()=>marker.replaceWith(node));
+      dialog.append(node);
+    }
+    function openAppointment(day){
+      if(embedded || dialog?.open)return;
+      if(!dialog){
+        dialog=document.createElement('dialog');
+        dialog.className='lj-appointment';
+        dialog.innerHTML='<header><strong></strong><button type="button" aria-label="Close inquiry">×</button></header>';
+        dialog.querySelector('button').onclick=()=>dialog.close();
+        document.querySelector('main').append(dialog);
+        dialog.onclose=()=>{
+          restore.splice(0).forEach(putBack=>putBack());
+          grid.querySelector('[data-day="'+pending.day+'"]')?.focus({preventScroll:true});
+        };
+      }
+      pending={day,session:session.value};
+      const title=(giftHelp?'Certificate help':form?.dataset.id?'Certificate inquiry':'Tattoo inquiry')+' · '+stamp(day);
+      dialog.setAttribute('aria-label',title);
+      dialog.querySelector('strong').textContent=title;
+      if(form || giftHelp){
+        if(giftHelp)moveIntoDialog(host);
+        moveIntoDialog(form||giftHelp);
+      }else if(!frame){
+        // Other studio pages use the same booking page, kept alive across date changes.
+        frame=document.createElement('iframe');
+        frame.title='Tattoo appointment request';
+        frame.src='tattoo-inquiry.html?view=appointment&session='+session.value+'&day='+day;
+        frame.onload=()=>{
+          if(!dialog.open)return;
+          if(frame.contentDocument?.querySelector('.lj-appointment-body'))sendDate();
+          else location.href='tattoo-inquiry.html?session='+pending.session+'&day='+pending.day+'#availability';
+        };
+        dialog.append(frame);
+      }else sendDate();
+      dialog.showModal();
+      dialog.scrollTop=0;
+    }
+    function sendDate(){
+      frame.contentDocument?.dispatchEvent(new CustomEvent('studio-date',{detail:pending}));
+    }
+    if(embedded){
+      document.body.classList.add('lj-embedded');
+      const container=document.createElement('main');
+      container.className='lj-appointment-body module-body';
+      document.body.append(container);
+      container.append(form);
+      document.addEventListener('studio-date',event=>{
+        const {day,session:key}=event.detail;
+        if(!days.includes(day)||!studio.hours[key])return;
+        index=months.indexOf(day.slice(0,7));
+        if(session.value!==key){
+          session.value=key;
+          session.dispatchEvent(new Event('change',{bubbles:true}));
+        }
+        if(availability){
+          choose(slots[day]?.length?day:'',selected===day);
+        }else selected=day;
+        window.scrollTo({top:0,behavior:'instant'});
+      });
     }
     function choose(day,keep=false){
       if(selected && !day){
@@ -262,6 +327,13 @@
         if(preference.readOnly)preference.value='';
       }
       selected=day;
+      calendar.classList.toggle('lj-has-day',!!day);
+      const activeDialog=embedded?window.frameElement?.closest('dialog'):dialog;
+      if(activeDialog?.open){
+        const heading=activeDialog.querySelector('strong');
+        heading.textContent=heading.textContent.split(' · ')[0]+(day?' · '+stamp(day):'');
+        activeDialog.setAttribute('aria-label',heading.textContent);
+      }
       picks.hidden=!day;
       showWindows(day);
       const old=primary.value, alt=backup.value;
@@ -308,14 +380,14 @@
       }
       draw(panel,months[index],d=>slots[d]?.length?(taken[d].length?'partial':'open'):'',d=>{
         if(context==='gift'){
-          choose(d);focusWindows();
+          choose(d,selected===d);openAppointment(d);
           const inquiry=document.querySelector('[data-holiday-form]');
           inquiry.elements.availability.value=stamp(d)+' ET';
           inquiry.elements.session.selectedIndex=['1hour','3hour','fullday'].indexOf(session.value)+1;
           return;
         }
-        if(outside){location.href='tattoo-inquiry.html?session='+session.value+'&day='+d+'#availability';return;}
-        choose(d);focusWindows();
+        if(outside){openAppointment(d);return;}
+        choose(d,selected===d);openAppointment(d);
       });
       choose(slots[selected]?.length?selected:'',true);
     }
@@ -349,7 +421,7 @@
         message.textContent='Live times are unavailable. Send your preferred dates and I’ll check them personally.';
       } finally {
         refresh.hidden=!studioEndpoint;refresh.disabled=false;render();
-        if(arrival && selected)focusWindows();
+        if(arrival && selected && !embedded)openAppointment(selected);
         arrival=false;
       }
     }
@@ -358,10 +430,14 @@
     session.addEventListener('change',render);
     target.addEventListener('reset',()=>setTimeout(()=>{choose('');render();},0));
     refresh.onclick=load;q('[data-clear]').onclick=()=>choose('');
-    if(context==='gift') {
-
-      const jump=document.createElement('a');jump.href='#inquiry';jump.textContent='Continue to certificate help ♡';
-      picks.append(jump);
+    if(giftHelp){
+      giftHelp.elements.session.addEventListener('change',()=>{
+        session.value=['','1hour','3hour','fullday'][giftHelp.elements.session.selectedIndex];
+        render();
+      });
+      session.addEventListener('change',()=>{
+        giftHelp.elements.session.selectedIndex=['1hour','3hour','fullday'].indexOf(session.value)+1;
+      });
     }
     if(context==='gift'){
       document.querySelectorAll('[data-holiday-buy]').forEach(b=>{
