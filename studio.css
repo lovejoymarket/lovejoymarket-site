@@ -1,5 +1,5 @@
 .lj-calendar,.lj-gift,.lj-uploads {
-  --ink:#07182c;--rose:#ff2d8d;--paper:#fff8ec;
+  --ink:#07182c;--rose:#ff2d8d;--paper:#e6f2ff;
   box-sizing:border-box;min-width:0;max-width:100%;grid-column:1/-1;
   font-family:Arial,Verdana,sans-serif;line-height:1.5;overflow-wrap:anywhere;
 }
@@ -14,7 +14,7 @@
 .lj-gift article{margin:1rem auto;padding:1rem;border-block:2px dotted var(--rose)}
 .lj-gift i{position:absolute;top:46%;left:50%;color:var(--rose);font-size:1.7rem;pointer-events:none}
 .lj-gift i:nth-child(even){color:var(--paper)}
-.parcel{position:relative;margin:6rem auto 3rem;width:11rem;height:9rem;border-radius:.6rem;background:linear-gradient(90deg,#fff8ec 41%,#ff2d8d 41% 59%,#fff8ec 59%);box-shadow:0 0 45px #ff2d8d66;animation:floatGift 3s ease-in-out infinite}
+.parcel{position:relative;margin:6rem auto 3rem;width:11rem;height:9rem;border-radius:.6rem;background:linear-gradient(90deg,#e6f2ff 41%,#ff2d8d 41% 59%,#e6f2ff 59%);box-shadow:0 0 45px #ff2d8d66;animation:floatGift 3s ease-in-out infinite}
 .parcel b{position:absolute;inset:-1rem -.6rem auto;height:2.4rem;background:inherit;border-radius:.5rem;box-shadow:0 6px 8px #07182c30}
 .parcel b:before,.parcel b:after{content:'';position:absolute;bottom:100%;right:50%;width:3rem;height:2rem;border:10px solid var(--rose);border-radius:60% 60% 0 60%;transform:rotate(14deg);transform-origin:bottom right}
 .parcel b:after{left:50%;transform:scaleX(-1) rotate(14deg);transform-origin:center;bottom:110%}
@@ -28,7 +28,7 @@
 .lj-calendar button,.lj-uploads button,.holiday-price h3 button,.lj-gift .session-button {
   font:700 1rem Arial,sans-serif;cursor:pointer;background:#ff2d8d!important;color:#07182c!important;border:0;border-radius:.55rem;padding:.6em;min-height:42px;max-width:100%;
 }
-.lj-grid button{background:#fff8ec!important;padding:0;font-size:clamp(.75rem,2.4vw,1rem);min-width:0}
+.lj-grid button{background:#e6f2ff!important;padding:0;font-size:clamp(.75rem,2.4vw,1rem);min-width:0}
 .lj-calendar button:disabled{opacity:.55;cursor:default}
 .lj-calendar [aria-pressed=true],.holiday-price:has([aria-pressed=true]){outline:3px solid #ff2d8d;outline-offset:1px}
 .lj-calendar select,.lj-uploads input{max-width:100%;min-width:0;display:block;margin:.6rem auto}
@@ -37,10 +37,10 @@
 .lj-uploads button{margin:.25rem}
 .lj-trap{position:absolute!important;left:-10000px!important;width:1px!important}
 .lj-calendar [hidden],.lj-gift [hidden],form[data-certificate][hidden]{display:none!important}
-:is(.lj-gift,.lj-calendar,.lj-uploads,.holiday-price) :focus-visible{outline:3px solid #ff2d8d;outline-offset:3px;box-shadow:0 0 0 3px #fff8ec}
+:is(.lj-gift,.lj-calendar,.lj-uploads,.holiday-price) :focus-visible{outline:3px solid #ff2d8d;outline-offset:3px;box-shadow:0 0 0 3px #e6f2ff}
 @media(prefers-reduced-motion:reduce){.parcel,.opening .parcel b{animation:none}}
-.lj-calendar a{color:#fff8ec!important;text-decoration:underline}
-.lj-calendar select{background:#fff8ec!important;color:#07182c!important;font:1rem Arial,sans-serif;padding:.5em;border-radius:.5em}
+.lj-calendar a{color:#e6f2ff!important;text-decoration:underline}
+.lj-calendar select{background:#e6f2ff!important;color:#07182c!important;font:1rem Arial,sans-serif;padding:.5em;border-radius:.5em}
 .lj-calendar .lj-grid button{white-space:normal;letter-spacing:0;font-family:Arial,sans-serif}
 .lj-calendar ul{padding-inline:1rem;list-style:none}
 .lj-calendar summary{cursor:pointer}
@@ -62,7 +62,7 @@
   align-items:center;
   gap:.65rem;
   min-height:44px;
-  background:#fff8ec;
+  background:#e6f2ff;
   color:#07182c;
   font:700 1rem/1.3 Verdana,sans-serif;
   text-decoration:none;
@@ -138,7 +138,7 @@ body main .lj-calendar h2 {
 /* LoveJoy profile-era modules: shared inquiry, booking and gift presentation.
    Keep the existing calendar grid, dialog, upload and accessibility behavior. */
 .lj-calendar,.lj-gift,.lj-inquiry,.lj-appointment {
-  --lj-ink:#07182c;--lj-pink:#ff2d8d;--lj-paper:#fff8ec;
+  --lj-ink:#07182c;--lj-pink:#ff2d8d;--lj-paper:#e6f2ff;
   --lj-light:#ffe0ef;--lj-deep:#b00050;
 }
 .lj-calendar,.lj-gift {
@@ -166,7 +166,7 @@ body main .lj-calendar h2,.lj-calendar h2,.lj-gift h1 {
 .lj-calendar .lj-nav button,.lj-calendar button:not([data-refresh]),
 .lj-gift .session-button,.lj-inquiry .lj-send,.lj-uploads button {
   border:1px solid var(--lj-ink);border-radius:0;
-  box-shadow:inset 1px 1px 0 #fff8ec,2px 2px 0 var(--lj-ink);
+  box-shadow:inset 1px 1px 0 #e6f2ff,2px 2px 0 var(--lj-ink);
   background:linear-gradient(#ff82b8 0%,#ff2d8d 48%,#f51879 51%,#ff2d8d 100%)!important;
   color:var(--lj-ink)!important;font-weight:700;
 }
@@ -174,22 +174,22 @@ body main .lj-calendar h2,.lj-calendar h2,.lj-gift h1 {
 .lj-calendar .lj-grid>span {font:700 .76rem/1.4 Verdana,sans-serif}
 .lj-calendar .lj-grid button {
   border:1px solid #07182c;border-radius:0;box-shadow:inset 1px 1px 0 #fff;
-  background:#fff8ec!important;color:#07182c!important;
+  background:#e6f2ff!important;color:#07182c!important;
   font:700 clamp(.75rem,2.3vw,.95rem)/1.1 Verdana,sans-serif;
 }
 .lj-calendar .lj-grid button[aria-label$=" partial"] {background:#ffc9df!important}
 .lj-calendar .lj-grid button:is([aria-pressed=true],:enabled:hover) {background:#ff2d8d!important}
 .lj-calendar .lj-grid button:disabled {background:#162a46!important;color:#d1d8e2!important;box-shadow:none}
-.lj-calendar .lj-grid button[data-full] {background:#0d2340!important;color:#fff8ec!important;box-shadow:none;border:1px dashed #ff2d8d}
+.lj-calendar .lj-grid button[data-full] {background:#0d2340!important;color:#e6f2ff!important;box-shadow:none;border:1px dashed #ff2d8d}
 .lj-calendar select {border:1px solid #07182c!important;border-radius:0!important;box-shadow:inset 1px 1px 0 #ff2d8d44}
-.lj-calendar-jump {border-block:1px solid #07182c;background:var(--cream,#fff8ec);font:700 .87rem/1.3 Verdana,sans-serif}
+.lj-calendar-jump {border-block:1px solid #07182c;background:var(--cream,#e6f2ff);font:700 .87rem/1.3 Verdana,sans-serif}
 .lj-calendar button[data-refresh] {box-shadow:none;border:0}
 .lj-gift {padding-block:1rem 2.5rem}
 .lj-gift h1::before {content:'✦  ♡  ✦';display:block;font:700 .85rem/1.5 Verdana,sans-serif;letter-spacing:.25em}
 .lj-gift article {background:var(--lj-paper);color:var(--lj-ink);border:1px solid var(--lj-pink);box-shadow:3px 3px 0 var(--lj-pink);text-align:center}
 .lj-gift article :is(h2,p,a:not(.session-button)) {color:var(--lj-ink)!important}
 .lj-gift article h2 {background:var(--lj-light);border-block:1px solid var(--lj-ink);padding:.45em;font-family:Unique,sans-serif}
-.lj-gift .parcel {border-radius:3px;border:1px solid #07182c;box-shadow:0 0 0 1px #fff8ec,0 0 32px #ff2d8d88}
+.lj-gift .parcel {border-radius:3px;border:1px solid #07182c;box-shadow:0 0 0 1px #e6f2ff,0 0 32px #ff2d8d88}
 .lj-gift .parcel b {border-radius:2px;border:1px solid #07182c}
 .lj-gift .parcel::after {content:'✦  ✧';text-shadow:0 0 8px #ff2d8d}
 .lj-inquiry {box-sizing:border-box;min-width:0;color:var(--lj-ink);background:var(--lj-paper);border:1px solid var(--lj-ink);border-radius:0;padding:clamp(.75rem,2.4vw,1.2rem);box-shadow:3px 3px 0 var(--lj-pink)}
@@ -227,3 +227,13 @@ body main .lj-calendar h2,.lj-calendar h2,.lj-gift h1 {
   .lj-inquiry .lj-calendar {width:100%;padding:.65rem}
   .lj-calendar .lj-nav button {min-width:44px;min-height:44px}
 }
+
+/* Aqua hardware finish on the existing MySpace-style shared studio modules. */
+.lj-calendar,.lj-gift,.lj-inquiry,.lj-appointment{--lj-paper:#e6f2ff;--paper:#e6f2ff;--lj-light:#d2e6fa}
+.lj-calendar,.lj-gift{border:2px solid #ff2d8d;border-radius:18px;box-shadow:inset 0 0 0 1px #e6f2ff,0 3px 0 #ff2d8d,0 0 18px #ff2d8d44}
+body main .lj-calendar h2,.lj-calendar h2,.lj-gift h1,.lj-uploads .lj-upload-title{background:linear-gradient(#ffc2df,#ff77b7 46%,#ff2d8d 49%,#e31775);border-radius:7px 7px 0 0}
+.lj-calendar .lj-nav button,.lj-calendar button:not([data-refresh]),.lj-gift .session-button,.lj-inquiry .lj-send,.lj-uploads button{border-radius:999px;box-shadow:inset 0 1px 0 #fff,0 2px 3px #07182c44}
+.lj-calendar .lj-grid button{border-radius:5px}
+.lj-inquiry,.lj-inquiry .lj-uploads{background:linear-gradient(145deg,#fff,#e6f2ff 70%);border-radius:10px;box-shadow:inset 0 0 0 1px white,3px 3px 0 #ff2d8d}
+.lj-inquiry .lj-uploads input[type=file]{background:#d2e6fa}
+.lj-gift .parcel{background:linear-gradient(90deg,#e6f2ff 41%,#ff2d8d 41% 59%,#e6f2ff 59%)}
