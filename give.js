@@ -33,6 +33,8 @@ function initGiving(card,id,hours,value,credit) {
       if(result.state==='locked')return locked('');
       if(action==='status'){
         active=result.state==='ready';
+        give.hidden=!active;
+        if(active)card.querySelector('a.session-button').textContent='♡ Keep it for myself';
         if(!preview.hidden)status.textContent=active?'':unavailable;
       }else if(result.state==='code'){
         el('gift-verify').hidden=false;
