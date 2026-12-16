@@ -2583,3 +2583,146 @@ runStarCascade();
     touch = null;
   }, options);
 })();
+
+// Share the published policy text across standalone pages, checkout and inquiries.
+(() => {
+  const policies = {
+    gift: ['Gift certificate policies','holiday-certificates.html','#certificate-policies'],
+    tattoo: ['Tattoo policies','tattoo-policies.html','.tattoo-policy-grid, [data-appointment-preparation]'],
+    party: ['Tattoo party policies','tattoo-party-policies.html','main .module-card:not(.party-next)'],
+    vendor: ['Vendor policies','market-policies.html','#policies']
+  };
+  const page = location.pathname.split('/').pop();
+  const reviewed = new Set();
+  const gift = document.getElementById('certificate-policies');
+  if (gift) gift.hidden = true;
+  let checkoutReady = false;
+  async function review(key, done, checkout=false) {
+    const [title,file,selector] = policies[key];
+    const modal = document.createElement('dialog');
+    modal.className = 'lj-policy';
+    modal.setAttribute('aria-label',title);
+    modal.innerHTML = '<header><h2></h2><button type="button" aria-label="Close without agreeing">×</button></header>'+
+      '<div tabindex="0" role="region">Loading…</div><p role="status"></p><button type="button" disabled></button>';
+    modal.querySelector('h2').textContent = title;
+    const body = modal.querySelector('div');
+    body.setAttribute('aria-label', title);
+    const note = modal.querySelector('p');
+    const proceed = modal.lastElementChild;
+    proceed.textContent = checkout ? 'I agree · Continue to Square ♡' : 'I’ve read these policies ♡';
+    modal.querySelector('button').onclick = () => modal.close();
+    modal.onclose = () => modal.remove();
+    document.body.append(modal);
+    modal.showModal();
+    try {
+      let source = document;
+      if (page !== file) {
+        const response = await fetch(file);
+        if (!response.ok) throw Error();
+        source = new DOMParser().parseFromString(await response.text(),'text/html');
+      }
+      if (!modal.open) return;
+      const sections = [...source.querySelectorAll(selector)];
+      if (sections.length !== (key==='tattoo'||key==='party'?2:1)) throw Error();
+      body.replaceChildren(...sections.map(node=>node.cloneNode(true)));
+      body.querySelectorAll('script,style,.holiday-notice,a[href*="square.link"],#certificate-policies h2').forEach(el=>el.remove());
+      body.querySelectorAll('details').forEach(el=>{
+        const heading=document.createElement('h3');
+        heading.textContent=el.querySelector('summary').textContent;
+        el.querySelector('summary').remove();
+        el.replaceWith(heading,...el.childNodes);
+      });
+      body.querySelectorAll('[class],[id],[hidden]').forEach(el=>{
+        el.removeAttribute('class');el.removeAttribute('id');el.removeAttribute('hidden');
+      });
+      body.scrollTop=0;
+      body.focus();
+      function check(){
+        proceed.disabled=body.scrollTop+body.clientHeight < body.scrollHeight-2;
+        note.textContent=proceed.disabled?'Scroll to the bottom to continue.':'You’ve reached the end.';
+      }
+      body.onscroll=check;
+      const observer=new ResizeObserver(check);
+      observer.observe(body);
+      modal.addEventListener('close',()=>observer.disconnect());
+      check();
+      proceed.onclick=()=>{
+        check();
+        if(proceed.disabled)return;
+        reviewed.add(key);
+        modal.close();
+        sync();
+        done?.();
+      };
+    } catch {
+      body.textContent='The policies could not load. Please close this window and try again.';
+    }
+  }
+
+  const form=document.querySelector('[data-booking-inquiry],[data-holiday-form],[data-tattoo-party-form],[data-vendor-form]');
+  const required=form?.hasAttribute('data-certificate')?['gift','tattoo']:
+    form?.hasAttribute('data-booking-inquiry')?['tattoo']:form?.hasAttribute('data-holiday-form')?['gift']:
+    form?.hasAttribute('data-tattoo-party-form')?['party']:form?['vendor']:[];
+  const checks=form ? [...form.querySelectorAll('[name=terms],[name=policy_ack],[name=booking_acknowledged],[name=guests_acknowledged],[name=policies_acknowledged]')] : [];
+  const missing=()=>required.find(key=>!reviewed.has(key));
+  const buttons=new Map();
+  function sync(){
+    for(const check of checks){
+      check.disabled=!!missing();
+      if(check.disabled)check.checked=false;
+    }
+    for(const [key,button] of buttons)button.textContent=(reviewed.has(key)?'✓ Reviewed · ':'Read ')+policies[key][0];
+    const note=form?.querySelector('[data-booking-policy-note]');
+    if(note)note.textContent=missing()?'Scroll to the end of each policy to unlock the checkboxes.':'Please check the acknowledgments to continue.';
+  }
+  if(form){
+    const anchor=checks[0]?.closest('label') || form.querySelector('[type=submit]').parentElement;
+    for(const key of required){
+      const button=document.createElement('button');
+      button.type='button';
+      button.className='lj-review';
+      button.onclick=()=>review(key);
+      buttons.set(key,button);
+      anchor.before(button);
+    }
+    const guard=e=>{
+      if(!missing())return;
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      review(missing());
+    };
+    form.addEventListener('submit',guard,true);
+    form.addEventListener('click',e=>{
+      if(e.target.closest('button[type=submit],input[type=submit],[data-holiday-copy],[data-vendor-copy],[data-party-copy],[data-booking-copy]'))guard(e);
+    },true);
+    form.addEventListener('reset',()=>{reviewed.clear();sync();});
+    window.addEventListener('pageshow',sync);
+    sync();
+  }
+  document.addEventListener('click',e=>{
+    const link=e.target.closest('a[href]');
+    if(!link || link.origin!==location.origin)return;
+    const file=link.pathname.split('/').pop();
+    const key=Object.keys(policies).find(k=>policies[k][1]===file && (k!=='gift'||link.hash==='#certificate-policies'));
+    if(key){
+      e.preventDefault();
+      review(key);
+    }
+  },true);
+  document.querySelectorAll('[data-holiday-buy]').forEach(link=>{
+    const destination=link.href;
+    link.removeAttribute('href');
+    link.tabIndex=0;
+    link.setAttribute('role','button');
+    link.onkeydown=e=>{if(['Enter',' '].includes(e.key)){e.preventDefault();link.click();}};
+    link.addEventListener('click',e=>{
+      e.preventDefault();
+      if(link.hidden)return;
+      const go=()=>{if(!link.hidden)location.assign(destination);};
+      if(checkoutReady)go();
+      else review('gift',()=>{checkoutReady=true;go();},true);
+    });
+  });
+  const direct=Object.keys(policies).find(k=>policies[k][1]===page && (k!=='gift'||location.hash==='#certificate-policies'));
+  if(direct)review(direct);
+})();

@@ -5502,3 +5502,32 @@ body .myspace-page .sun-quiz-subheading {
   body.starcade-page main .portal-copy strong::after {font-size:.76rem;}
   body.starcade-page main .arcade-carousel-count {font-size:1rem;}
 }
+
+html:has(dialog.lj-policy[open]) {overflow:hidden}
+#certificate-policies[hidden] {display:none!important}
+dialog.lj-policy {
+  margin:auto; padding:1rem; width:min(92vw,39rem); max-height:90dvh;
+  border:2px solid #ff2d8d; border-radius:1.3rem;
+  color:#fff8ec; background:#07182c; font:1rem/1.55 Arial,sans-serif;
+}
+dialog.lj-policy[open] {display:flex;flex-direction:column;gap:.65rem}
+.lj-policy::backdrop {background:#07182cdb}
+.lj-policy header {display:flex;align-items:center;justify-content:space-between}
+.lj-policy header h2 {font:700 2.4rem/1 Unique,sans-serif;margin:0;color:#fff8ec}
+.lj-policy [role=region] {overflow:auto;overscroll-behavior:contain;max-height:53dvh;padding:1rem;background:#fff8ec;color:#07182c;border-radius:.65rem}
+.lj-policy [role=region] :is(p,strong,h3,li) {font:inherit;color:inherit}
+.lj-policy [role=region] :is(h3,strong) {font-weight:bold}
+.lj-policy [role=region] a {color:#9b0047;text-decoration:underline}
+.lj-policy [role=status] {color:#fff8ec;margin:0;text-align:center}
+body .lj-policy button,body form button.lj-review {
+  display:block;min-height:44px;min-width:44px;background:#ff2d8d;color:#07182c;
+  font:700 1rem/1.3 Arial,sans-serif;border:0;border-radius:.75rem;padding:.65rem;cursor:pointer
+}
+body form button.lj-review {margin:.6rem 0;grid-column:1/-1}
+.lj-policy button:disabled {opacity:.55}
+.lj-policy :focus-visible {outline:3px solid #ff2d8d;outline-offset:2px}
+body dialog.lj-policy [role=region] :is(h3,strong) {
+  font-family:Arial,sans-serif!important;font-size:1rem!important;
+  letter-spacing:normal!important;line-height:1.5!important;color:#07182c!important
+}
+body dialog.lj-policy [role=region] h3 {font-size:1.15rem!important}

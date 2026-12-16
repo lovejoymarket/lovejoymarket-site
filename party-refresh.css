@@ -64,3 +64,13 @@
 .party-refresh a:focus-visible,.party-refresh button:focus-visible,.party-refresh input:focus-visible,.party-refresh select:focus-visible,.party-refresh textarea:focus-visible,.party-refresh summary:focus-visible {outline:3px solid #bb271b;outline-offset:3px;}
 @media(max-width:730px){.party-refresh .party-choice-grid,.party-refresh .party-facts,.party-refresh .party-signup-layout,.party-refresh .party-mini-faq {grid-template-columns:1fr;}.party-refresh .party-choice .session-button {width:100%;}}
 @media(max-width:500px){.party-refresh .party-hero {padding:20px 17px;}.party-refresh .party-headline {font-size:2.45rem;}.party-refresh .party-form-grid {grid-template-columns:1fr;}.party-refresh .party-next .session-button {width:100%;}}
+
+/* Native picker and keyboard editing retain the browser's locale. */
+.party-date {position:relative;display:block;min-width:0}
+.party-date input {width:100%}
+.party-date > span {
+  position:absolute;inset:1px 2.7rem 1px 1px;display:flex;align-items:center;
+  padding-left:12px;background:#fff8ec;color:#07182c;border-radius:inherit;
+  font:1rem Arial,sans-serif;pointer-events:none
+}
+.party-date input:focus-visible + span {display:none}

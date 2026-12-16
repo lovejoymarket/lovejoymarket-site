@@ -238,38 +238,6 @@
     if (error) { status.textContent = error; updateForm(form, getState(now)); return null; }
     return createPayload(data, now);
   }
-  function enableInlinePolicies(form) {
-    const disclosure = form.querySelector('[data-inline-policies]');
-    if (!disclosure) return;
-    const content = disclosure.querySelector('[data-policy-content]');
-    const check = form.querySelector('[data-booking-policy-check]');
-    let loading = false;
-    disclosure.addEventListener('toggle', async () => {
-      if (!disclosure.open || loading || content.dataset.ready) return;
-      loading = true;
-      content.textContent = 'Loading policies…';
-      try {
-        const response = await fetch(disclosure.querySelector('a').href);
-        if (!response.ok) throw new Error();
-        const page = new DOMParser().parseFromString(await response.text(), 'text/html');
-        const grid = page.querySelector('.tattoo-policy-grid');
-        const preparation = page.querySelector('[data-appointment-preparation]');
-        if (!grid || !preparation || !grid.querySelector('strong')) throw new Error();
-        const rules = [...grid.children].filter(rule => !rule.matches('.holiday-notice'));
-        const depositLink = grid.querySelector('a[href*="square.link"]');
-        depositLink?.remove();
-        content.replaceChildren(...rules, preparation);
-        content.dataset.ready = 'true';
-        check.disabled = false;
-        form.querySelector('[data-booking-policy-note]').textContent = 'Check the agreement box after reading the policies.';
-      } catch {
-        content.textContent = 'Use the full policy page below to read the policies.';
-      } finally {
-        loading = false;
-      }
-    });
-  }
-
   function enableInquiryDraft(form) {
     const clear = form.querySelector('[data-clear-draft]');
     if (!clear) return;
@@ -329,13 +297,9 @@
       dates.previousElementSibling.textContent = 'Preferred December dates and times *';
     }
     enableInquiryDraft(form);
-    enableInlinePolicies(form);
+
     form.elements.namedItem('session').addEventListener('change', () => updateForm(form, getState()));
     form.elements.namedItem('first_choice').addEventListener('change', () => populateTimes(form, getState()));
-    form.querySelector('[data-booking-policy-link]').addEventListener('click', () => {
-      form.querySelector('[data-booking-policy-check]').disabled = false;
-      form.querySelector('[data-booking-policy-note]').textContent = 'Check the agreement box after reading the policies.';
-    });
     form.addEventListener('submit', event => {
       event.preventDefault();
       const payload = checkedPayload(form);

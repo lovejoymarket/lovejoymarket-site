@@ -145,7 +145,8 @@ function doPost(e){
     const attachments=photos_(images,['tattoo-party-inquiry','tattoo-inquiry','certificate-booking'].includes(kind));
     check_(kind!=='gallery'||attachments.length);
     const lines=Object.keys(f).filter(k=>f[k]&&k!=='company_url').map(k=>{
-      const value=['requested','alternate'].includes(k)?Utilities.formatDate(new Date(+f[k]),'America/Indiana/Indianapolis','MMM d, yyyy h:mm a')+' ET':f[k];
+      const value=['requested','alternate'].includes(k)?Utilities.formatDate(new Date(+f[k]),'America/Indiana/Indianapolis','d MMM yyyy h:mm a')+' ET':
+        ['preferred_date','backup_date','promo_launch'].includes(k) && /^\d{4}-\d{2}-\d{2}$/.test(f[k]) ? f[k].split('-').reverse().join('/') : f[k];
       return k.replace(/_/g,' ')+': '+value;
     });
     if(kind==='certificate-booking')lines.unshift('Verify payment and redemption privately. '+(Date.now()<studio.credit?'Promotional request':'Paid credit only'));
