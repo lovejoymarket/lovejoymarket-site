@@ -180,7 +180,7 @@
       <p role="status"></p>
       <button type="button" data-refresh>Refresh availability</button>
       <div data-month hidden>
-        <p>Cream · Open  ♡  Pink · Limited  ♡  × Fully unavailable</p>
+        <p>Ice blue · Open  ♡  Pink · Limited  ♡  × Fully unavailable</p>
         ${monthUI}
         <section class="lj-windows" hidden>
           <h3></h3>
