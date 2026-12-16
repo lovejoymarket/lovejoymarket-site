@@ -5637,11 +5637,11 @@ body.lj-embedded > :not(.lj-appointment-body,dialog,.lj-spark) {display:none!imp
 .lj-full-day .lj-windows {background:#07182c;padding:0 1rem 1rem;display:flow-root;text-align:center}
 .lj-full-day .lj-windows h3 {color:#e6f2ff!important;font:700 1rem/1.5 Verdana,sans-serif!important}
 
-/* Pink-first LoveJoy Aqua skin. Retain profile grids and existing page structure. */
+/* LoveJoy Aqua skin. Retain profile grids and existing page structure. */
 :root{--ice:#e6f2ff;--cream:var(--ice);--aqua-pink:#ff2d8d;--aqua-navy:#07182c}
-body.home-page{background-color:#07182c;background-image:radial-gradient(ellipse at 12% 10%,#ff2d8d60,transparent 45%),repeating-linear-gradient(0deg,#ffffff08 0 1px,transparent 1px 4px)}
+body.home-page{background-color:#07182c;background-image:radial-gradient(ellipse at 12% 10%,#ff2d8d21,transparent 45%),repeating-linear-gradient(0deg,#ffffff08 0 1px,transparent 1px 4px)}
 .home-page .module-card{background:linear-gradient(145deg,#ffffff 0%,#e6f2ff 55%,#c9deef 100%);color:#07182c;border:2px solid #ff2d8d;border-radius:14px;box-shadow:inset 0 0 0 1px #fff,0 4px 0 #07182c,0 0 16px #ff2d8d35;overflow:hidden}
-.home-page .module-title{background:linear-gradient(#ffc2df 0%,#ff77b7 46%,#ff2d8d 49%,#ec1477 100%);color:#07182c;border-bottom:1px solid #07182c;text-shadow:0 1px #ffd6e9;font-weight:900}
+body .module-title{background:linear-gradient(#ffc2df 0%,#ff77b7 46%,#ff2d8d 49%,#ec1477 100%);color:#07182c;border-bottom:1px solid #07182c;text-shadow:0 1px #ffd6e9;font-weight:900}
 .lj-window-dots{display:inline-flex;gap:4px;margin-right:6px;vertical-align:middle}
 .lj-window-dots i{display:inline-block;width:11px;height:11px;border-radius:50%;border:1px solid #a12663;background:radial-gradient(circle at 32% 20%,white,#ff85ba 32%,#ff2d8d 60%,#b00050)}
 .lj-window-dots i:nth-child(2){background:radial-gradient(circle at 30% 20%,white,#a7dbff 40%,#6a9fca);border-color:#597b9b}
@@ -5670,7 +5670,35 @@ body.home-page{background-color:#07182c;background-image:radial-gradient(ellipse
 .lj-review-entry .lj-review-stars{color:#b00050;font-weight:bold;letter-spacing:.1em}
 .lj-review-entry p{margin:.35rem 0;white-space:pre-wrap}
 
-/* Make pink the leading color, navy the framing color, and ice the readable surface. */
-body.home-page{background-color:#ff2d8d;background-image:radial-gradient(ellipse at 15% 0%,#ffb6db 0%,transparent 48%),radial-gradient(ellipse at 85% 45%,#a40950 0%,transparent 58%),repeating-linear-gradient(0deg,#ffffff0d 0 2px,#07182c08 2px 4px)}
-.home-page .site-header,.home-page .site-footer{background:#07182c}
-.home-page .module-card{border-color:#07182c;box-shadow:inset 0 0 0 1px #fff,0 3px 0 #07182c,0 0 10px #07182c33}
+/* Midnight shell and translucent rims on the existing profile modules. */
+body .module-card:not(.home-page *) {
+  border-radius:10px;
+  box-shadow:inset 0 1px 0 #ffffffad,0 3px 0 #020e1f,0 0 12px #ff2d8d1c;
+}
+.site-header,.site-footer {background-color:#07182c}
+body .profile-banner {
+  box-shadow:inset 0 1px 0 #e6f2ff52,inset 0 -1px 0 #ff2d8d55,0 4px 12px #01091670;
+}
+body :is(.session-button,.download-button,.market-primary-link,.lj-review,.holiday-button,.lj-gel,.lj-send) {
+  border-radius:.8rem;
+  background-image:linear-gradient(180deg,#ffffff80,#ffffff19 46%,transparent 48%,#9d00451a)!important;
+  box-shadow:inset 0 1px 1px #ffffffdf,inset 0 -2px 2px #57072938,0 2px 3px #02081940;
+}
+body .module-title {border-radius:8px 8px 0 0}
+body .lj-survey .lj-review-trap {position:absolute;left:-10000px;width:1px}
+.lj-review-entry {display:grid;grid-template-columns:minmax(6rem,30%) 1fr;gap:.3rem .8rem}
+.lj-review-entry h4,.lj-review-entry .lj-review-stars {grid-column:1}
+.lj-review-entry p {grid-column:2;grid-row:1/span 2;border-left:1px dotted #6a83a1;padding-left:.75rem}
+@media(max-width:480px){.lj-review-entry{display:block}.lj-review-entry p{border:0;padding:0}}
+body.home-page .lj-survey .lj-review-wall :is(h3,h4) {font:700 .95rem/1.45 Verdana,sans-serif!important;color:#07182c!important;letter-spacing:normal!important}
+body.home-page .lj-survey h2 {color:#990042!important}
+body.home-page .lj-survey .lj-gel {
+  background-color:#ff2d8d!important;
+  background-image:linear-gradient(#ffc4e1,#ff84bd 44%,#ff2d8d 49%,#fa328b)!important;
+  color:#07182c!important;
+}
+body.home-page .music-card .music-meta strong {font:700 1.7rem/1.3 Unique,Verdana,sans-serif!important;color:#07182c!important;letter-spacing:.04em!important}
+body .module-card > .module-title {
+  background-image:linear-gradient(#ffffff7d,#ffffff19 44%,transparent 48%,#a909501c)!important;
+  box-shadow:inset 0 1px 0 #e6f2ff9c;
+}

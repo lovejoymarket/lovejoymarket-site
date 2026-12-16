@@ -3,7 +3,11 @@
   if(!form) return;
   const kind=location.pathname.split('/').pop().replace('.html','');
   const tattoo=['certificate-booking','tattoo-inquiry','tattoo-party-inquiry'].includes(kind);
-  const titles={'gallery':'Gallery photos','events-private':'Event inspiration','events-collaborate':'Project samples',
+  const application=form.dataset.application;
+  const featured=kind==='market-application-featured-artist', guest=kind==='market-application-guest-tattoo';
+  const limit=featured?11:guest?8:5;
+  const titles={'market-application-featured-artist':'Artwork and optional portrait',
+    'market-application-guest-tattoo':'Recent tattoos','market-application-workshop':'Workshop or setup examples','gallery':'Gallery photos','events-private':'Event inspiration','events-collaborate':'Project samples',
     'market-application-partner':'Partnership samples','market-application-vendor':'Product photos','holiday-certificates':'Certificate references'};
   const submit=form.querySelector('[type=submit]');
   if(!submit) return;
@@ -12,7 +16,7 @@
   group.className='lj-uploads';
   const actions=submit.parentElement;
   (actions===form?submit:actions).before(group);
-  group.innerHTML='<h3 class="lj-upload-title">✦ Pics &amp; references ♡</h3><p>Add your photos here before sending. JPEG, PNG or WebP · up to 10 MB per original · 5 photos'+(tattoo?' + 1 placement':'')+'. Images are resized for email. If the combined upload is too large, or you want to send originals, use the email draft option and attach them yourself.</p>';
+  group.innerHTML='<h3 class="lj-upload-title">✦ Pics &amp; references ♡</h3><p>Add your photos here before sending. JPEG, PNG or WebP · up to 10 MB per original · '+limit+' photos'+(tattoo?' + 1 placement':'')+'. Images are resized for email. If the combined upload is too large, or you want to send originals, use the email draft option and attach them yourself.</p>';
   const status=document.createElement('p');
   status.setAttribute('role','status');
   const send=document.createElement('button');
@@ -65,7 +69,7 @@
       finally{processing=false;lock();}
     };
   }
-  upload(titles[kind]||'Reference images','reference',5);
+  upload(titles[kind]||'Reference images','reference',limit);
   if(tattoo)upload('Placement photo','placement',1);
   group.append(trap,status);
   form.addEventListener('reset',()=>{
@@ -83,6 +87,24 @@
     };
     submit.after(copy);
   }
+  if(application){
+    const notice=form.querySelector('[data-application-status]');
+    const summary=()=>[...new FormData(form)].filter(([k])=>k!=='company_url')
+      .map(([k,v])=>k.replaceAll('_',' ')+': '+v).join('\n');
+    form.addEventListener('submit',event=>{
+      event.preventDefault();
+      notice.textContent='Attach your photos and any required documents before sending.';
+      location.href='mailto:hello@lovejoymarket.co?subject='+encodeURIComponent(application+' application')+'&body='+encodeURIComponent(summary());
+    });
+    form.querySelector('[data-application-copy]').onclick=async()=>{
+      if(!form.reportValidity())return;
+      try{
+        await navigator.clipboard.writeText(summary());
+        notice.textContent='Copied. Attach supporting files when you email Jessie.';
+      }catch{notice.textContent='Copy unavailable. Try the email draft instead.';}
+    };
+    send.textContent='Send my application ♡';
+  }
   if(!studioEndpoint){
     status.textContent='Direct sending is offline. Use the email option below and attach photos in your email app.';
     return;
@@ -98,6 +120,10 @@
     if(sending||processing||done||!form.reportValidity())return;
     if(form.matches('[data-booking-inquiry]') && !form.bookingPayload?.())return;
     if(kind==='gallery'&&!images.length){status.textContent='Choose a gallery photo first.';return;}
+    if(featured&&!images.length){status.textContent='Please add artwork photos.';return;}
+    if(guest&&!form.elements.portfolio.value.trim()&&images.length<4){
+      status.textContent='Include your portfolio link or at least four recent tattoo photos.';return;
+    }
     const fields={};
     for(const [key,value] of new FormData(form)){
       if(typeof value==='string')fields[key]=[fields[key],value.trim()].filter(Boolean).join(', ');
@@ -114,7 +140,7 @@
         if(result.error==='busy'){status.textContent='That time is no longer open. Refresh availability and choose again.';return;}
         throw Error();
       }
-      done=true;status.textContent='Sent to Jessie ♡ This does not confirm an appointment.';
+      done=true;status.textContent=application?'Application sent to Jessie ♡ Please wait for confirmation.':'Sent to Jessie ♡ This does not confirm an appointment.';
     } catch {
       status.textContent='Delivery unconfirmed. Your details are still here. Check with Jessie before resending or use the email option and attach photos manually.';
     } finally {sending=false;lock();}

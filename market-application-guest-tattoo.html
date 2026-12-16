@@ -6,7 +6,7 @@
 <meta content="width=device-width, initial-scale=1" name="viewport"/>
 <meta content="Apply to guest tattoo beside Jessica LoveJoy at a LoveJoy event, with the portfolio and permits to back it up." name="description"/>
 <title>Guest Tattoo Artist Application | LoveJoy Market</title>
-<link href="styles.css?v=20261216-read" rel="stylesheet"/> <link href="section-pages.css?v=20260819-organized7" rel="stylesheet"/>
+<link href="styles.css?v=20261216-finish" rel="stylesheet"/> <link href="section-pages.css?v=20260819-organized7" rel="stylesheet"/>
 <link href="https://lovejoymarket.co/market-application-guest-tattoo.html" rel="canonical"/>
 <meta content="#312730" name="theme-color"/>
 <meta content="website" property="og:type"/>
@@ -19,6 +19,9 @@
 <link href="favicon-32.png" rel="icon" sizes="32x32" type="image/png"/>
 <link href="apple-touch-icon.png" rel="apple-touch-icon"/>
 <link href="site.webmanifest" rel="manifest"/>
+<link rel="stylesheet" href="studio.css?v=20261216-finish">
+<script defer src="studio-config.js"></script>
+<script defer src="inquiries.js?v=20261216-finish"></script>
 </head>
 <body class="market-page">
 <div aria-hidden="true" class="star-rain"></div>
@@ -49,7 +52,7 @@
 <section class="profile-banner section-hub-banner">
 <div class="banner-status"><span class="status-dot"></span> guest artist, main character energy</div>
 <h1 class="section-hub-title">come tattoo with me. paperwork first. ⚡</h1>
-<p class="section-hub-sub">Want to tattoo beside me at a LoveJoy event? I need the work, the paperwork, and the grown-up details first.</p>
+<p class="section-hub-sub">Want to tattoo alongside me? Send your portfolio, proposed dates and current credentials.</p>
 <div aria-hidden="true" class="hub-sparkle-row"><span>✦</span><span>♡</span><span>★</span><span>✧</span><span>✦</span></div>
 </section><nav aria-label="Back to section menu" class="section-backbar"><a href="market-applications.html">← back to Applications</a><span aria-hidden="true">✦ ♡ ✦</span></nav>
 <section class="module-card"><div class="module-title">Guest Tattoo Artist Application</div><div class="module-body"><div class="application-grid single-application-grid"><article class="application-card">
@@ -58,15 +61,50 @@
 <p>Use this if you are a properly permitted tattoo artist applying to work beside me at an approved LoveJoy event.</p>
 <div class="application-meta"><span>standard booth fee:</span> $50/event unless a different event term is approved</div>
 <div class="application-meta"><span>attach:</span> portfolio + current body-art clearance/permit, BBP training, and requested health/insurance documents</div>
-<a class="download-button" download="" href="lovejoy-guest-tattoo-application-fillable.pdf">download fillable PDF ↓</a>
-</article></div><div class="focused-page-note"><strong>Show me the work and the paperwork.</strong><p>Download the PDF and send it with your portfolio, current permits, bloodborne-pathogen training, and anything else the form asks for. Good tattoos do not cancel out missing documents.</p><a href="market-submit.html">send it correctly →</a></div></div></section></div>
+<a class="download-button" download="" href="lovejoy-guest-tattoo-application-fillable.pdf">Optional fillable PDF ↓</a>
+</article></div></div></section>
+<section class="module-card"><div class="module-title">Guest tattoo artist application</div>
+<div class="module-body"><p>Include 4–8 recent examples or a current portfolio link. Send outstanding clearance documents by email before confirming they’re supplied. <a href="mailto:hello@lovejoymarket.co">hello@lovejoymarket.co</a></p>
+<section hidden data-application-terms><p>DEFAULT ARRANGEMENT $50 guest booth fee unless Jessie approves a different amount for that event. Guest artist handles/keeps their own tattoo payments unless a different written agreement is confirmed. LoveJoy Market fees are paid to Jessie only.</p><p>Artist acknowledgments I will follow LoveJoy Market sanitation procedures and all current state/local body-art requirements, even if my home shop operates differently. I will use appropriate handwashing, gloves, sterile single-use needles/cartridges, single-use ink caps, barriers, approved surface disinfection, and approved sharps/infectious-waste disposal. I will not bring an apprentice, assistant, guest tattooer, or piercer to work without separate approval and any required clearance. No food, drink, smoking, makeup application, or unrelated event activity will occur inside my tattoo work area. Client consent/records, identification, procedure details, and aftercare will be completed under the approved LoveJoy/guest workflow before the client leaves. My workstation must pass cleanup check before I leave. I understand a safety/compliance concern may stop tattooing immediately.</p></section>
+<form data-application="Guest tattoo artist" class="lj-inquiry">
+<p>Required fields are marked with an asterisk.</p>
+<label>Legal name *<input type="text" name="name" required maxlength="200"></label>
+<label>Working name *<input type="text" name="working" required maxlength="200"></label>
+<label>Email *<input type="email" name="email" required maxlength="200"></label>
+<label>Phone *<input type="tel" name="phone" required maxlength="200"></label>
+<label>Current portfolio or social link<input type="text" name="portfolio" maxlength="200"></label>
+<label>Home shop and city *<input type="text" name="shop" required maxlength="200"></label>
+<label>Proposed event and date *<input type="text" name="dates" required maxlength="200"></label>
+<label>Tattoo styles and specialties *<input type="text" name="style" required maxlength="200"></label>
+<label>Format · appointments, walk-ins, flash, custom or mixed *<input type="text" name="format" required maxlength="200"></label>
+<label>Promotion plan and expected audience *<textarea name="promotion" required rows="3" maxlength="2400"></textarea></label>
+<label><input type="checkbox" name="eligibility" required> Hamilton County eligibility and permit requirements verified for this location *</label>
+<label><input type="checkbox" name="permit" required> Current permit or written Hamilton County Health Department confirmation attached or on file *</label>
+<label><input type="checkbox" name="training" required> Current annual bloodborne pathogen training certificate attached or on file *</label>
+<label><input type="checkbox" name="insurance" required> Requested liability insurance and additional health documents supplied, or none requested *</label>
+<label>Permit and document numbers with expiration dates *<textarea name="documents" required rows="3" maxlength="2400"></textarea></label>
+<label>What you bring and what LoveJoy provides *<textarea name="supplies" required rows="3" maxlength="2400"></textarea></label>
+<label>Client flow, queue and last client time *<textarea name="queue" required rows="3" maxlength="2400"></textarea></label>
+<label>Client paperwork, records and aftercare workflow *<textarea name="records" required rows="3" maxlength="2400"></textarea></label>
+<label>Station, sanitation and sharps plan *<textarea name="station" required rows="3" maxlength="2400"></textarea></label>
+<label>Booth fee ($50 standard) *<input type="text" name="fee" required maxlength="200"></label>
+<label>Fee due and payment status *<input type="text" name="due" required maxlength="200"></label>
+<label>Client payment method *<input type="text" name="payment" required maxlength="200"></label>
+<label>Emergency contact name *<input type="text" name="emergency" required maxlength="200"></label>
+<label>Emergency contact phone *<input type="tel" name="emergency_phone" required maxlength="200"></label>
+<label>Typed signature (full name) *<input type="text" name="signature" required maxlength="200"></label>
+<label>Signature date (DD/MM/YYYY) *<input type="text" name="signed_on" required maxlength="200"></label>
+<label><input type="checkbox" name="terms" required> I agree to the application terms *</label>
+<div class="lj-actions"><button type="submit">Open email draft instead</button>
+<button type="button" data-application-copy>Copy application</button></div>
+<p role="status" data-application-status></p></form></div></section></div>
 </main>
 <footer class="site-footer">
 <div class="site-shell footer-grid">
 <strong>LoveJoy Market</strong>
-<div class="footer-small">lovejoymarket.co · hello@lovejoymarket.co · <a aria-label="Elevated Image Suites Building B on Google Maps" class="location-link" href="https://www.google.com/maps/search/?api=1&amp;query=Elevated%20Image%20Suites%20Building%20B%2C%2010089%20B%20Allisonville%20Rd%2C%20Fishers%2C%20IN%2046038" rel="noopener" target="_blank">Fishers, Indiana</a></div>
+<div class="footer-small">lovejoymarket.co · <a href="mailto:hello@lovejoymarket.co">hello@lovejoymarket.co</a> · <a aria-label="Elevated Image Suites Building B on Google Maps" class="location-link" href="https://www.google.com/maps/search/?api=1&amp;query=Elevated%20Image%20Suites%20Building%20B%2C%2010089%20B%20Allisonville%20Rd%2C%20Fishers%2C%20IN%2046038" rel="noopener" target="_blank">Fishers, Indiana</a></div>
 </div>
 </footer>
-<script src="site.js?v=20260922-popups1"></script>
+<script src="site.js?v=20261216-finish"></script>
 </body>
 </html>

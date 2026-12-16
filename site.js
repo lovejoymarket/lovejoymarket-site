@@ -2589,6 +2589,7 @@ runStarCascade();
 // Share the published policy text across standalone pages, checkout and inquiries.
 (() => {
   const policies = {
+    application: ['Application terms',location.pathname.split('/').pop(),'[data-application-terms]'],
     gift: ['Gift certificate policies','holiday-certificates.html','#certificate-policies'],
     tattoo: ['Tattoo policies','tattoo-policies.html','.tattoo-policy-grid, [data-appointment-preparation]'],
     party: ['Tattoo party policies','tattoo-party-policies.html','main .module-card:not(.party-next)'],
@@ -2661,8 +2662,8 @@ runStarCascade();
     }
   }
 
-  const form=document.querySelector('[data-booking-inquiry],[data-holiday-form],[data-tattoo-party-form],[data-vendor-form]');
-  const required=form?.hasAttribute('data-certificate')?['gift','tattoo']:
+  const form=document.querySelector('[data-booking-inquiry],[data-holiday-form],[data-tattoo-party-form],[data-vendor-form],[data-application]');
+  const required=form?.hasAttribute('data-application')?['application']:form?.hasAttribute('data-certificate')?['gift','tattoo']:
     form?.hasAttribute('data-booking-inquiry')?['tattoo']:form?.hasAttribute('data-holiday-form')?['gift']:
     form?.hasAttribute('data-tattoo-party-form')?['party']:form?['vendor']:[];
   const checks=form ? [...form.querySelectorAll('[name=terms],[name=policy_ack],[name=booking_acknowledged],[name=guests_acknowledged],[name=policies_acknowledged]')] : [];
@@ -2695,7 +2696,7 @@ runStarCascade();
     };
     form.addEventListener('submit',guard,true);
     form.addEventListener('click',e=>{
-      if(e.target.closest('button[type=submit],input[type=submit],[data-holiday-copy],[data-vendor-copy],[data-party-copy],[data-booking-copy]'))guard(e);
+      if(e.target.closest('button[type=submit],input[type=submit],[data-application-copy],[data-holiday-copy],[data-vendor-copy],[data-party-copy],[data-booking-copy]'))guard(e);
     },true);
     form.addEventListener('reset',()=>{reviewed.clear();sync();});
     window.addEventListener('pageshow',sync);
@@ -2705,7 +2706,7 @@ runStarCascade();
     const link=e.target.closest('a[href]');
     if(!link || link.origin!==location.origin)return;
     const file=link.pathname.split('/').pop();
-    const key=Object.keys(policies).find(k=>policies[k][1]===file && (k!=='gift'||link.hash==='#certificate-policies'));
+    const key=Object.keys(policies).find(k=>k!=='application' && policies[k][1]===file && (k!=='gift'||link.hash==='#certificate-policies'));
     if(key){
       e.preventDefault();
       review(key);
@@ -2725,6 +2726,6 @@ runStarCascade();
       else review('gift',()=>{checkoutReady=true;go();},true);
     });
   });
-  const direct=Object.keys(policies).find(k=>policies[k][1]===page && (k!=='gift'||location.hash==='#certificate-policies'));
+  const direct=Object.keys(policies).find(k=>k!=='application' && policies[k][1]===page && (k!=='gift'||location.hash==='#certificate-policies'));
   if(direct)review(direct);
 })();

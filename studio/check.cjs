@@ -105,3 +105,34 @@ if(process.argv[2]){
   assert.equal(mail.at(-1).replyTo,req.fields.email);
   console.log('Simulated certificate mail, two real browser JPEGs, conflict and mismatch checks passed.');
 }
+
+// Simulate Sheets without ever writing a real review.
+const rows=[Array.from(vm.runInNewContext('reviewColumns',sandbox))];
+const sheet={
+  getLastRow:()=>rows.length,
+  appendRow:r=>rows.push(Array.from(r,v=>String(v).replace(/^'/,''))),
+  getRange:(row,col,count,width)=>({
+    getDisplayValues:()=>rows.slice(row-1,row-1+count).map(r=>r.slice(col-1,col-1+width)),
+    createTextFinder:id=>({matchEntireCell:()=>({findNext:()=>rows.find(r=>r[0]===id)})})
+  })
+};
+sandbox.SpreadsheetApp={openById:()=>({getSheetByName:()=>sheet})};
+const read=()=>sandbox.doGet({parameter:{action:'reviews'}});
+for(let n=1;n<=5;n++){
+  const fields={displayName:'=TEST',rating:String(n),experience:'Workshop',review:'<b>Test</b>',feedback:'PRIVATE',consent:'on'};
+  const survey={kind:'guestbook-review',started:1,requestId:crypto.randomUUID(),fields};
+  assert(!post({...survey,fields:{...fields,consent:''}}).ok);
+  assert(!post({...survey,fields:{...fields,company_url:'spam'}}).ok);
+  assert(post(survey).ok && post(survey).ok && post({...survey,requestId:crypto.randomUUID()}).ok);
+  assert.equal(rows.length,n+1);
+  assert.equal(rows[n][2],'Pending');
+  assert.equal(read().reviews.length,n-1);
+  rows[n][2]='Approved';
+  assert.deepEqual(read().reviews[0],{displayName:'=TEST',rating:n,experience:'Workshop',review:'<b>Test</b>'});
+}
+rows[1][8]='No';rows[2][2]='Rejected';
+assert.equal(read().reviews.length,3);
+assert(!JSON.stringify(read()).includes('PRIVATE'));
+rows[0].reverse();
+assert.deepEqual(read(),{ok:false});
+console.log('Mock guestbook moderation, consent, ratings, deduplication and column safety passed.');

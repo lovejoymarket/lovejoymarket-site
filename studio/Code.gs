@@ -53,12 +53,12 @@ function hash_(s){
   return Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256,s,Utilities.Charset.UTF_8)
     .map(b=>('0'+(b&255).toString(16)).slice(-2)).join('');
 }
-function photos_(images,tattoo){
-  check_(Array.isArray(images) && images.length<=6);
+function photos_(images,tattoo,limit=5){
+  check_(Array.isArray(images) && images.length<=limit+(tattoo?1:0));
   const counts={reference:0,placement:0};
   return images.map(({role,data})=>{
     check_(role==='reference'||(tattoo&&role==='placement'));
-    check_(++counts[role]<=(role==='placement'?1:5));
+    check_(++counts[role]<=(role==='placement'?1:limit));
     check_(typeof data==='string' && data.length<=2800000 && data.length%4===0 && !/[^A-Za-z0-9+/=]/.test(data));
     const bytes=Utilities.base64Decode(data);
     check_(bytes.length>=100 && bytes.length<=2100000 && bytes[0]===-1 && bytes[1]===-40 &&
@@ -85,6 +85,10 @@ function verify_(kind,f){
   const tattoo='name email session placement size availability guest idea booking_acknowledged guests_acknowledged policies_acknowledged';
   const collab='name email collaboration_type role pitch budget acknowledgment';
   const specs={
+    'market-application-featured-artist':['Featured artist','name email phone dates bio work pieces installation signature signed_on terms'],
+    'market-application-guest-tattoo':['Guest tattoo artist','name working email phone shop dates style format promotion eligibility permit training insurance documents supplies queue records station fee due payment emergency emergency_phone signature signed_on terms'],
+    'market-application-workshop':['Workshop or space rental','organization name email phone dates attendance activity schedule equipment supplies regulated signature signed_on terms'],
+
     'tattoo-inquiry':['Traditional tattoo',tattoo],
     'certificate-booking':['Certificate tattoo',tattoo+' certificate original_hours'],
     'tattoo-party-inquiry':['Tattoo party','host_name email phone party_type preferred_date age_ack policy_ack'],
@@ -100,6 +104,7 @@ function verify_(kind,f){
   check_(JSON.stringify(f).length<=30000 && Object.keys(f).every(k=>/^[a-z_]{1,40}$/.test(k)&&typeof f[k]==='string'&&f[k].length<=8000));
   function requireFields(keys){check_(keys.split(' ').every(k=>f[k]?.trim()));}
   requireFields(keys);
+  if(keys.endsWith(' signed_on terms'))check_(f.terms==='on');
   check_(f.email.length<=200 && /^[^\s@,;<>]+@[^\s@,;<>]+\.[^\s@,;<>]+$/.test(f.email));
   if(keys===collab){
     check_(f.acknowledgment==='on');
@@ -146,7 +151,14 @@ function doPost(e){
     const count=Number(cache.get(rate)||0),globalCount=Number(cache.get('total')||0);
     check_(count<4 && globalCount<30 && MailApp.getRemainingDailyQuota()>0);
     const title=verify_(kind,f);
-    const attachments=photos_(images,['tattoo-party-inquiry','tattoo-inquiry','certificate-booking'].includes(kind));
+    const guest=kind==='market-application-guest-tattoo';
+    if(guest){
+      check_(['eligibility','permit','training','insurance'].every(key=>f[key]==='on'));
+      check_(f.portfolio?.trim()||images.length>=4);
+    }
+    if(kind==='market-application-featured-artist')check_(images.length>0);
+    const limit=guest?8:kind==='market-application-featured-artist'?11:5;
+    const attachments=photos_(images,['tattoo-party-inquiry','tattoo-inquiry','certificate-booking'].includes(kind),limit);
     check_(kind!=='gallery'||attachments.length);
     const lines=Object.keys(f).filter(k=>f[k]&&k!=='company_url').map(k=>{
       const value=['requested','alternate'].includes(k)?Utilities.formatDate(new Date(+f[k]),'America/Indiana/Indianapolis','d MMM yyyy h:mm a')+' ET':
@@ -172,23 +184,27 @@ function authorizeStudio() {
 
 // Guestbook moderation. The public endpoint only exposes explicitly approved,
 // consented review fields; private feedback and internal IDs never leave the sheet.
+const reviewColumns=['Request ID','Received','Moderation','Display name','Experience','Rating','Public review','Private feedback','Public consent'];
 function reviewSheet_(){
   const id=PropertiesService.getScriptProperties().getProperty('STUDIO_REVIEWS_SHEET_ID');
   check_(id);
   const sheet=SpreadsheetApp.openById(id).getSheetByName('Reviews');
   check_(sheet && sheet.getLastRow()>=1);
+  // Fail closed if columns move, so private answers can never shift into the public field.
+  const header=sheet.getRange(1,1,1,reviewColumns.length).getDisplayValues()[0];
+  check_(reviewColumns.every((name,index)=>name===header[index]));
   return sheet;
 }
 function reviewFields_(f){
   check_(f && typeof f==='object' && !Array.isArray(f) && !f.company_url);
-  check_(f.consent==='on');
+  check_(f.consent==='on' && typeof f.rating==='string' && /^[1-5]$/.test(f.rating));
   const name=typeof f.displayName==='string'?f.displayName.trim():'';
   const review=typeof f.review==='string'?f.review.trim():'';
   const feedback=typeof f.feedback==='string'?f.feedback.trim():'';
   const rating=Number(f.rating);
   check_(name.length>0 && name.length<=60 && review.length>0 && review.length<=1200 && feedback.length<=600);
   check_(Number.isInteger(rating)&&rating>=1&&rating<=5);
-  check_(['Tattoo appointment','Market','Pop-up','Event or workshop','Other'].includes(f.experience));
+  check_(['Tattoo appointment','Market','Pop-up','Event','Workshop','Event or workshop','Other'].includes(f.experience));
   return {name,review,feedback,rating,experience:f.experience};
 }
 function sheetText_(value){return "'"+value;} // keep untrusted text from becoming a spreadsheet formula
@@ -196,9 +212,12 @@ function saveReview_(requestId,f,cache){
   const item=reviewFields_(f), sheet=reviewSheet_();
   const existing=sheet.getLastRow()>1 && sheet.getRange(2,1,sheet.getLastRow()-1,1).createTextFinder(requestId).matchEntireCell(true).findNext();
   if(existing)return {ok:true,requestId};
+  const fingerprint='review-'+hash_(JSON.stringify(item));
+  if(cache.get(fingerprint))return {ok:true,requestId};
   const rate=Number(cache.get('guestbook-rate')||0);
   check_(rate<15);
   sheet.appendRow([requestId,new Date(),'Pending',sheetText_(item.name),item.experience,item.rating,sheetText_(item.review),sheetText_(item.feedback),'Yes']);
+  cache.put(fingerprint,'1',600);
   cache.put('guestbook-rate',String(rate+1),600);
   return {ok:true,requestId};
 }
@@ -219,7 +238,7 @@ function setupReviews(){
     if(existing){console.log('Existing review sheet: '+SpreadsheetApp.openById(existing).getUrl());return;}
     const book=SpreadsheetApp.create('LoveJoy Guestbook | Private Review Registry');
     const sheet=book.getSheets()[0];sheet.setName('Reviews');
-    sheet.getRange(1,1,1,9).setValues([['Request ID','Received','Moderation','Display name','Experience','Rating','Public review','Private feedback','Public consent']]).setBackground('#ff2d8d').setFontColor('#07182c').setFontWeight('bold');
+    sheet.getRange(1,1,1,9).setValues([reviewColumns]).setBackground('#ff2d8d').setFontColor('#07182c').setFontWeight('bold');
     sheet.setFrozenRows(1);
     const validation=SpreadsheetApp.newDataValidation().requireValueInList(['Pending','Approved','Rejected'],true).setAllowInvalid(false).build();
     sheet.getRange('C2:C').setDataValidation(validation);

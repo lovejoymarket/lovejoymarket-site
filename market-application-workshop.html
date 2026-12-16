@@ -6,7 +6,7 @@
 <meta content="width=device-width, initial-scale=1" name="viewport"/>
 <meta content="Apply to teach a workshop, host a private creative program, or rent the LoveJoy room for a good reason." name="description"/>
 <title>Workshop / Space Rental Application | LoveJoy Market</title>
-<link href="styles.css?v=20261216-read" rel="stylesheet"/> <link href="section-pages.css?v=20260819-organized7" rel="stylesheet"/>
+<link href="styles.css?v=20261216-finish" rel="stylesheet"/> <link href="section-pages.css?v=20260819-organized7" rel="stylesheet"/>
 <link href="https://lovejoymarket.co/market-application-workshop.html" rel="canonical"/>
 <meta content="#312730" name="theme-color"/>
 <meta content="website" property="og:type"/>
@@ -19,6 +19,9 @@
 <link href="favicon-32.png" rel="icon" sizes="32x32" type="image/png"/>
 <link href="apple-touch-icon.png" rel="apple-touch-icon"/>
 <link href="site.webmanifest" rel="manifest"/>
+<link rel="stylesheet" href="studio.css?v=20261216-finish">
+<script defer src="studio-config.js"></script>
+<script defer src="inquiries.js?v=20261216-finish"></script>
 </head>
 <body class="market-page">
 <div aria-hidden="true" class="star-rain"></div>
@@ -47,9 +50,9 @@
 <main class="myspace-page">
 <div class="myspace-shell">
 <section class="profile-banner section-hub-banner">
-<div class="banner-status"><span class="status-dot"></span> teach us something cute</div>
+<div class="banner-status"><span class="status-dot"></span> workshops &amp; rentals</div>
 <h1 class="section-hub-title">teach it, host it, make it a moment. ✦</h1>
-<p class="section-hub-sub">You have something to teach or host and a plan more complete than “people will come.”</p>
+<p class="section-hub-sub">Tell me what you’d like to host, who it’s for, and how you’d use the room.</p>
 <div aria-hidden="true" class="hub-sparkle-row"><span>✦</span><span>♡</span><span>★</span><span>✧</span><span>✦</span></div>
 </section><nav aria-label="Back to section menu" class="section-backbar"><a href="market-applications.html">← back to Applications</a><span aria-hidden="true">✦ ♡ ✦</span></nav>
 <section class="module-card"><div class="module-title">Workshop / Space Rental Application</div><div class="module-body"><div class="application-grid single-application-grid"><article class="application-card">
@@ -57,15 +60,39 @@
 <h2>Workshop / Space Rental</h2>
 <p>Use this for a class, workshop, private creative event, or another approved reason to rent the room.</p>
 <div class="application-meta"><span>attach:</span> examples/mockups + permits, licensing, or insurance if the activity requires them</div>
-<a class="download-button" download="" href="lovejoy-workshop-space-rental-fillable.pdf">download fillable PDF ↓</a>
-</article></div><div class="focused-page-note"><strong>Tell me how it actually works.</strong><p>Download the PDF and explain what happens, how long it takes, how many people fit, and what you need from the room.</p><a href="market-submit.html">send it correctly →</a></div></div></section></div>
+<a class="download-button" download="" href="lovejoy-workshop-space-rental-fillable.pdf">Optional fillable PDF ↓</a>
+</article></div></div></section>
+<section class="module-card"><div class="module-title">Workshop or space rental application</div>
+<div class="module-body"><p>Include event examples, setup photos, a flyer or sample work. Email any required insurance, permits, licensing or curriculum documents. A request does not hold a date. <a href="mailto:hello@lovejoymarket.co">hello@lovejoymarket.co</a></p>
+<section hidden data-application-terms><p>The tattoo zone, stairs, entrances/exits, locked/private areas, and required walkways remain protected during rentals/events. I will not add vendors, alcohol, food service, regulated services, performers, equipment, or extra guests beyond the approved plan without permission. Setup, cleanup, damages, trash removal, and reset responsibilities will be agreed before confirmation. Rental fee, deposit, admission split, reimbursement, or other financial terms are event-specific and must be approved directly by Jessie. Staff do not receive LoveJoy Market payments. The event may be stopped if safety, capacity, compliance, or property conditions become unacceptable.</p></section>
+<form data-application="Workshop or space rental" class="lj-inquiry">
+<p>Required fields are marked with an asterisk.</p>
+<label>Instructor, renter or organization *<input type="text" name="organization" required maxlength="200"></label>
+<label>Primary contact *<input type="text" name="name" required maxlength="200"></label>
+<label>Email *<input type="email" name="email" required maxlength="200"></label>
+<label>Phone *<input type="tel" name="phone" required maxlength="200"></label>
+<label>Preferred dates *<input type="text" name="dates" required maxlength="200"></label>
+<label>Social profile or website<input type="text" name="social" maxlength="200"></label>
+<label>Expected attendance *<input type="text" name="attendance" required maxlength="200"></label>
+<label>Activity, curriculum or purpose *<textarea name="activity" required rows="3" maxlength="2400"></textarea></label>
+<label>Schedule including setup, doors, activity and cleanup *<textarea name="schedule" required rows="3" maxlength="2400"></textarea></label>
+<label>Furniture, tables, chairs, equipment and power needs *<textarea name="equipment" required rows="3" maxlength="2400"></textarea></label>
+<label>Supplies you bring and what you need from LoveJoy *<textarea name="supplies" required rows="3" maxlength="2400"></textarea></label>
+<label>Food, drinks, alcohol or regulated services (or none) *<textarea name="regulated" required rows="3" maxlength="2400"></textarea></label>
+<label>Additional notes and accessibility needs<textarea name="notes" rows="3" maxlength="2400"></textarea></label>
+<label>Typed signature (full name) *<input type="text" name="signature" required maxlength="200"></label>
+<label>Signature date (DD/MM/YYYY) *<input type="text" name="signed_on" required maxlength="200"></label>
+<label><input type="checkbox" name="terms" required> I agree to the application terms *</label>
+<div class="lj-actions"><button type="submit">Open email draft instead</button>
+<button type="button" data-application-copy>Copy application</button></div>
+<p role="status" data-application-status></p></form></div></section></div>
 </main>
 <footer class="site-footer">
 <div class="site-shell footer-grid">
 <strong>LoveJoy Market</strong>
-<div class="footer-small">lovejoymarket.co · hello@lovejoymarket.co · <a aria-label="Elevated Image Suites Building B on Google Maps" class="location-link" href="https://www.google.com/maps/search/?api=1&amp;query=Elevated%20Image%20Suites%20Building%20B%2C%2010089%20B%20Allisonville%20Rd%2C%20Fishers%2C%20IN%2046038" rel="noopener" target="_blank">Fishers, Indiana</a></div>
+<div class="footer-small">lovejoymarket.co · <a href="mailto:hello@lovejoymarket.co">hello@lovejoymarket.co</a> · <a aria-label="Elevated Image Suites Building B on Google Maps" class="location-link" href="https://www.google.com/maps/search/?api=1&amp;query=Elevated%20Image%20Suites%20Building%20B%2C%2010089%20B%20Allisonville%20Rd%2C%20Fishers%2C%20IN%2046038" rel="noopener" target="_blank">Fishers, Indiana</a></div>
 </div>
 </footer>
-<script src="site.js?v=20260922-popups1"></script>
+<script src="site.js?v=20261216-finish"></script>
 </body>
 </html>
