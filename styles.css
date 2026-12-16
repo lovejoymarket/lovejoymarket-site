@@ -5531,3 +5531,48 @@ body dialog.lj-policy [role=region] :is(h3,strong) {
   letter-spacing:normal!important;line-height:1.5!important;color:#07182c!important
 }
 body dialog.lj-policy [role=region] h3 {font-size:1.15rem!important}
+
+/* Desktop reading scale. Layered overrides take priority over legacy page-specific
+   !important sizes without changing the artwork or the mobile cascade. */
+@layer desktopReading {
+  @media (min-width:961px) {
+    html {font-size:125%}
+    body {line-height:1.65}
+    .site-header .nav-links a, .site-header .brand,
+    .profile-strip-track,.announcement-group a,
+    main :is(.module-title, .section-route-copy strong, .profile-tagline, .banner-status,
+      .section-hub-sub, .tattoo-help-sub, .profile-subline, h2, h3, summary, legend,
+      .session-button, .event-cta-row a) {
+      letter-spacing:.035em !important;
+      line-height:1.3 !important;
+    }
+    main .module-title {font-size:1.95rem !important;padding-block:.35em !important}
+    main :is(.module-body, .section-route-copy, .arcade-card, .portal-copy) p:not(.post-meta,.quote-line,.holiday-kicker,.susan-status,.susan-tagline),
+    main form :is(label,input,select,textarea),main .lj-calendar p,
+    dialog.lj-policy [role=region] {font-size:1rem !important;line-height:1.65 !important;letter-spacing:normal !important}
+    main :is(.module-body,.section-route-copy) p + p {margin-top:.85em}
+    main :is(.module-body,.section-route-copy) li {line-height:1.65 !important}
+    main :is(.module-body,.section-route-copy) li + li {margin-top:.4em}
+    main :is(summary,legend,.session-button,.section-backbar a,.post-meta,
+      .currently-line span,.friend-name,.application-meta span,.focused-page-note strong) {
+      font-size:1.45rem !important;letter-spacing:.035em !important;line-height:1.35 !important
+    }
+    main :is(.section-route-card b,.contact-grid a,.comment-links a,.friend-card small,
+      dt,dd,form small,.booking-note,.lj-calendar button,.cabinet-links a:not(:first-child)),
+    .site-footer :is(.footer-small,.location-link) {font-size:.9rem !important;line-height:1.5 !important}
+    main form label > span {font-size:.95rem !important;line-height:1.5 !important}
+    main :is(.module-body div > strong:first-child, .music-meta strong,
+      .profile-mini-copy strong, .friend-request-copy strong, .pics-intro strong,
+      .market-primary-link, .event-cta-row a, .download-button) {
+      font-size:1.5rem !important;letter-spacing:.035em !important;line-height:1.35 !important
+    }
+    main :is(.currently-line,.holiday-notice span,.lore-links a,.holiday-price p,
+      .holiday-button,.holiday-text-link,.holiday-feature-copy p,.text-link,
+      .view-all-line a,.focused-page-note a,.memorial-limits li,.what-card span) {
+      font-size:.95rem !important;line-height:1.55 !important
+    }
+    main .profile-banner :is(.section-hub-sub,.tattoo-help-sub,.profile-subline) {
+      letter-spacing:.055em !important;line-height:1.45 !important
+    }
+  }
+}
