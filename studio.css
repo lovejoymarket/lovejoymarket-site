@@ -302,3 +302,22 @@ body .lj-calendar .lj-grid button[data-full] {background:var(--lj-full)!importan
   margin:.75rem auto;
   font:400 clamp(.94rem,2vw,1rem)/1.52 Verdana,sans-serif!important;
 }
+
+#gift .gift-actions {display:flex;flex-wrap:wrap;gap:.75rem;justify-content:center}
+#gift .gift-actions .session-button {margin:0;align-content:center}
+#give-form {max-width:26rem;margin:1rem auto;text-align:left;color:#07182c;font:16px/1.5 Verdana,sans-serif}
+#give-form fieldset {border:0;margin:0;padding:0;min-width:0}
+#give-form legend {font:700 2rem Unique,sans-serif}
+#give-form label {display:block;margin:.75rem 0}
+#give-form :is(input:not([type=checkbox]),textarea) {display:block;width:100%;box-sizing:border-box;padding:.65rem;border:1px solid #98054b;border-radius:8px;background:#fff8ec;color:#07182c;font:inherit}
+#give-form :focus-visible {outline:3px solid #98054b}
+#give-form #gift-details {white-space:pre-wrap;overflow-wrap:anywhere}
+#give-form button:disabled {opacity:.65;cursor:default}
+#edit-gift {background:transparent;border:none;color:#98054b;text-decoration:underline;font:inherit;cursor:pointer}
+
+/* Crop the same moving artwork into two layers for the existing lid animation. */
+#gift .parcel {width:min(100%,30rem);height:auto;margin:auto;background:none;border:0;animation:none;box-shadow:none}
+#gift .parcel :is(img,picture){display:block;width:100%;height:auto}
+#gift .parcel b {inset:0;height:auto;background:none;box-shadow:none;border:0;clip-path:inset(28% 32% 40% 32%)}
+#gift .parcel::after,#gift .parcel b::before,#gift .parcel b::after {content:none}
+#gift.opening .parcel>picture {clip-path:inset(60% 0 0)}

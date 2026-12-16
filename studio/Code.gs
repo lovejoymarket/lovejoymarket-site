@@ -141,6 +141,10 @@ function doPost(e){
   try{
     check_(e.postData.contents.length<=12100000 && e.contentLength<=12100000);
     const {requestId,started,kind,fields:f,images}=JSON.parse(e.postData.contents);
+    if(kind==='gift-delivery'){
+      check_(e.postData.contents.length<=6000 && lock.tryLock(3000));
+      return json_(giftRequest_(f));
+    }
     check_(/^[a-f0-9-]{36}$/.test(requestId) && Number.isFinite(started) && Date.now()-started>=1500);
     check_(lock.tryLock(3000));
     const cache=CacheService.getScriptCache();

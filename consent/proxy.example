@@ -1,0 +1,21 @@
+# nginx http context. Use a dedicated origin and no shared caches.
+limit_req_zone $binary_remote_addr zone=intake:10m rate=12r/m;
+limit_conn_zone $binary_remote_addr zone=intake_connections:10m;
+# Include the following directives in the TLS server block.
+# access_log off;
+# error_log /dev/null crit;
+# add_header Strict-Transport-Security "max-age=31536000" always;
+# client_max_body_size 15m;
+# client_body_timeout 20s;
+# location / {
+#   limit_conn intake_connections 3;
+#   proxy_http_version 1.1;
+#   proxy_request_buffering off;
+#   proxy_buffering off;
+#   proxy_cache off;
+#   proxy_read_timeout 120s;
+#   proxy_pass http://127.0.0.1:8100;
+# }
+# Apply this additional directive to /api/ in a nested location or via a
+# mapped zone key, retaining the proxy directives above.
+# limit_req zone=intake burst=8 nodelay;
