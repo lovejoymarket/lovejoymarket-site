@@ -2392,6 +2392,7 @@ runStarCascade();
 
 /* LoveJoy Text Club popup · Square Text to Sign-Up */
 (() => {
+  if(window.parent!==window && new URLSearchParams(location.search).get('view')==='appointment')return;
   const STORAGE_KEY = 'lovejoyTextPopupUntil';
   const DISMISS_DAYS = 7;
   const CTA_DAYS = 30;
@@ -2454,6 +2455,7 @@ runStarCascade();
   }
 
   function openPopup() {
+    if(document.querySelector('dialog[open]'))return;
     // An active seasonal offer takes precedence over the text club.
     if (document.querySelector('[data-holiday-carousel], [data-holiday-active]')) return;
     if ([...document.querySelectorAll('.arcade-game-card,#arcade-stage,#glitterworm,#susan[open]')].some(card => {
