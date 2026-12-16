@@ -5594,8 +5594,8 @@ body dialog.lj-policy [role=region] h3 {font-size:1.15rem!important}
   font-variant-numeric:tabular-nums;
   scroll-margin-top:6rem;
 }
-.lj-calendar .lj-windows button span {display:block;color:inherit!important;font-size:.88em}
-.lj-calendar .lj-windows button:disabled {background:#07182c!important;color:#fff8ec!important;border:1px dashed currentColor;opacity:.75}
+:is(.lj-calendar,.lj-full-day) .lj-windows button span {display:block;color:inherit!important;font-size:.88em}
+:is(.lj-calendar,.lj-full-day) .lj-windows button:disabled {background:#07182c!important;color:#fff8ec!important;border:1px dashed currentColor;opacity:.75}
 .lj-calendar .lj-windows button:is([aria-pressed=true],:enabled:hover) {background:#ff2d8d!important}
 @media (max-width:960px) {
   .lj-windows [role=group] {grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -5622,3 +5622,11 @@ body.lj-embedded > :not(.lj-appointment-body,dialog,.lj-spark) {display:none!imp
 :is(.lj-appointment,.lj-appointment-body) .lj-has-day :is(.lj-grid,.lj-nav,h2,[data-month]>p,[data-refresh],[role=status]) {display:none}
 :is(.lj-appointment,.lj-appointment-body) .lj-has-day [data-picks] {display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;justify-content:center}
 :is(.lj-appointment,.lj-appointment-body) .lj-has-day [data-picks] label {flex:1 1 15rem;min-width:0}
+.lj-calendar .lj-grid button[data-full] {
+  background:#07182c!important;color:#fff8ec!important;
+  border:1px dashed #fff8ec;font-size:.85rem!important;padding:0
+}
+.lj-calendar .lj-grid button[data-full]:hover {color:#07182c!important}
+.lj-full-day .lj-windows {background:#07182c;padding:0 1rem 1rem;display:flow-root;text-align:center}
+.lj-full-day .lj-windows h3 {color:#fff8ec!important;font:700 1rem/1.5 Verdana,sans-serif!important}
+.lj-full-day .lj-windows button {border-radius:.55rem;padding:.65rem .2rem;font:700 .9rem/1.45 Arial,sans-serif}

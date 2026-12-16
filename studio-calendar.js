@@ -42,8 +42,9 @@
       const d=m+'-'+String(n).padStart(2,'0'),btn=document.createElement('button');
       const state=describe(d);
       btn.type='button';btn.disabled=!state;btn.dataset.day=d;
-      btn.textContent=n;
-      btn.setAttribute('aria-label',stamp(d)+' '+(state||'unavailable'));
+      btn.textContent=state==='full'?n+' ×':n;
+      if(state==='full')btn.dataset.full='';
+      btn.setAttribute('aria-label',stamp(d)+' '+(state==='full'?'fully unavailable, view times':state||'unavailable'));
       btn.onclick=()=>select(d);grid.append(btn);
     }
   }
@@ -179,7 +180,7 @@
       <p role="status"></p>
       <button type="button" data-refresh>Refresh availability</button>
       <div data-month hidden>
-        <p>Cream · Open  ♡  Pink · Limited</p>
+        <p>Cream · Open  ♡  Pink · Limited  ♡  × Fully unavailable</p>
         ${monthUI}
         <section class="lj-windows" hidden>
           <h3></h3>
@@ -229,12 +230,12 @@
     }
     const windows=q('.lj-windows');
     const clock=new Intl.DateTimeFormat('en-US',{timeZone:'America/Indiana/Indianapolis',hour:'numeric',minute:'2-digit'});
-    function showWindows(day){
-      const group=windows.querySelector('div');
+    function showWindows(day,view=windows){
+      const group=view.querySelector('div');
       group.replaceChildren();
-      windows.hidden=!day;
+      view.hidden=!day;
       if(!day)return;
-      windows.querySelector('h3').textContent=stamp(day)+' · Eastern time';
+      view.querySelector('h3').textContent=stamp(day)+' · Eastern time';
       const duration=(studio.hours[session.value]*60+studio.consult)*60000;
       for(const t of [...slots[day],...taken[day]].sort((a,b)=>a-b)){
         const button=document.createElement('button');
@@ -262,6 +263,20 @@
       node.before(marker);
       restore.push(()=>marker.replaceWith(node));
       dialog.append(node);
+    }
+    // Full dates are informational only. Leave any existing inquiry untouched.
+    function viewFullDay(day){
+      const modal=document.createElement('dialog');
+      modal.className='lj-appointment lj-full-day';
+      modal.setAttribute('aria-label','No openings on '+stamp(day));
+      modal.innerHTML='<header><strong>No openings for this session</strong><button type="button" aria-label="Close">×</button></header>';
+      const view=windows.cloneNode(true);
+      showWindows(day,view);
+      modal.append(view);
+      modal.querySelector('button').onclick=()=>modal.close();
+      modal.onclose=()=>modal.remove();
+      document.querySelector('main').append(modal);
+      modal.showModal();
     }
     function openAppointment(day){
       if(embedded || dialog?.open)return;
@@ -378,7 +393,8 @@
         slots[d]=usual.filter(t=>availability[h].has(t));
         taken[d]=usual.filter(t=>!availability[h].has(t));
       }
-      draw(panel,months[index],d=>slots[d]?.length?(taken[d].length?'partial':'open'):'',d=>{
+      draw(panel,months[index],d=>slots[d]?.length?(taken[d].length?'partial':'open'):taken[d]?.length?'full':'',d=>{
+        if(!slots[d].length){viewFullDay(d);return;}
         if(context==='gift'){
           choose(d,selected===d);openAppointment(d);
           const inquiry=document.querySelector('[data-holiday-form]');
