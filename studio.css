@@ -133,3 +133,97 @@ body main .lj-calendar h2 {
 .lj-calendar button[data-refresh] {background:transparent!important;color:var(--paper)!important;text-decoration:underline;text-underline-offset:.2rem;font-size:.9rem}
 .lj-calendar [data-month] > p {font-size:.92rem}
 .lj-calendar [data-month] > p:first-child {margin:.3rem auto}
+
+
+/* LoveJoy profile-era modules: shared inquiry, booking and gift presentation.
+   Keep the existing calendar grid, dialog, upload and accessibility behavior. */
+.lj-calendar,.lj-gift,.lj-inquiry,.lj-appointment {
+  --lj-ink:#07182c;--lj-pink:#ff2d8d;--lj-paper:#fff8ec;
+  --lj-light:#ffe0ef;--lj-deep:#b00050;
+}
+.lj-calendar,.lj-gift {
+  border:1px solid var(--lj-paper);
+  border-radius:0;
+  background:radial-gradient(circle at 12% 18%,#ff2d8d22 0,transparent 32%),var(--lj-ink);
+  box-shadow:4px 4px 0 var(--lj-pink),inset 0 0 0 3px var(--lj-ink),inset 0 0 0 4px #ff2d8d;
+  padding:clamp(.85rem,3vw,1.6rem);
+}
+body main .lj-calendar h2,.lj-calendar h2,.lj-gift h1 {
+  background:var(--lj-pink);color:var(--lj-ink)!important;
+  border:1px solid var(--lj-paper);border-radius:0;
+  padding:.45em .55em;
+  font:700 clamp(1.45rem,4vw,2.35rem)/1.1 Unique,sans-serif!important;
+  letter-spacing:normal!important;text-shadow:none;
+}
+.lj-calendar h2::before {
+  content:'✧ ♡ ✦';display:block;font:700 .8rem/1.3 Verdana,sans-serif;
+  color:var(--lj-ink);text-shadow:none;letter-spacing:.22em;
+}
+.lj-calendar .lj-nav {
+  border:1px solid #ff2d8d;background:#0d2340;padding:.3rem;
+}
+.lj-calendar .lj-nav strong {font:700 1rem/1.3 Verdana,sans-serif}
+.lj-calendar .lj-nav button,.lj-calendar button:not([data-refresh]),
+.lj-gift .session-button,.lj-inquiry .lj-send,.lj-uploads button {
+  border:1px solid var(--lj-ink);border-radius:0;
+  box-shadow:inset 1px 1px 0 #fff8ec,2px 2px 0 var(--lj-ink);
+  background:linear-gradient(#ff82b8 0%,#ff2d8d 48%,#f51879 51%,#ff2d8d 100%)!important;
+  color:var(--lj-ink)!important;font-weight:700;
+}
+.lj-calendar .lj-grid {gap:3px;padding:3px;border:1px solid #ff2d8d;background:#0d2340}
+.lj-calendar .lj-grid>span {font:700 .76rem/1.4 Verdana,sans-serif}
+.lj-calendar .lj-grid button {
+  border:1px solid #07182c;border-radius:0;box-shadow:inset 1px 1px 0 #fff;
+  background:#fff8ec!important;color:#07182c!important;
+  font:700 clamp(.75rem,2.3vw,.95rem)/1.1 Verdana,sans-serif;
+}
+.lj-calendar .lj-grid button[aria-label$=" partial"] {background:#ffc9df!important}
+.lj-calendar .lj-grid button:is([aria-pressed=true],:enabled:hover) {background:#ff2d8d!important}
+.lj-calendar .lj-grid button:disabled {background:#162a46!important;color:#d1d8e2!important;box-shadow:none}
+.lj-calendar .lj-grid button[data-full] {background:#0d2340!important;color:#fff8ec!important;box-shadow:none;border:1px dashed #ff2d8d}
+.lj-calendar select {border:1px solid #07182c!important;border-radius:0!important;box-shadow:inset 1px 1px 0 #ff2d8d44}
+.lj-calendar-jump {border-block:1px solid #07182c;background:var(--cream,#fff8ec);font:700 .87rem/1.3 Verdana,sans-serif}
+.lj-calendar button[data-refresh] {box-shadow:none;border:0}
+.lj-gift {padding-block:1rem 2.5rem}
+.lj-gift h1::before {content:'✦  ♡  ✦';display:block;font:700 .85rem/1.5 Verdana,sans-serif;letter-spacing:.25em}
+.lj-gift article {background:var(--lj-paper);color:var(--lj-ink);border:1px solid var(--lj-pink);box-shadow:3px 3px 0 var(--lj-pink);text-align:center}
+.lj-gift article :is(h2,p,a:not(.session-button)) {color:var(--lj-ink)!important}
+.lj-gift article h2 {background:var(--lj-light);border-block:1px solid var(--lj-ink);padding:.45em;font-family:Unique,sans-serif}
+.lj-gift .parcel {border-radius:3px;border:1px solid #07182c;box-shadow:0 0 0 1px #fff8ec,0 0 32px #ff2d8d88}
+.lj-gift .parcel b {border-radius:2px;border:1px solid #07182c}
+.lj-gift .parcel::after {content:'✦  ✧';text-shadow:0 0 8px #ff2d8d}
+.lj-inquiry {box-sizing:border-box;min-width:0;color:var(--lj-ink);background:var(--lj-paper);border:1px solid var(--lj-ink);border-radius:0;padding:clamp(.75rem,2.4vw,1.2rem);box-shadow:3px 3px 0 var(--lj-pink)}
+.lj-inquiry :is(label,legend) {font-weight:700}
+.lj-inquiry :is(input:not([type=checkbox]):not([type=radio]):not([type=hidden]):not([type=file]),textarea,select) {
+  box-sizing:border-box;max-width:100%;border:1px solid var(--lj-ink);border-radius:0;background:#fff;color:var(--lj-ink);
+  box-shadow:inset 1px 1px 0 #07182c24;font-size:16px;
+}
+.lj-inquiry :is(input[type=checkbox],input[type=radio]) {accent-color:var(--lj-pink)}
+.lj-inquiry .lj-calendar {color:var(--lj-paper)}
+.lj-inquiry .lj-calendar label {color:var(--lj-paper)!important}
+.lj-inquiry .lj-uploads {
+  box-sizing:border-box;background:var(--lj-paper);border:1px solid var(--lj-ink);border-radius:0;
+  padding:0 .85rem .85rem;color:var(--lj-ink);box-shadow:2px 2px 0 var(--lj-pink);
+}
+.lj-uploads .lj-upload-title {
+  margin:0 -.85rem .65rem;padding:.45rem .65rem;background:var(--lj-pink);
+  border-bottom:1px solid var(--lj-ink);font:700 1rem/1.2 Unique,sans-serif;color:var(--lj-ink);
+}
+.lj-uploads p {font-size:.88rem;line-height:1.5;margin:.6rem 0}
+.lj-uploads label {display:block;margin:.8rem 0 .3rem;font-size:.9rem}
+.lj-uploads input[type=file] {width:100%;padding:.45rem;border:1px dashed #07182c;background:#ffe0ef;color:#07182c;font-size:16px}
+.lj-uploads input[type=file]::file-selector-button {font:700 .85rem Verdana,sans-serif;color:#07182c;background:#ff2d8d;border:1px solid #07182c;border-radius:0;padding:.45rem;cursor:pointer}
+.lj-uploads>div {display:flex;flex-wrap:wrap;gap:.4rem}
+.lj-uploads .lj-send {display:block;width:100%;min-height:44px;margin:.75rem 0 .25rem}
+.lj-inquiry .lj-email-fallback {border:1px solid var(--lj-ink);border-radius:0;background:var(--lj-paper)!important;color:var(--lj-ink)!important;box-shadow:none;text-decoration:underline;text-underline-offset:.15em}
+.lj-inquiry .lj-uploads button:disabled {opacity:.55;cursor:default}
+.lj-inquiry .lj-uploads [role=status]:empty {display:none}
+.lj-inquiry :focus-visible,.lj-calendar :focus-visible,.lj-gift :focus-visible {outline:3px solid var(--lj-deep);outline-offset:2px}
+.lj-calendar :focus-visible,.lj-gift :focus-visible {outline-color:var(--lj-paper)}
+.lj-appointment {border:2px solid var(--lj-pink);border-radius:0;box-shadow:4px 4px 0 var(--lj-ink)}
+.lj-appointment>header {background:var(--lj-pink);color:var(--lj-ink);border-bottom:1px solid var(--lj-ink)}
+@media(max-width:600px){
+  .lj-calendar,.lj-gift,.lj-inquiry{box-shadow:2px 2px 0 var(--lj-pink)}
+  .lj-inquiry .lj-calendar {width:100%;padding:.65rem}
+  .lj-calendar .lj-nav button {min-width:44px;min-height:44px}
+}
