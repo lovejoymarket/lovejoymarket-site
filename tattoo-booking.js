@@ -87,12 +87,12 @@
     const info = sessionInfo(data.session, state);
     const slot = state.slots.find(item => item.id === data.first_choice && item.key === data.session);
     const backup = state.slots.find(item => item.id === data.backup_choice && item.key === data.session);
-    const subject = `TATTOO INQUIRY | ${data.name} | ${info.label}`;
+    const subject = data.certificate ? 'CERTIFICATE INQUIRY | ' + data.name : `TATTOO INQUIRY | ${data.name} | ${info.label}`;
     const lines = [
       'JESSICA LOVEJOY TATTOO INQUIRY', '',
       `Name: ${data.name}`, `Email: ${data.email}`, `Phone: ${data.phone || 'not provided'}`,
-      `Session: ${info.label}`,
-      ...(info.total !== null ? [`Session total: $${info.total}`, `Deposit: $${info.deposit}`, `Balance at appointment: $${info.total - info.deposit}`] : []),
+      ...(data.certificate ? ['Certificate: '+data.certificate, 'Original hours: '+data.original_hours, 'Requested session: '+(info.duration || 'unsure')+' hours', now < studio.credit ? 'Prepaid pending verification' : 'Credit toward regular pricing only'] : [`Session: ${info.label}`]),
+      ...(!data.certificate && info.total !== null ? [`Session total: $${info.total}`, `Deposit: $${info.deposit}`, `Balance at appointment: $${info.total - info.deposit}`] : []),
       ...(slot ? [`Requested appointment: ${slotLabel(slot)} (Eastern)`, `Backup appointment: ${backup ? slotLabel(backup) + ' (Eastern)' : 'none'}`] : [`Preferred dates and times: ${data.availability || 'not provided'}`]),
       `Placement: ${data.placement}`, `Approximate size: ${data.session === 'recuerdame' ? data.memorial_size + ' inches overall' : data.size}`, `Color direction: ${data.session === 'recuerdame' ? data.preferred_color + ' (one ink color)' : data.color || 'not sure'}`,
       ...(data.session === 'recuerdame' ? globalThis.LoveJoyMemorial.payloadLines(data) : []),
@@ -119,7 +119,7 @@
       document.querySelectorAll('[data-booking-availability-status]').forEach(node => {
         node.textContent = state.slots.length && !memorialOpen
           ? 'Choose a session in the inquiry form to see the posted times.'
-          : 'No tattoo openings are posted right now. Send me your idea and a few dates that work for you, and I’ll confirm what’s available.';
+          : 'Check the studio calendar for appointment starts or send your preferred dates. I’ll confirm availability with you.';
       });
       document.querySelectorAll('[data-booking-offer]').forEach(node => {
         node.hidden = !memorialOpen;
@@ -161,7 +161,7 @@
     const showAvailability = canRequestOtherDates && (!showTimes || first.value === 'other');
     availability.disabled = !showAvailability;
     availability.required = showAvailability;
-    form.querySelector('[data-booking-availability-label]').hidden = !showAvailability;
+    form.querySelector('[data-booking-availability-label]').hidden = !showAvailability || availability.readOnly;
   }
   const lastFormSession = new WeakMap();
   function updateForm(form, state, initialize = false) {
@@ -176,7 +176,9 @@
     const keys = quick
       ? [...new Set(state.slots.map(slot => slot.key))].filter(key => mode !== 'memorial' || key === 'recuerdame')
       : availableSessionKeys(state).filter(key => key !== 'recuerdame');
-    const options = keys.map(key => [sessions[key].label, key]);
+    const gift = form.dataset.id;
+    const prepaid = gift && Date.now() < studio.credit;
+    const options = prepaid ? [[form.dataset.hours + '-hour certificate · paid in full', {1:'1hour',3:'3hour',6:'fullday'}[form.dataset.hours]]] : keys.map(key => [sessions[key].label, key]);
     setOptions(select, options, null, previous);
     if (initialize && options.some(([, key]) => key === requested)) select.value = requested;
     if (!select.value && options.length) select.value = options[0][1];
@@ -194,6 +196,12 @@
     const info = sessionInfo(select.value, state);
     const summary = form.querySelector('[data-booking-summary]');
     const pay = form.querySelector('[data-booking-payment]');
+    if (gift) {
+      summary.textContent = prepaid ? 'Includes 20 minutes to plan together. No deposit due.' : 'Your verified unused payment counts toward regular prices and the deposit. Wait for Jessie to confirm the balance.';
+      form.querySelector('[data-booking-payment-ack]').textContent = 'I accept the certificate policies. My appointment requires verification, approval and confirmation.';
+      pay.hidden = true;
+      return;
+    }
     if (!info || info.total === null) {
       summary.textContent = 'Tell me your idea and I will recommend the right session. Your session price and deposit will be confirmed before booking.';
       form.querySelector('[data-booking-payment-ack]').textContent = 'I understand my appointment is confirmed once my tattoo and time are approved and my nonrefundable deposit is received. The deposit is applied toward my total.';
@@ -265,7 +273,7 @@
   function enableInquiryDraft(form) {
     const clear = form.querySelector('[data-clear-draft]');
     if (!clear) return;
-    const key = 'lovejoy.tattoo-inquiry.draft.v1';
+    const key = 'lovejoy.tattoo-inquiry.draft.v1' + (form.dataset.id || '');
     const fields = ['name', 'email', 'phone', 'session', 'placement', 'size', 'color', 'availability', 'guest', 'idea', 'notes'];
     let storage;
     try {
@@ -312,7 +320,8 @@
     });
   }
   const forms = [...document.querySelectorAll('[data-booking-inquiry]')];
-  forms.forEach(form => {
+  function initialize(form) {
+    form.bookingPayload = () => checkedPayload(form);
     updateForm(form, getState(), true);
     if (form.dataset.bookingInquiry === 'general' && new URLSearchParams(location.search).get('month') === '2026-12') {
       const dates = form.elements.namedItem('availability');
@@ -343,11 +352,22 @@
         status.textContent = `Copied. Paste into an email to ${payload.to}, attach your photos, and send.`;
       } catch (error) { status.textContent = 'Please use the email button to create your inquiry.'; }
     });
-  });
+  }
+  forms.filter(form=>!form.hasAttribute('data-certificate')).forEach(initialize);
+  window.startGiftInquiry = () => {
+    const form = document.querySelector('[data-certificate]');
+    for (const [name,value] of [['certificate',form.dataset.id],['original_hours',form.dataset.hours]]) {
+      const input=document.createElement('input');
+      input.type='hidden'; input.name=name; input.value=value;
+      form.append(input);
+    }
+    initialize(form);
+    form.dispatchEvent(new Event('giftready'));
+  };
   function refresh() {
     const state = getState();
     renderNotices(state);
-    forms.forEach(form => updateForm(form, state));
+    forms.filter(form=>form.bookingPayload).forEach(form => updateForm(form, state));
   }
   const initialState = getState();
   renderNotices(initialState);

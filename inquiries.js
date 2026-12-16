@@ -1,0 +1,118 @@
+(() => {
+  const form=document.querySelector('form');
+  if(!form) return;
+  const kind=location.pathname.split('/').pop().replace('.html','');
+  const tattoo=['certificate-booking','tattoo-inquiry','tattoo-party-inquiry'].includes(kind);
+  const titles={'gallery':'Gallery photos','events-private':'Event inspiration','events-collaborate':'Project samples',
+    'market-application-partner':'Partnership samples','market-application-vendor':'Product photos','holiday-certificates':'Certificate references'};
+  const submit=form.querySelector('[type=submit]');
+  const group=document.createElement('section');
+  group.className='lj-uploads';
+  const actions=submit.parentElement;
+  (actions===form?submit:actions).before(group);
+  group.innerHTML='<p>JPEG, PNG or WebP · 10 MB each · 5 photos'+(tattoo?' + 1 placement':'')+'. Images are resized for email. For originals or other formats, use your email app and attach separately.</p>';
+  const status=document.createElement('p');
+  status.setAttribute('role','status');
+  const send=document.createElement('button');
+  send.className='session-button';
+  send.type='submit'; send.textContent='Send directly ♡';
+  const trap=document.createElement('input');
+  trap.autocomplete='off'; trap.tabIndex=-1;trap.setAttribute('aria-hidden','true');
+  trap.name='company_url'; trap.className='lj-trap';
+  const images=[];
+  let processing=false,sending=false,done=false;
+  function lock(){send.disabled=processing||sending||done;}
+  function upload(label,role,max){
+    const wrap=document.createElement('label');
+    wrap.textContent=label+' (up to '+max+') ';
+    const picker=document.createElement('input');
+    picker.type='file';picker.multiple=max>1;picker.accept='image/jpeg,image/png,image/webp';
+    wrap.append(picker);group.append(wrap);
+    const strip=document.createElement('div');
+    group.append(strip);
+    picker.onchange=async()=>{
+      const files=[...picker.files];picker.value='';
+      if(processing||sending) return;
+      if(files.length+images.filter(x=>x.role===role).length>max){
+        status.textContent='Too many photos. Remove a photo or choose fewer.';return;
+      }
+      processing=true;lock();status.textContent='Preparing photos…';
+      try{
+        for(const file of files){
+          if(file.size>10000000||!['image/jpeg','image/png','image/webp'].includes(file.type)) throw Error();
+          const bitmap=await createImageBitmap(file);
+          const scale=Math.min(1,1920/Math.max(bitmap.width,bitmap.height));
+          const canvas=document.createElement('canvas');
+          canvas.width=Math.max(1,Math.round(bitmap.width*scale));
+          canvas.height=Math.max(1,Math.round(bitmap.height*scale));
+          const ctx=canvas.getContext('2d');
+          ctx.fillStyle='#fff';ctx.fillRect(0,0,canvas.width,canvas.height);
+          ctx.drawImage(bitmap,0,0,canvas.width,canvas.height);bitmap.close();
+          const src=canvas.toDataURL('image/jpeg',.87);
+          const photo={role,data:src.split(',')[1]};
+          if(photo.data.length>2800000) throw Error();
+          images.push(photo);
+          const remove=document.createElement('button');remove.type='button';
+          const img=new Image();img.src=src;img.alt=label+' preview';
+          remove.append(img,'Remove ×');
+          remove.onclick=()=>{if(!sending){images.splice(images.indexOf(photo),1);remove.remove();}};
+          strip.append(remove);
+        }
+        status.textContent=studioEndpoint?'Photos ready.':'Preview only. Attach these photos manually in your email app.';
+      }catch{status.textContent='Could not add every photo. Check previews and file limits or attach manually by email.';}
+      finally{processing=false;lock();}
+    };
+  }
+  upload(titles[kind]||'Reference images','reference',5);
+  if(tattoo)upload('Placement photo','placement',1);
+  group.append(trap,status);
+  form.addEventListener('reset',()=>{
+    images.length=0;group.querySelectorAll('div').forEach(div=>div.replaceChildren());
+    status.textContent='';done=false;lock();
+  });
+  if(kind==='gallery'){
+    const copy=document.createElement('button');
+    copy.type='button';copy.textContent='Copy submission';
+    copy.onclick=async()=>{
+      if(!form.reportValidity())return;
+      const text=[...new FormData(form)].filter(([k])=>k!=='company_url').map(([k,v])=>k+': '+v).join('\n');
+      try{await navigator.clipboard.writeText(text);status.textContent='Copied. Attach your gallery photos before sending.';}
+      catch{status.textContent='Use the email option below.';}
+    };
+    submit.after(copy);
+  }
+  if(!studioEndpoint){
+    status.textContent='Direct sending is offline. Use the email option below and attach photos in your email app.';
+    return;
+  }
+  group.append(send);
+  const started=Date.now();
+  let last='',requestId;
+  form.addEventListener('submit',async event=>{
+    if(event.submitter && event.submitter!==send) return;
+    event.preventDefault();event.stopImmediatePropagation();
+    if(sending||processing||done||!form.reportValidity())return;
+    if(form.matches('[data-booking-inquiry]') && !form.bookingPayload?.())return;
+    if(kind==='gallery'&&!images.length){status.textContent='Choose a gallery photo first.';return;}
+    const fields={};
+    for(const [key,value] of new FormData(form)){
+      if(typeof value==='string')fields[key]=[fields[key],value.trim()].filter(Boolean).join(', ');
+    }
+    const body=JSON.stringify({kind,fields,images});
+    if(body.length>12000000){status.textContent='Too large for direct sending. Remove photos or use email.';return;}
+    sending=true;lock();status.textContent='Sending…';
+    try{
+      if(body!==last){requestId=crypto.randomUUID();last=body;}
+      const response=await fetch(studioEndpoint,{method:'POST',credentials:'omit',redirect:'follow',
+        body:JSON.stringify({kind,fields,images,requestId,started}),signal:AbortSignal.timeout(60000)});
+      const result=await response.json();
+      if(!response.ok || result.ok!==true || result.requestId!==requestId){
+        if(result.error==='busy'){status.textContent='That time is no longer open. Refresh availability and choose again.';return;}
+        throw Error();
+      }
+      done=true;status.textContent='Sent to Jessie ♡ This does not confirm an appointment.';
+    } catch {
+      status.textContent='Delivery unconfirmed. Your details are still here. Check with Jessie before resending or use the email option and attach photos manually.';
+    } finally {sending=false;lock();}
+  },true);
+})();
