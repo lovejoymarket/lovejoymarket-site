@@ -184,7 +184,7 @@
         ${monthUI}
         <section class="lj-windows" hidden>
           <h3></h3>
-          <div role="group" aria-label="Appointment windows in Eastern time"></div>
+          <div role="group" aria-label="Appointment starts in Eastern time"></div>
         </section>
         <div data-picks hidden>
           <label>Requested start<select name="requested"></select></label>
@@ -237,21 +237,42 @@
       if(!day)return;
       view.querySelector('h3').textContent=stamp(day)+' · Eastern time';
       const duration=(studio.hours[session.value]*60+studio.consult)*60000;
-      for(const t of [...slots[day],...taken[day]].sort((a,b)=>a-b)){
+      // A ruled start-time scale. Group consecutive unavailable starts without
+      // inferring actual event boundaries from the public availability feed.
+      const starts=[...slots[day],...taken[day]].sort((a,b)=>a-b);
+      let closed;
+      starts.forEach((t,i)=>{
+        const tick=document.createElement('time');
+        tick.dateTime=new Date(t).toISOString();
+        tick.textContent=clock.format(t);
+        tick.style.gridRow=i+1;
+        group.append(tick);
+        if(!slots[day].includes(t)){
+          if(!closed){
+            closed=document.createElement('div');
+            closed.className='lj-unavailable';
+            closed.textContent='Unavailable';
+            closed.style.gridRowStart=i+1;
+            group.append(closed);
+          }
+          closed.style.gridRowEnd=i+2;
+          tick.setAttribute('aria-label',clock.format(t)+' unavailable');
+          return;
+        }
+        closed=null;
         const button=document.createElement('button');
         button.type='button';
+        button.style.gridRow=i+1;
         button.dataset.start=t;
-        button.disabled=!slots[day].includes(t);
-        button.textContent=clock.format(t)+' – '+clock.format(t+duration);
-        const state=document.createElement('span');
-        state.textContent=button.disabled?'Unavailable':'Available';
-        button.append(state);
+        button.dataset.end=clock.format(t+duration);
+        button.setAttribute('aria-label',clock.format(t)+' to '+button.dataset.end+' available');
+        button.textContent='Open';
         button.onclick=()=>{
           primary.value=t;
           primary.dispatchEvent(new Event('change',{bubbles:true}));
         };
         group.append(button);
-      }
+      });
     }
     // Preserve the original form, upload previews, validation and policy listeners.
     const giftHelp=context==='gift'?document.querySelector('[data-holiday-form]'):null;
@@ -362,7 +383,7 @@
       for(const button of windows.querySelectorAll('button:enabled')){
         const active=button.dataset.start===primary.value;
         button.setAttribute('aria-pressed',active);
-        button.firstElementChild.textContent=active?'♡ Selected':'Available';
+        button.textContent=active?'♡ Until '+button.dataset.end:'Open';
       }
       backup.replaceChildren(new Option('No backup',''));
       if(primary.value) for(const t of Object.values(slots).flat()){
