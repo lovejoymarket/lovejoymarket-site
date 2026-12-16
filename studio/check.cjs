@@ -3,6 +3,8 @@ const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/st
 const crypto=require('node:crypto');
 const store=new Map(),mail=[];
 let intervals=[],failure=false;
+const windows=[];
+let failWindow=0;
 const sandbox={
   PropertiesService:{getScriptProperties:()=>({getProperty:()=> 'studio'})},
   CacheService:{getScriptCache:()=>({get:k=>store.get(k),put:(k,v)=>store.set(k,v)})},
@@ -16,7 +18,14 @@ const sandbox={
     formatDate:(d,z)=>new Intl.DateTimeFormat('sv-SE',{timeZone:z}).format(d)
   },
   MailApp:{getRemainingDailyQuota:()=>20,sendEmail:m=>{if(failure)throw Error();mail.push(m);}},
-  Calendar:{Freebusy:{query:()=>({calendars:{studio:{busy:intervals,privateNotes:'must never appear'}}})}}
+  Calendar:{Freebusy:{query:({timeMin,timeMax})=>{
+    const a=Date.parse(timeMin),b=Date.parse(timeMax);
+    windows.push([a,b]);
+    const busy=intervals.filter(item=>!item.start || (Date.parse(item.start)<b && Date.parse(item.end)>a));
+    const errors=windows.length===failWindow?[{reason:'internalError'}]:[];
+    return {calendars:{studio:{busy,errors,privateNotes:'must never appear'}}};
+  }}}
+
 };
 const source=['studio-rules.js','gift-pool.js','studio/Code.gs'].map(f=>fs.readFileSync(f,'utf8')).join('\n');
 vm.runInNewContext(source+'\nthis.rules=studio;Date.now=()=>Date.parse("2026-12-16T16:00Z");',sandbox);
@@ -37,6 +46,22 @@ assert.equal(starts('2027-05-31',3).at(-1),Date.parse('2027-05-31T23:00Z'));
 assert.equal(starts('2027-06-01',1).length,0);
 assert.equal(rules.starts('2026-12-21',1,[],t('21T18:30')).length,1);
 assert.equal(rules.starts('2026-12-21',1,null).length,0);
+const first=Date.parse('2026-12-21T05:00Z'),last=Date.parse('2027-06-01T04:00Z');
+const span=28*86400000,edge=first+span;
+intervals=[{start:new Date(edge-60000).toISOString(),end:new Date(edge+60000).toISOString()},
+  {start:new Date(last-60000).toISOString(),end:new Date(last).toISOString()}];
+assert.deepEqual(sandbox.doGet(),{ok:true,busy:[[edge-60000,edge+60000],[last-60000,last]]});
+assert.equal(windows.length,6);
+windows.forEach(([a,b],i)=>{
+  assert.equal(a,first+i*span);
+  assert.equal(b,Math.min(last,a+span));
+});
+sandbox.doGet();assert.equal(windows.length,6);
+store.clear();windows.length=0;failWindow=3;
+assert.deepEqual(sandbox.doGet(),{ok:false});
+assert(!store.has('spring27'));
+failWindow=0;
+console.log('Six continuous windows, DST, boundary merge, cache and partial failure passed.');
 for(const [a,b] of busy.slice(1)){
   intervals=[{start:new Date(a).toISOString(),end:new Date(b).toISOString()}];
   store.clear();assert.deepEqual(sandbox.doGet(),{ok:true,busy:[[a,b]]});

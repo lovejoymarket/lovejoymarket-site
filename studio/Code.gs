@@ -11,14 +11,26 @@ function busy_(fresh) {
   if(!fresh && cached) return JSON.parse(cached);
   const first=Date.parse(studio.first+'T00:00:00'+studio.offset(studio.first));
   const last=Date.parse(studio.last+'T00:00:00'+studio.offset(studio.last))+86400000;
-  const result=Calendar.Freebusy.query({items:[{id:id}],timeMin:new Date(first).toISOString(),
-    timeMax:new Date(last).toISOString(),timeZone:'America/Indiana/Indianapolis'});
-  const calendar=result.calendars[id];
-  check_(calendar && !calendar.errors?.length && Array.isArray(calendar.busy));
-  const busy=calendar.busy.map(item=>{
-    const a=Math.max(first,Date.parse(item.start)),b=Math.min(last,Date.parse(item.end));
-    check_(a<b);return [a,b];
-  });
+  // Use contiguous half-open UTC ranges. Cache only after all requests succeed.
+  const windowMs=28*86400000;
+  const busy=[];
+  for(let from=first;from<last;from+=windowMs){
+    const to=Math.min(last,from+windowMs);
+    const result=Calendar.Freebusy.query({items:[{id}],timeMin:new Date(from).toISOString(),
+      timeMax:new Date(to).toISOString(),timeZone:'America/Indiana/Indianapolis'});
+    const calendar=result.calendars[id];
+    check_(calendar && !calendar.errors?.length && Array.isArray(calendar.busy));
+    const blocks=calendar.busy.map(item=>{
+      const a=Math.max(from,Date.parse(item.start)),b=Math.min(to,Date.parse(item.end));
+      check_(a<b);return [a,b];
+    }).sort((a,b)=>a[0]-b[0]);
+    // A block spanning two requests should appear just once.
+    for(const [a,b] of blocks){
+      const previous=busy[busy.length-1];
+      if(previous && previous[1]>=a)previous[1]=Math.max(previous[1],b);
+      else busy.push([a,b]);
+    }
+  }
   cache.put('spring27',JSON.stringify(busy),30);
   return busy;
 }
