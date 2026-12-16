@@ -241,7 +241,7 @@
   function enableInquiryDraft(form) {
     const clear = form.querySelector('[data-clear-draft]');
     if (!clear) return;
-    const key = 'lovejoy.tattoo-inquiry.draft.v1' + (form.dataset.id || '');
+    const key = 'lovejoy.tattoo-inquiry.draft.v1' + (form.dataset.draftKey || '');
     const fields = ['name', 'email', 'phone', 'session', 'placement', 'size', 'color', 'availability', 'guest', 'idea', 'notes'];
     let storage;
     try {

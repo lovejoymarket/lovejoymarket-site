@@ -276,3 +276,29 @@ body .lj-calendar .lj-grid button[data-full] {background:var(--lj-full)!importan
   content:"×";background-color:var(--lj-full);color:white;
   font:700 .75rem/.9rem Arial,sans-serif;text-align:center;
 }
+
+/* The opened certificate keeps the gift ahead of the instructions. */
+#gift .gift-award h2 {
+  margin:0 0 1rem;
+  padding:.45rem 0 .9rem;
+  background:transparent;
+  box-shadow:none;
+  line-height:1.1;
+}
+#gift .gift-time {
+  display:block;
+  font:700 clamp(2.7rem,15vw,5.25rem)/1.12 Unique,sans-serif;
+  color:#07182c;
+  text-wrap:balance;
+}
+#gift .gift-value {
+  display:block;
+  margin-top:.55rem;
+  font:700 clamp(1.35rem,6vw,2rem)/1.3 Verdana,sans-serif;
+  color:#98054b;
+}
+#gift .gift-award p {
+  max-width:49ch;
+  margin:.75rem auto;
+  font:400 clamp(.94rem,2vw,1rem)/1.52 Verdana,sans-serif!important;
+}
