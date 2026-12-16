@@ -5702,3 +5702,100 @@ body .module-card > .module-title {
   background-image:linear-gradient(#ffffff7d,#ffffff19 44%,transparent 48%,#a909501c)!important;
   box-shadow:inset 0 1px 0 #e6f2ff9c;
 }
+
+/* Shared translucent surfaces. Layered important declarations take priority
+   over the individual page themes without changing their layout or type. */
+@layer lovejoyGlass {
+  :root {
+    --lj-mesh: radial-gradient(#fff5 .7px,transparent 1px) 0 0 / 5px 5px;
+    --lj-frost: radial-gradient(ellipse at 100% 0%,#ffb8e68a,transparent 54%),
+      linear-gradient(128deg,#f8fbffee,#c5eaffcf 47%,#f1e9ffed);
+    --lj-night: radial-gradient(ellipse at 4% 0%,#ff2d8d48,transparent 49%),
+      radial-gradient(ellipse at 98% 90%,#52caff30,transparent 55%),#07182cef;
+    --lj-gel: linear-gradient(162deg,#ffffff75,transparent 40%),
+      linear-gradient(110deg,#ff55ac,#ff96ce 48%,#ff50a5 80%,#ff96de);
+    --lj-halo: 0 15px 36px #01081a38,0 0 26px #a96dff25;
+    --lj-round: clamp(1.35rem,3vw,2.25rem);
+  }
+  body:not(.lj-embedded) {
+    background-image: radial-gradient(ellipse at 0 20%,#ff2d8d26,transparent 48%),
+      radial-gradient(ellipse at 95% 72%,#529fff26,transparent 53%),
+      radial-gradient(#d0ebff1c .75px,transparent 1px) !important;
+    background-size:100% 100vh,100% 100vh,6px 6px !important;
+    background-attachment:fixed !important;
+  }
+  :is(.module-card,.holiday-feature,.holiday-section,.lj-inquiry,.lj-review-wall,.lj-appointment,.lj-policy,.lj-calendar,.lj-gift) {
+    border:0!important;
+    border-radius:var(--lj-round)!important;
+    box-shadow:var(--lj-halo)!important;
+  }
+  :is(.home-page .module-card,.holiday-feature,.holiday-section,.lj-inquiry,.lj-review-wall,.lj-gift article) {
+    background:var(--lj-mesh),var(--lj-frost)!important;
+  }
+  :is(.lj-calendar,.lj-gift,.holiday-feature,.lj-appointment,.lj-policy) {
+    -webkit-backdrop-filter:blur(16px);
+    backdrop-filter:blur(16px);
+  }
+  .module-title,.lj-review-wall h3,.lj-appointment>header {
+    border:0!important;
+    border-radius:var(--lj-round) var(--lj-round) 0 0!important;
+    background:var(--lj-gel)!important;
+    box-shadow:none!important;
+  }
+  .lj-survey-body,.lj-nav,.lj-grid,.lj-survey fieldset {
+    border:0!important;
+    background:transparent!important;
+    box-shadow:none!important;
+  }
+  .lj-calendar h2,.lj-gift h1,.lj-upload-title {
+    background:var(--lj-gel)!important;
+    border:0!important;
+    border-radius:1.35rem!important;
+    box-shadow:0 6px 24px #ff2d8d30!important;
+  }
+  :is(.lj-grid button,.lj-nav button,.lj-gel,.session-button,.holiday-button,.holiday-controls button,
+      .lj-inquiry button,.lj-review,.lj-send,.lj-appointment>header button,.lj-policy button,.download-button,.market-primary-link) {
+    border:0!important;
+    border-radius:999px!important;
+    box-shadow:0 4px 13px #07182c18!important;
+  }
+  .lj-grid button {border-radius:38% / 50%!important}
+  .lj-grid button:enabled {box-shadow:0 2px 12px #aadfff26!important}
+  .lj-grid button[aria-pressed=true] {box-shadow:0 0 16px #ff2d8d99!important}
+  :is(.lj-uploads,.booking-note,.booking-payment,.booking-session-summary,.booking-rules,
+      .holiday-notice,.holiday-price,.lj-gift article,.lj-gift article h2,.tattoo-policy-check,.tattoo-attachment-note) {
+    border:0!important;
+    border-radius:1.25rem!important;
+    box-shadow:0 6px 20px #07182c13!important;
+  }
+  .lj-uploads,.holiday-price,.booking-session-summary {background:linear-gradient(115deg,#ffffffaf,#ffdaef9c)!important}
+  :is(.lj-inquiry,.lj-survey,.holiday-form,.lj-calendar) :is(input:not([type=checkbox],[type=radio]),select,textarea) {
+    border:0!important;
+    border-radius:1rem!important;
+    background-color:#ffffffbf!important;
+    box-shadow:inset 0 3px 9px #314d8519,0 5px 12px #30518c0c!important;
+  }
+  .lj-uploads input::file-selector-button {border:0!important;border-radius:999px!important;background:var(--lj-gel)!important}
+  .lj-gift .parcel,.lj-gift .parcel b {border:0!important;border-radius:1rem!important;box-shadow:0 0 35px #ff2d8d55!important}
+  .profile-strip,.profile-banner,.site-header,.site-footer,.lj-calendar-jump,.lj-window-dots i,.lj-review-entry,.lj-review-entry p {
+    border:0!important;box-shadow:none!important;
+  }
+  :is(a,button,input,select,textarea,summary):focus-visible {
+    outline:3px solid #07182c!important;outline-offset:2px!important;
+    box-shadow:0 0 0 7px #fff8ec!important;
+  }
+  .section-backbar,.currently-line,.holiday-stage,.lj-windows [role=group] {
+    border:0!important;border-radius:1.15rem!important;box-shadow:none!important;
+  }
+  .holiday-stage {overflow:hidden}
+  .currently-line {background:#b6d5ff14!important}
+  .lj-windows :is(time,.lj-unavailable,button) {border:0!important;box-shadow:none!important}
+  .lj-windows time {background:linear-gradient(110deg,#eccdef,#d7dfff)}
+  .lj-windows button:not(:hover,[aria-pressed=true]):nth-of-type(even) {background:#c8dcff66!important}
+  .lj-calendar .lj-windows button:focus-visible {outline-offset:-5px!important}
+  .lj-gift,.lj-calendar {
+    background:radial-gradient(ellipse at 85% -10%,#65cfff35,transparent 52%),
+      repeating-linear-gradient(118deg,transparent 0 15px,#8bdcff08 16px 17px),
+      radial-gradient(#c7eeff20 .8px,transparent 1px) 0 0/6px 6px,var(--lj-night)!important;
+  }
+}
