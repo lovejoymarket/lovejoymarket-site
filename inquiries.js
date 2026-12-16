@@ -112,6 +112,40 @@
   submit.classList.add('lj-email-fallback');
   submit.textContent='Open email draft instead';
   group.append(send);
+  function showConfirmation(){
+    if(typeof HTMLDialogElement==='undefined' || !HTMLDialogElement.prototype.showModal) return;
+    const messages={
+      'tattoo-inquiry':['Tattoo inquiry sent','Your tattoo idea is in my inbox. I’ll review the details and email you. Your appointment still needs my confirmation.'],
+      'certificate-booking':['Gift inquiry sent','Your gift and tattoo details are in my inbox. I’ll check your certificate and email you to confirm a date.'],
+      'holiday-certificates':['Certificate inquiry sent','I’ve got your gift certificate request. Keep an eye on your inbox for a reply before making plans.'],
+      'tattoo-party-inquiry':['Tattoo party inquiry sent','Your party plans made it to my inbox! I’ll review the details and email you before we set a date.'],
+      'events-private':['Event inquiry sent','Thanks for inviting LoveJoy. I’ll check the details and get back to you before we put a date on the calendar.'],
+      'events-collaborate':['Collaboration inquiry sent','Your idea made it to my inbox. Thanks for thinking of LoveJoy as a creative partner.'],
+      'market-application-vendor':['Vendor application sent','Thanks for sharing what you make! I’ll review your application. Please wait for confirmation before planning your booth.'],
+      'market-application-partner':['Partnership inquiry sent','Your partnership idea is in my inbox. Thanks for imagining something together with LoveJoy.'],
+      'market-application-featured-artist':['Artist application sent','Thanks for sharing your work with me. I’ll review your submission before confirming a feature.'],
+      'market-application-guest-tattoo':['Guest artist application sent','Your portfolio is in my inbox. I’ll review your work before confirming a guest spot.'],
+      'market-application-workshop':['Workshop inquiry sent','Thanks for telling me about your plans for the space. I’ll check availability before confirming a date.'],
+      gallery:['Gallery submission sent','Your photos made it to my inbox. I’ll review them before anything goes up in the gallery.']
+    };
+    const [title,message]=messages[kind]||['Inquiry sent',status.textContent];
+    const dialog=document.createElement('dialog');
+    dialog.className='lj-sent';
+    dialog.setAttribute('aria-labelledby','lj-sent-title');
+    dialog.setAttribute('aria-describedby','lj-sent-message');
+    dialog.innerHTML='<header><h2 id="lj-sent-title"></h2><button type="button" aria-label="Close confirmation">×</button></header>'+
+      '<p id="lj-sent-message"></p><button class="lj-gel" type="button" autofocus>Got it ♡</button>';
+    dialog.querySelector('h2').textContent=title;
+    dialog.querySelector('p').textContent=message;
+    for(const button of dialog.querySelectorAll('button')) button.onclick=()=>dialog.close();
+    dialog.onclose=()=>{
+      dialog.remove();
+      status.tabIndex=-1;
+      status.focus({preventScroll:true});
+    };
+    document.body.append(dialog);
+    dialog.showModal();
+  }
   const started=Date.now();
   let last='',requestId;
   form.addEventListener('submit',async event=>{
@@ -144,5 +178,6 @@
     } catch {
       status.textContent='Delivery unconfirmed. Your details are still here. Check with Jessie before resending or use the email option and attach photos manually.';
     } finally {sending=false;lock();}
+    if(done) showConfirmation();
   },true);
 })();
