@@ -18,6 +18,23 @@
     if (field) field.min = earliestDate;
   });
 
+  // Keep native calendar controls and validation. Show selections day first.
+  const dayFirst = date => date.split('-').reverse().join('/');
+  for (const input of form.querySelectorAll('input[type=date]')) {
+    const wrapper = document.createElement('span');
+    wrapper.className = 'party-date';
+    const display = document.createElement('span');
+    display.setAttribute('aria-hidden','true');
+    input.before(wrapper);
+    wrapper.append(input, display);
+    const render = () => { display.textContent = input.value ? dayFirst(input.value) : 'DD/MM/YYYY'; };
+    input.addEventListener('input',render);
+    input.addEventListener('change',render);
+    form.addEventListener('reset',()=>setTimeout(render));
+    window.addEventListener('pageshow',render);
+    render();
+  }
+
   const params = new URLSearchParams(window.location.search);
   const party = params.get('party');
   if (party === 'private') partyType.value = 'Private Tattoo Party';
@@ -25,6 +42,7 @@
 
   const value = (name) => {
     const field = form.elements.namedItem(name);
+    if (field?.type === 'date') return dayFirst(field.value);
     return field ? String(field.value || '').trim() : '';
   };
   const checked = (name) => form.elements.namedItem(name)?.checked ? 'yes' : 'no';

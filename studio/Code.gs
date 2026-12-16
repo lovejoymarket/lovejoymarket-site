@@ -35,7 +35,15 @@ function busy_(fresh) {
   return busy;
 }
 function doGet(){
-  try{return json_({ok:true,busy:busy_(false)});}
+  // Only publish eligible starts. Raw FreeBusy intervals stay inside Apps Script.
+  try{
+    const busy=busy_(false), open={1:[],3:[],6:[]}, now=Date.now();
+    for(let t=Date.parse(studio.first);t<=Date.parse(studio.last);t+=86400000){
+      const day=new Date(t).toISOString().slice(0,10);
+      for(const h of [1,3,6])open[h].push(...studio.starts(day,h,busy,now));
+    }
+    return json_({ok:true,open});
+  }
   catch(e){return json_({ok:false});}
 }
 function hash_(s){
@@ -137,7 +145,8 @@ function doPost(e){
     const attachments=photos_(images,['tattoo-party-inquiry','tattoo-inquiry','certificate-booking'].includes(kind));
     check_(kind!=='gallery'||attachments.length);
     const lines=Object.keys(f).filter(k=>f[k]&&k!=='company_url').map(k=>{
-      const value=['requested','alternate'].includes(k)?Utilities.formatDate(new Date(+f[k]),'America/Indiana/Indianapolis','MMM d, yyyy h:mm a')+' ET':f[k];
+      const value=['requested','alternate'].includes(k)?Utilities.formatDate(new Date(+f[k]),'America/Indiana/Indianapolis','d MMM yyyy h:mm a')+' ET':
+        ['preferred_date','backup_date','promo_launch'].includes(k) && /^\d{4}-\d{2}-\d{2}$/.test(f[k]) ? f[k].split('-').reverse().join('/') : f[k];
       return k.replace(/_/g,' ')+': '+value;
     });
     if(kind==='certificate-booking')lines.unshift('Verify payment and redemption privately. '+(Date.now()<studio.credit?'Promotional request':'Paid credit only'));
