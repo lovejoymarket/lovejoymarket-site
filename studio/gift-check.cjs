@@ -3,12 +3,13 @@ const vm=require('node:vm'),assert=require('node:assert/strict'),crypto=require(
 const source=require('node:child_process').execFileSync(process.execPath,['studio/build-gift.cjs'],{encoding:'utf8',maxBuffer:3000000});
 const props=new Map(), sent=[], records=[],ledger=[];
 const headers=['id','hours','link','paid','unused','eligible','purchaser'];
-records.push(headers);
+// Three summary rows precede the registry header, unlike the delivery ledger.
+records.push(['Summary'],[],[],headers);
 props.set('GIFT_HEADERS',JSON.stringify({...Object.fromEntries(headers.map(h=>[h,h])),
   paidValue:'paid',unusedValue:'unused',eligibleValue:true}));
 props.set('GIFT_BOOK_ID','fixture');
 function table(data){
-  return {getLastRow:()=>data.length,getLastColumn:()=>data[0].length,
+  return {getLastRow:()=>data.length,getLastColumn:()=>Math.max(...data.map(row=>row.length)),
     getRange(r,c,h=1,w=1){
       return {getValues:()=>data.slice(r-1,r-1+h).map(a=>a.slice(c-1,c-1+w)),
         getValue:()=>data[r-1][c-1],setValue(v){this.setValues([[v]]);},
@@ -41,11 +42,18 @@ for(const h of [1,3,6,0]){
   const link='https://lovejoymarket.co/certificate-reveal.html#'+id;
   const record=[id,hours,link,'paid','unused',true,'buyer@example.org'];
   records.push(record);
+  // A reference above the headers must never count as a second certificate.
+  records[1]=[id];
+  ledger.push([ctx.hash_(id),'purchaser sent']);
   const f={id,first:'Sam',email:'gift@example.org',confirmEmail:'gift@example.org',
     sender:'=Test',message:'<img onerror=bad> ♡',hours:7,action:'code'};
   props.delete('GIFT_MODE');
   assert.equal(post(f).state,'paused');
   props.set('GIFT_MODE','approved-live');
+  assert.equal(post({...f,action:'status'}).state,'ready');
+  record[2]=link.slice(0,-1);
+  assert.equal(post({...f,action:'status'}).ok,false);
+  record[2]=link;
   record[4]='used';assert.equal(post(f).state,'locked');record[4]='unused';
   assert.equal(post({...f,confirmEmail:'wrong@example.org'}).ok,false);
   assert.equal(post({...f,email:'x\r\nBcc: a@b.co',confirmEmail:'x\r\nBcc: a@b.co'}).ok,false);
@@ -62,11 +70,24 @@ for(const h of [1,3,6,0]){
   assert.equal(post(f).state,h?'accepted':'review');
   assert.equal(ledger.at(-1)[5],h?'ACCEPTED':'REVIEW');
   assert.equal(ledger.at(-1)[4],"'=Test");
+  assert.equal(ledger.at(-1)[1],'purchaser sent');
+  const sendCount=sent.length;
   assert.equal(post(f).state,'locked');
+  assert.equal(post({...f,action:'code'}).state,'locked');
+  assert.equal(sent.length,sendCount);
   assert.equal(post({...f,action:'status'}).state,'locked');
   const raw=sent.at(-1),html=decode(raw).toString();
-  assert(raw.includes('To: gift@example.org') && html.includes(link));
-  assert(html.includes(hours+'-hour') && html.includes('$'+({1:100,3:250,6:500})[hours]));
+  assert(raw.includes('To: gift@example.org'));
+  assert(html.includes('href="'+link+'"'), 'Complete personalized link required');
+  const plain=ctx.giftContent_({hours,link},f).text;
+  assert(plain.split('\n').includes(link));
+  for(const body of [html,plain,raw.match(/^Subject: (.*)$/m)[1]]){
+    assert.doesNotMatch(body,/\$|\bhours?\b|regular value|\bUSD\b/i);
+  }
+  assert(html.includes('Already scheduled?') && html.includes('Unwrap your gift'));
+  assert(html.includes('#07182c') && html.includes('linear-gradient'));
+  assert(html.includes('src="cid:gift@lovejoymarket.co"'));
+  assert(raw.includes('Content-Type: image/gif\r\nContent-ID: <gift@lovejoymarket.co>\r\nContent-Disposition: inline'));
   assert(html.includes('&lt;img')&&!/Private preview|forward this email|buyer@example/.test(html));
   assert(decode(raw,2).equals(require('node:fs').readFileSync('studio/LoveJoy-bounce.gif')));
   assert.equal(record[4],'unused');
