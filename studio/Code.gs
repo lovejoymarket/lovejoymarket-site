@@ -35,7 +35,15 @@ function busy_(fresh) {
   return busy;
 }
 function doGet(){
-  try{return json_({ok:true,busy:busy_(false)});}
+  // Only publish eligible starts. Raw FreeBusy intervals stay inside Apps Script.
+  try{
+    const busy=busy_(false), open={1:[],3:[],6:[]}, now=Date.now();
+    for(let t=Date.parse(studio.first);t<=Date.parse(studio.last);t+=86400000){
+      const day=new Date(t).toISOString().slice(0,10);
+      for(const h of [1,3,6])open[h].push(...studio.starts(day,h,busy,now));
+    }
+    return json_({ok:true,open});
+  }
   catch(e){return json_({ok:false});}
 }
 function hash_(s){

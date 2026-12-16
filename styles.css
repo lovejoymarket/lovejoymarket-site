@@ -5399,3 +5399,106 @@ body .myspace-page .sun-quiz-subheading {
   .lovejoy-text-popup,
   .lovejoy-text-cta { transition: none; }
 }
+.lj-spark { position:fixed; left:0; top:0; z-index:9999; pointer-events:none; font:20px/1 Georgia,serif; animation:lj-burst .64s ease-out forwards; }
+@keyframes lj-burst { from {transform:translate(-50%,-50%) scale(.55);opacity:1} to {transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy))) rotate(var(--spin)) scale(.25);opacity:0} }
+@media(prefers-reduced-motion:reduce){.lj-spark{display:none;animation:none}}
+.lj-spark {
+  z-index: 2147483646;
+  text-shadow: 0 0 3px #ff2d8d, 0 0 7px #fff8ec;
+  user-select: none;
+}
+@media (min-width: 961px) and (any-pointer: fine) {
+  html { --lovejoy-heart: url("lovejoy-cursor.svg") 3 3; cursor: var(--lovejoy-heart), auto; }
+  body :is(a,button,summary,label,[role="button"],select,input[type="checkbox"],input[type="radio"]) {
+    cursor: var(--lovejoy-heart), pointer !important;
+  }
+  body :is(input,textarea,[contenteditable="true"]) { cursor: text; }
+  body :disabled { cursor: not-allowed !important; }
+}
+#arcade-stage { scroll-margin-top: 6rem; }
+.cabinet-links {
+  display:flex;
+  align-items:center;
+  flex-wrap:wrap;
+  justify-content:center;
+  gap: .3rem 1.1rem;
+  padding:.65rem 1rem;
+  background:var(--navy);
+  border-top:2px solid var(--pink);
+}
+.cabinet-links a {
+  color:var(--cream);
+  font:700 .88rem/1.45 Verdana,sans-serif;
+  padding:.35em 0;
+  text-underline-offset:.23em;
+}
+.cabinet-links a:first-child {
+  font: 700 1.7rem/1.1 var(--heading-font);
+  color:var(--pink);
+  text-decoration:none;
+}
+.cabinet-links a:is(:hover,:focus-visible) { color:var(--pink); text-decoration:underline; }
+
+/* Desktop reading sizes. Unique has very narrow glyphs at small point sizes. */
+@media (min-width: 961px) {
+  body .site-header .brand { font-size:2rem !important; }
+  body .site-header .nav-links a { font-size:1.62rem !important; line-height:1.15; }
+  body .site-header .nav-links { gap:clamp(.85rem,1.6vw,1.5rem); }
+  body .profile-strip-track, body .announcement-group a { font-size:1.35rem !important; }
+  body main .module-card .module-title,
+  body main .module-title {
+    font-size:clamp(1.65rem,2vw,1.95rem) !important;
+    line-height:1.18 !important;
+    letter-spacing:normal !important;
+  }
+  body main .profile-banner .profile-tagline { font-size:1.9rem !important; }
+  body main .profile-banner :is(.section-hub-sub,.tattoo-help-sub,.profile-subline,.banner-status),
+  body main .section-route-card .section-route-copy strong,
+  body main :is(.friend-request-copy,.profile-mini-copy,.arcade-card,.portal-copy,.gallery-empty) strong,
+  body main .section-backbar a {
+    font-size:1.65rem !important;
+    line-height:1.22 !important;
+    letter-spacing:normal !important;
+  }
+  body main .profile-banner :is(.section-hub-sub,.tattoo-help-sub,.profile-subline) { max-width:38rem; }
+  body main .module-card .post-meta { font-size:1.2rem !important; line-height:1.25; }
+  body main .module-body :is(p,li):not(.post-meta,.quote-line,.holiday-kicker,.susan-status,.susan-tagline),
+  body main .module-card .section-route-copy p,
+  body main :is(.arcade-carousel-intro,.glitterworm-intro,.arcade-card p,.portal-copy p,.sun-quiz-intro) {
+    font-size:1rem !important;
+    line-height:1.55 !important;
+    letter-spacing:normal !important;
+  }
+  body main :is(.module-body,.section-route-copy,.holiday-section,.holiday-policy-list,.tattoo-policy-grid,.booking-rules,.lore-copy) :is(p,li) {
+    max-inline-size:68ch;
+    text-wrap:pretty;
+  }
+  body main .section-route-card .section-route-copy p {max-inline-size:58ch;}
+  body main .module-body :is(.post-meta,.quiz-fine-print,.booking-note,.gallery-form-fineprint),
+  body main .portal-copy small, body .site-footer .footer-small {
+    font-size:.9rem !important;
+    line-height:1.45;
+  }
+  body main .profile-banner :is(.session-button,.market-primary-link,.event-cta-row a),
+  body main .booking-form .session-button { font-size:1.55rem !important; line-height:1.18; }
+  body main :is(.arcade-hud,.glitterworm-hud,.starcade-hud,.susan-hud) {
+    font-size:.88rem !important;
+    gap:.4rem;
+  }
+  body main :is(.arcade-game-overlay,.glitterworm-overlay,.starcade-overlay) span {
+    font-size:.94rem !important;
+    line-height:1.4;
+    max-width:30ch;
+  }
+  body main :is(.arcade-game-overlay,.glitterworm-overlay,.starcade-overlay) button {
+    font-size:1rem !important;
+    line-height:1.25;
+  }
+  body.starcade-page main .portal-grid {grid-template-columns:repeat(5,minmax(0,1fr));gap:.7rem;}
+  body.starcade-page main .portal-card {grid-template-rows:5rem 1fr;min-width:0;}
+  body.starcade-page main .portal-copy {display:flex; flex-direction:column; padding:.75rem;}
+  body.starcade-page main .portal-copy p {font-size:.93rem !important;line-height:1.45 !important;}
+  body.starcade-page main .portal-copy small {margin-top:auto; color:var(--navy);}
+  body.starcade-page main .portal-copy strong::after {font-size:.76rem;}
+  body.starcade-page main .arcade-carousel-count {font-size:1rem;}
+}

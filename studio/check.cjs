@@ -50,7 +50,15 @@ const first=Date.parse('2026-12-21T05:00Z'),last=Date.parse('2027-06-01T04:00Z')
 const span=28*86400000,edge=first+span;
 intervals=[{start:new Date(edge-60000).toISOString(),end:new Date(edge+60000).toISOString()},
   {start:new Date(last-60000).toISOString(),end:new Date(last).toISOString()}];
-assert.deepEqual(sandbox.doGet(),{ok:true,busy:[[edge-60000,edge+60000],[last-60000,last]]});
+assert.deepEqual(JSON.parse(JSON.stringify(sandbox.busy_(false))),[[edge-60000,edge+60000],[last-60000,last]]);
+function publicStarts(blocks){
+  const open={1:[],3:[],6:[]};
+  for(let d=Date.parse(rules.first);d<=Date.parse(rules.last);d+=86400000){
+    for(const h of [1,3,6])open[h].push(...rules.starts(new Date(d).toISOString().slice(0,10),h,blocks));
+  }
+  assert.deepEqual(sandbox.doGet(),{ok:true,open});
+}
+publicStarts([]);
 assert.equal(windows.length,6);
 windows.forEach(([a,b],i)=>{
   assert.equal(a,first+i*span);
@@ -64,9 +72,9 @@ failWindow=0;
 console.log('Six continuous windows, DST, boundary merge, cache and partial failure passed.');
 for(const [a,b] of busy.slice(1)){
   intervals=[{start:new Date(a).toISOString(),end:new Date(b).toISOString()}];
-  store.clear();assert.deepEqual(sandbox.doGet(),{ok:true,busy:[[a,b]]});
+  store.clear();publicStarts([[a,b]]);
 }
-intervals=[];store.clear();assert.deepEqual(sandbox.doGet(),{ok:true,busy:[]});
+intervals=[];store.clear();publicStarts([]);
 intervals=[{}];store.clear();assert.deepEqual(sandbox.doGet(),{ok:false});intervals=[];
 const post=obj=>{
   const contents=JSON.stringify(obj);

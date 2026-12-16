@@ -3,7 +3,31 @@
   const context=document.querySelector('[data-studio-view]')?.dataset.studioView;
   const params=new URLSearchParams(location.search);
   const today=()=>new Intl.DateTimeFormat('sv-SE',{timeZone:'America/Indiana/Indianapolis'}).format(new Date());
+  const stamp=day=>new Date(day+'T12:00Z').toLocaleDateString('en-GB',{timeZone:'UTC',month:'short',day:'numeric',year:'numeric'});
   const monthUI='<div class="lj-nav"><button type="button" aria-label="Previous month">‹</button><strong aria-live="polite"></strong><button type="button" aria-label="Next month">›</button></div><div class="lj-grid"></div>';
+  // One calendar per page. Keep booking controls inside their original form.
+  function positionCalendar(calendar, label) {
+    const main=document.querySelector('main');
+    const intro=main.querySelector('.profile-banner,.holiday-feature,.asap-booking-hero,#gift');
+    if (!calendar.closest('form')) {
+      if (intro) intro.after(calendar);
+      else main.prepend(calendar);
+    }
+    calendar.id='availability';
+    calendar.tabIndex=-1;
+    calendar.setAttribute('aria-label',label);
+    const jump=document.createElement('a');
+    jump.className='lj-calendar-jump';
+    jump.href='#availability';
+    jump.textContent=label+' ↓';
+    jump.onclick=event=>{
+      event.preventDefault(); // Certificate links keep their original fragment.
+      calendar.focus({preventScroll:true});
+      calendar.scrollIntoView({block:'start'});
+    };
+    main.before(jump);
+    if(location.hash==='#availability')calendar.scrollIntoView();
+  }
   function draw(root,m,describe,select){
     const grid=root.querySelector('.lj-grid');
     const start=new Date(m+'-01T00:00Z');
@@ -18,8 +42,8 @@
       const d=m+'-'+String(n).padStart(2,'0'),btn=document.createElement('button');
       const state=describe(d);
       btn.type='button';btn.disabled=!state;btn.dataset.day=d;
-      btn.textContent=n+(state==='partial'?' ◐':state?' ♡':' ×');
-      btn.setAttribute('aria-label',d+' '+(state||'unavailable'));
+      btn.textContent=n;
+      btn.setAttribute('aria-label',stamp(d)+' '+(state||'unavailable'));
       btn.onclick=()=>select(d);grid.append(btn);
     }
   }
@@ -32,10 +56,11 @@
     const party=mode==='party', proposal=party||mode==='private';
     const panel=document.createElement('section');
     panel.className='lj-calendar';
-    panel.innerHTML=`<h2>✦ ${party?'Party requests':mode==='private'?'Private event requests':mode==='market'?'Market dates':'Pop-up dates'}</h2>
+    panel.innerHTML=`<h2>${party?'Party requests':mode==='private'?'Private event requests':mode==='market'?'Market dates':'Pop-up dates'}</h2>
       <p role="status">Checking dates…</p>${monthUI}<ul></ul>
       <label hidden>Choose an event<select></select></label>`;
-    if(form)form.before(panel);else document.querySelector('main').append(panel);
+    panel.classList.add('lj-events');
+    positionCalendar(panel, {market:'Market calendar',popup:'Pop-up calendar',party:'Request a party date',private:'Request an event date'}[mode]);
     const [prev,next]=panel.querySelectorAll('button');
     const note=panel.querySelector('p'),menu=panel.querySelector('select');
     const minimum=party?form?.elements.preferred_date.min||new Date(Date.parse(today())+30*86400000).toISOString().slice(0,10):today();
@@ -62,7 +87,7 @@
         return;
       }
       const el=form.elements;
-      const value=[d,item?.time,item?.title].filter(Boolean).join(' · ');
+      const value=[stamp(d),item?.time,item?.title].filter(Boolean).join(' · ');
       let field;
       if(party)field=el.preferred_date;
       else if(mode==='private')field=el.date;
@@ -77,7 +102,7 @@
       if(field===el.notes){
         const rest=field.value.replace(/^Event: .*\n?/,'');
         field.value='Event: '+value+'\n'+rest;
-      }else field.value=value;
+      }else field.value=field.type==='date'?d:value;
       field.dispatchEvent(new Event('input',{bubbles:true}));
       field.focus();
     }
@@ -99,7 +124,7 @@
       note.textContent=proposal?'Pick a proposed date ♡ Availability requires confirmation.':visible.length?'♡ Select a listed date to inquire.':'No confirmed dates this month.';
       for(const e of visible){
         const li=document.createElement('li');
-        li.textContent=[e.date,e.time,e.title,e.description].filter(Boolean).join(' · ');
+        li.textContent=[stamp(e.date),e.time,e.title,e.description].filter(Boolean).join(' · ');
         if(e.url && /^(https:\/\/|[\w-]+\.html)/.test(e.url)){
           const link=document.createElement('a');link.href=e.url;link.textContent=e.linkLabel||'Details';li.append(' ',link);
         }
@@ -138,7 +163,7 @@
     if(outside){
       host.className='lj-calendar';
       host.innerHTML='<label>Session length<select name="session"><option value="1hour">1 hour</option><option value="3hour">3 hours</option><option value="fullday">6 hours</option></select></label><input type="hidden" name="availability"><div data-booking-summary></div>';
-      document.querySelector('main').append(host);
+
       host.querySelector('[name=session]').value=studio.hours[context]?context:'1hour';
     }
     const target=form||host;
@@ -146,32 +171,39 @@
     const session=field('session'), preference=field('availability');
     const panel=document.createElement('section');
     panel.className=outside?'lj-inner':'lj-calendar';
-    panel.id='availability';
+
     target.querySelector('[data-booking-summary]').after(panel);
-    const stamp=day=>new Date(day+'T12:00Z').toLocaleDateString('en-US',{timeZone:'UTC',month:'long',day:'numeric',year:'numeric'});
-    const hour=h=>h===12?'noon':(h%12||12)+(h<12?' am':' pm');
     panel.innerHTML=`
-      <h2>✦ Studio availability</h2>
-      <p>${stamp(studio.first)} – ${stamp(last)} · Eastern appointment starts, by confirmation only. These are not walk-in hours.</p>
-      <p>1 &amp; 3 hours · Mon–Fri ${studio.weekday.map(hour).join('–')} · Weekends ${studio.weekend.map(hour).join('–')}, every half hour. 6 hours · Weekends ${studio.long.map(hour).join(' or ')}. Allow ${studio.consult} extra minutes for consultation.</p>
+      <h2>Studio availability</h2>
+      <p>Eastern time · Includes a 20-minute consultation.<br>Appointments require confirmation.</p>
       <p role="status"></p>
       <button type="button" data-refresh>Refresh availability</button>
       <div data-month hidden>
-        <p>♡ Open · ◐ Partly booked · × Unavailable</p>
+        <p>Cream · Open  ♡  Pink · Limited</p>
         ${monthUI}
-        <details><summary>Busy times this month</summary><ul></ul></details>
+        <p data-taken hidden></p>
         <div data-picks hidden>
           <label>Requested start<select name="requested"></select></label>
           <label>Backup, optional<select name="alternate"></select></label>
           <button type="button" data-clear>Use preferred dates instead</button>
         </div>
       </div>`;
+    const calendar=outside?host:panel;
+    calendar.classList.add('lj-studio');
+    if (!outside) {
+      const contact=session.closest('.tattoo-form-grid');
+      contact.before(panel);
+      panel.querySelector('h2').after(session.closest('label'));
+    } else {
+      host.prepend(panel.querySelector('h2'));
+    }
+    positionCalendar(calendar, promo?'Certificate appointment calendar':'Tattoo appointment calendar');
     const q=s=>panel.querySelector(s);
     const month=q('[data-month]'), picks=q('[data-picks]'), grid=q('.lj-grid');
     const primary=q('[name=requested]'), backup=q('[name=alternate]');
     const refresh=q('[data-refresh]'), message=q('[role=status]');
     const [prev,next]=panel.querySelectorAll('.lj-nav button');
-    const fmt=new Intl.DateTimeFormat('en-US',{timeZone:'America/Indiana/Indianapolis',month:'short',day:'numeric',hour:'numeric',minute:'2-digit'});
+    const fmt=new Intl.DateTimeFormat('en-GB',{timeZone:'America/Indiana/Indianapolis',month:'short',day:'numeric',year:'numeric',hour:'numeric',minute:'2-digit',hour12:true});
     const label=t=>fmt.format(Number(t));
     const dateFormat=new Intl.DateTimeFormat('sv-SE',{timeZone:'America/Indiana/Indianapolis'});
     const iso=t=>dateFormat.format(new Date(t));
@@ -180,11 +212,11 @@
       days.push(new Date(t).toISOString().slice(0,10));
     const months=[...new Set(days.map(d=>d.slice(0,7)))];
     let index=Math.max(0,months.indexOf(iso(Date.now()).slice(0,7)));
-    let selected=params.get('day')||'', busy=null, expiry, slots;
+    let selected=params.get('day')||'', availability=null, expiry, slots, taken;
     if(days.includes(selected))index=months.indexOf(selected.slice(0,7));else selected='';
     function sync(){
       if(context==='gift' && selected){
-        document.querySelector('[data-holiday-form]').elements.availability.value=primary.value?label(primary.value)+' ET'+(backup.value?' / Backup: '+label(backup.value)+' ET':''):selected+' ET';
+        document.querySelector('[data-holiday-form]').elements.availability.value=primary.value?label(primary.value)+' ET'+(backup.value?' / Backup: '+label(backup.value)+' ET':''):stamp(selected)+' ET';
       }
       preference.readOnly=!!selected;
       if(selected) preference.value=primary.value ? label(primary.value)+' ET'+(backup.value?' / Backup: '+label(backup.value)+' ET':'') : '';
@@ -199,8 +231,11 @@
       }
       selected=day;
       picks.hidden=!day;
+      const unavailable=q('[data-taken]');
+      unavailable.hidden=!taken?.[day]?.length;
+      unavailable.textContent=unavailable.hidden?'':'Unavailable starts · '+taken[day].map(t=>new Date(t).toLocaleTimeString('en-US',{timeZone:'America/Indiana/Indianapolis',hour:'numeric',minute:'2-digit'})).join(', ');
       const old=primary.value, alt=backup.value;
-      primary.replaceChildren(new Option(day?'Choose a time · '+day:'Choose a date',''));
+      primary.replaceChildren(new Option(day?'Choose a time · '+stamp(day):'Choose a date',''));
       for(const t of slots?.[day]||[]) primary.add(new Option(label(t),t));
       if(keep && slots[day]?.includes(+old)) primary.value=old;
       alternatives(keep?alt:'');
@@ -219,29 +254,28 @@
       const h=studio.hours[session.value];
       month.hidden=false;
       prev.disabled=!index; next.disabled=index===months.length-1;
-      q('details').hidden=!busy||!h;
-      q('[data-month] p').hidden=!busy||!h;
+
+      q('[data-month] p').hidden=!availability||!h;
       slots={};
-      if(!busy || !h){
+      if(!availability || !h){
         draw(panel,months[index],()=>false,()=>{});
         choose('');
-        if(busy) message.textContent='Choose a session length above to see openings, or describe your availability below.';
+        if(availability) message.textContent='Choose a session length above to see openings, or describe your availability below.';
         return;
       }
-      message.textContent='Pick a date to start your inquiry.';
-      for(const d of days) slots[d]=studio.starts(d,h,busy);
-      const m=months[index];
-      const blocks=busy.filter(([a,b])=>iso(a).slice(0,7)<=m && iso(b-1).slice(0,7)>=m);
-      const list=q('ul');list.replaceChildren();
-      for(const [a,b] of blocks){
-        const item=document.createElement('li');item.textContent=label(a)+' – '+label(b);list.append(item);
+      message.textContent='Choose a date for start times.';
+      taken={};
+      const now=Date.now();
+      for(const d of days){
+        const usual=studio.starts(d,h,[],now);
+        slots[d]=usual.filter(t=>availability[h].has(t));
+        taken[d]=usual.filter(t=>!availability[h].has(t));
       }
-      if(!blocks.length) list.textContent='No blocks in this booking window.';
-      draw(panel,m,d=>slots[d]?.length?(blocks.some(([a,b])=>iso(a)<=d && iso(b-1)>=d)?'partial':'open'):'',d=>{
+      draw(panel,months[index],d=>slots[d]?.length?(taken[d].length?'partial':'open'):'',d=>{
         if(context==='gift'){
           choose(d);primary.focus();
           const inquiry=document.querySelector('[data-holiday-form]');
-          inquiry.elements.availability.value=d+' ET';
+          inquiry.elements.availability.value=stamp(d)+' ET';
           inquiry.elements.session.selectedIndex=['1hour','3hour','fullday'].indexOf(session.value)+1;
           return;
         }
@@ -258,16 +292,24 @@
         if(!studioEndpoint) throw Error();
         const response=await fetch(studioEndpoint+'?t='+Date.now(),{cache:'no-store',credentials:'omit',signal:AbortSignal.timeout(15000)});
         const result=await response.json();
-        if(!response.ok || result.ok!==true || !Array.isArray(result.busy) ||
-          !result.busy.every(b=>Array.isArray(b)&&b.length===2&&b.every(Number.isSafeInteger)&&b[0]<b[1])) throw Error();
-        busy=result.busy;
+        if(!response.ok || result.ok!==true)throw Error();
+        availability={};
+        for(const h of [1,3,6]){
+          if(Array.isArray(result.open?.[h]) && result.open[h].every(Number.isSafeInteger)){
+            availability[h]=new Set(result.open[h]);
+          }else if(!result.open && Array.isArray(result.busy) &&
+            result.busy.every(b=>Array.isArray(b)&&b.length===2&&b.every(Number.isSafeInteger)&&b[0]<b[1])){
+            // Compatibility while the earlier web app is still deployed.
+            availability[h]=new Set(days.flatMap(d=>studio.starts(d,h,result.busy)));
+          }else throw Error();
+        }
         expiry=setTimeout(()=>{
           if(document.hidden){
             document.addEventListener('visibilitychange',load,{once:true});
           }else load();
         },120000);
       } catch {
-        busy=null;
+        availability=null;
         message.textContent='Live times are unavailable. Send your preferred dates and I’ll check them personally.';
       } finally {
         refresh.hidden=!studioEndpoint;refresh.disabled=false;render();
@@ -279,8 +321,7 @@
     target.addEventListener('reset',()=>setTimeout(()=>{choose('');render();},0));
     refresh.onclick=load;q('[data-clear]').onclick=()=>choose('');
     if(context==='gift') {
-      const inquiry=document.querySelector('[data-holiday-form]');
-      inquiry.closest('section').before(host);
+
       const jump=document.createElement('a');jump.href='#inquiry';jump.textContent='Continue to certificate help ♡';
       picks.append(jump);
     }
