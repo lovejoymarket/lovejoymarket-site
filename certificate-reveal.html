@@ -52,7 +52,7 @@
 .inquiry-policies summary { cursor: pointer; text-decoration: underline; font-weight: 700; padding-block: .5rem; }
 .inquiry-policies [data-policy-content] p { margin: .25rem 0 .85rem; line-height: 1.5; }
 </style>
-<link rel="stylesheet" href="studio.css?v=gift-focus"/>
+<link rel="stylesheet" href="studio.css?v=give1"/>
 <script defer src="studio-rules.js"></script>
 </head>
 <body class="tattoo-page flash-update-page">
@@ -60,17 +60,45 @@
 <div class="profile-strip"><div class="profile-strip-track"><span>A GIFT FOR YOU ✦ LOVEJOY MARKET ♡ ✦</span><span aria-hidden="true">A GIFT FOR YOU ✦ LOVEJOY MARKET ♡ ✦</span></div></div>
 <header class="site-header"><div class="site-shell nav"><a class="brand" href="index.html">LoveJoy Market</a><button aria-controls="primary-nav" aria-expanded="false" class="mobile-menu" data-menu-button="" type="button">Menu</button><nav aria-label="Primary navigation" class="nav-links" data-menu="" id="primary-nav"><a href="index.html">Home</a><a aria-current="page" href="tattoos.html">Tattoos</a><a href="popups.html">Pop-Ups</a><a href="market.html">Market</a><a href="profile.html">Profile</a><a href="about.html">About</a><a href="starcade.html">Starcade</a></nav></div></header>
 <main data-holiday-active id="gift" class="lj-gift">
-<h1>✧ A little something for you ♡</h1>
-<div class="parcel" aria-hidden="true"><b></b><span>♡</span></div>
+<h1 class="sr-only">✧ A little something for you ♡</h1>
+<div class="parcel" aria-hidden="true"><picture><source media="(prefers-reduced-motion: reduce)" srcset="studio/gift-still.png"><img src="studio/LoveJoy-bounce.gif" width="720" height="450" alt=""></picture><b><picture><source media="(prefers-reduced-motion: reduce)" srcset="studio/gift-still.png"><img src="studio/LoveJoy-bounce.gif" width="720" height="450" alt=""></picture></b></div>
 <article class="gift-award" hidden>
 <h2 tabindex="-1"><span class="gift-time"></span> <span class="gift-value"></span></h2><p></p>
 <p>For one person only. Tips are appreciated, never expected. Opening this gift doesn’t redeem it. Jessie verifies your certificate and confirms your appointment.</p>
 <p><a href="holiday-certificates.html#certificate-policies">Read the certificate policies</a></p>
+<div class="gift-actions">
 <a class="session-button">Let’s get you booked ♡</a>
+<button class="session-button" id="give" hidden type="button">♡ Gift it to someone</button>
+</div>
+<p>Already scheduled? You're all set! Just keep your certificate handy, and I'll see you soon! ♡</p>
+<form id="give-form" method="post" autocomplete="off" hidden>
+<fieldset>
+<legend>Who’s the lucky one? ♡</legend>
+<label>Recipient’s first name<input name="first" required maxlength="60" autocomplete="off"></label>
+<label>Recipient’s email address<input name="email" required type="email" maxlength="254" autocomplete="off"></label>
+<label>Confirm recipient’s email address<input name="confirmEmail" required type="email" maxlength="254" autocomplete="off"></label>
+<label>Your name as the sender<input name="sender" required maxlength="80" autocomplete="name"></label>
+<label>Personal message (optional)<textarea name="message" rows="3" maxlength="500"></textarea></label>
+<button class="session-button" type="submit">Preview gift ♡</button>
+</fieldset>
+<div id="gift-preview" hidden>
+<strong>Gift preview</strong>
+<p id="gift-details"></p>
+<button type="button" id="edit-gift">Edit details</button>
+<p>Only the original purchaser can send this gift. Sending it locks the recipient. Changes require Jessie’s approval.</p>
+<button type="button" id="request-code" class="session-button" disabled>Email me a verification code</button>
+<div id="gift-verify" hidden>
+<label>Purchaser code<input name="code" autocomplete="one-time-code" maxlength="10"></label>
+<label><input type="checkbox" name="approve"> I confirm the recipient and want to send this certificate.</label>
+<button type="button" class="session-button" id="send-gift">Send their gift ♡</button>
+</div>
+</div>
+</form>
+<p id="gift-status" role="status"></p>
 </article>
 <button type="button" class="session-button" disabled>Unwrap my gift ♡</button>
 <noscript>Please enable JavaScript or email hello@lovejoymarket.co for help.</noscript>
 </main><footer class="site-footer"><div class="site-shell footer-grid"><strong>LoveJoy Market</strong><div class="footer-small">lovejoymarket.co · <a href="mailto:hello@lovejoymarket.co">hello@lovejoymarket.co</a> · Fishers, Indiana</div></div></footer>
 <script src="site.js?v=gift-private"></script>
-<script src="gift-pool.js?v=inventory2" defer></script><script src="gifts.js?v=gift-private" defer></script>
+<script src="gift-pool.js?v=inventory2" defer></script><script defer src="studio-config.js"></script><script defer src="give.js"></script><script src="gifts.js?v=give1" defer></script>
 </body></html>

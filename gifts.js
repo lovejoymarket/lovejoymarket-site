@@ -27,9 +27,10 @@
     window.startGiftInquiry();
     return;
   }
-  const button=box.querySelector('button');
+  const button=box.querySelector(':scope > button');
   const card=box.querySelector('article');
   button.disabled=false;
+  let initialized=false;
   function openGift(){
     button.disabled=true;
     card.hidden=true;
@@ -53,6 +54,10 @@
         'Paid in full, with an extra 20-minute consultation. Complete your session December 21, 2026 through February 28, 2027. From March 1, only the unused amount paid becomes credit toward regular pricing.';
       card.querySelector('.session-button').href='certificate-booking.html#'+id;
       card.hidden=false;
+      if (!initialized && typeof initGiving==='function') {
+        initialized=true;
+        initGiving(card,id,hours,value,credit);
+      }
       button.disabled=false;
       button.textContent='Unwrap it again ♡';
       card.querySelector('h2').focus();
