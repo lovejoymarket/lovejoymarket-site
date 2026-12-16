@@ -6,7 +6,7 @@
 <meta content="width=device-width, initial-scale=1" name="viewport"/>
 <meta content="LoveJoy Market: custom tattoos and original art by Jessica LoveJoy, with occasional creative pop-ups in the Indianapolis area." name="description"/>
 <title>LoveJoy Market</title>
-<link href="styles.css?v=20261216-read" rel="stylesheet"/>
+<link href="styles.css?v=20261216-aqua" rel="stylesheet"/>
 <link href="https://lovejoymarket.co/" rel="canonical"/>
 <meta content="#312730" name="theme-color"/>
 <meta content="website" property="og:type"/>
@@ -30,6 +30,8 @@
 
 
 <script src="holiday-certificates.js?v=gift27" defer></script>
+<script src="studio-config.js" defer></script>
+<script src="reviews.js" defer></script>
 </head>
 <body class="home-page flash-update-page">
 <canvas aria-hidden="true" class="home-glitter" data-home-glitter hidden></canvas>
@@ -169,49 +171,31 @@
 <div class="view-all-line"><a href="https://www.instagram.com/amoajessie/" rel="noopener" target="_blank">View All Pics →</a></div>
 </div>
 </section>
-<section class="module-card quiz-card" id="lovejoy-quiz">
-<div class="module-title">LoveJoy's Extremely Scientific Quiz ✦</div>
-<div aria-hidden="true" class="quiz-glitter-bar">
-<span>✦</span><span>★</span><span>✧</span><span>♡</span><span>✦</span><span>★</span><span>✧</span>
-</div>
-<div class="module-body quiz-body">
-<div class="quiz-intro" data-quiz-intro="">
-<img alt="what kind of LoveJoy client are you?" class="unique-heading quiz-title-image" src="quiz-title.png"/>
-<p class="quiz-kicker">an extremely scientific personality assessment</p>
-<p>Five questions. Questionable methodology. Disturbingly specific conclusions.</p>
-<button class="quiz-primary-button" data-quiz-start="" type="button">take the quiz ♡</button>
-<p class="quiz-fine-print">methodology has not been reviewed by anyone with credentials.</p>
-</div>
-<div class="quiz-panel" data-quiz-panel="" hidden="">
-<div class="quiz-progress-row">
-<span data-quiz-progress="">question 1 of 5</span>
-<span aria-hidden="true" class="quiz-progress-stars">✦ ✦ ✦ ✦ ✦</span>
-</div>
-<div class="quiz-question-wrap">
-<img alt="" class="unique-heading quiz-question-image" data-quiz-heading="" src="quiz-q1.png"/>
-<p class="quiz-question-copy" data-quiz-question=""></p>
-<div class="quiz-options" data-quiz-options=""></div>
-</div>
-<div class="quiz-controls">
-<button class="quiz-secondary-button" data-quiz-back="" type="button">← back</button>
-<button class="quiz-primary-button" data-quiz-next="" disabled="" type="button">next question →</button>
-</div>
-</div>
-<div class="quiz-result" data-quiz-result="" hidden="">
-<div class="post-meta">YOUR EXTREMELY SCIENTIFIC DIAGNOSIS</div>
-<img alt="" class="unique-heading quiz-result-image" data-result-image="" src=""/>
-<p class="quiz-result-copy" data-result-copy=""></p>
-<p class="quiz-result-addendum" data-result-addendum=""></p>
-<div class="quiz-result-actions">
-<button class="quiz-primary-button" data-share-result="" type="button">share my result ✦</button>
-<a class="quiz-link-button" href="tattoos.html">book another tattoo</a>
-<a class="quiz-link-button" href="https://www.instagram.com/amoajessie/" rel="noopener" target="_blank">tell Jessie she's wrong</a>
-</div>
-<p aria-live="polite" class="quiz-share-status" data-share-status=""></p>
-<button class="quiz-retake" data-quiz-retake="" type="button">retake this highly credible test</button>
-</div>
-</div>
+<section class="module-card lj-survey" id="lovejoy-reviews">
+<div class="module-title"><span class="lj-window-dots" aria-hidden="true"><i></i><i></i><i></i></span> LoveJoy's Guestbook ♡</div>
+<div class="module-body lj-survey-body">
+<p class="lj-survey-kicker">★ .:* LoveJoy survey '05 *:. ★</p>
+<h2>So, how was it?</h2>
+<p>Been to the studio, a market or a pop-up? Fill out a little survey and leave your honest review.</p>
+<form id="lovejoy-review-form">
+<fieldset><legend>~* your visit *~</legend>
+<label>01. Name or screen name<input name="displayName" maxlength="60" required placeholder="Name, nickname or initials" autocomplete="nickname"></label>
+<label>02. Where did we meet?<select name="experience" required><option value="">choose one...</option><option>Tattoo appointment</option><option>Market</option><option>Pop-up</option><option>Event or workshop</option><option>Other</option></select></label>
+<label>03. Rate your experience<select name="rating" required><option value="">pick your stars...</option><option value="5">★★★★★ / 5</option><option value="4">★★★★☆ / 4</option><option value="3">★★★☆☆ / 3</option><option value="2">★★☆☆☆ / 2</option><option value="1">★☆☆☆☆ / 1</option></select></label>
+<label>04. What stood out to you?<textarea name="review" maxlength="1200" rows="4" required placeholder="The good, the not-so-good, whatever you remember."></textarea></label>
+<label>05. Anything you would change? (optional)<textarea name="feedback" maxlength="600" rows="2" placeholder="Just between us."></textarea></label>
+<label class="lj-survey-consent"><input type="checkbox" name="consent" required> I agree that my screen name, visit type, rating and answer to #04 may be displayed publicly. #05 stays private.</label>
+<label class="lj-review-trap" aria-hidden="true">Leave empty<input name="company_url" tabindex="-1" autocomplete="off"></label>
+<button type="submit" class="lj-gel" disabled>post my survey ♡</button>
+<p data-review-status role="status">Checking guestbook connection...</p>
+</fieldset>
+</form>
+<section class="lj-review-wall" aria-labelledby="lj-review-wall-title">
+<h3 id="lj-review-wall-title">~* recent love notes *~</h3>
+<div data-review-wall><p>Loading the guestbook...</p></div>
 </section>
+<noscript><p>Please enable JavaScript to use the guestbook.</p></noscript>
+</div></section>
 <section class="module-card comments-card">
 <div class="module-title">LoveJoy Market's Comments</div>
 <div class="module-body comment-row">
