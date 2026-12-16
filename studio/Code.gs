@@ -1,4 +1,4 @@
-// V8. Bundle with studio-rules.js and gift-pool.js. No sheet or event writes.
+// V8. Bundle with studio-rules.js and gift-pool.js. Only guestbook submissions write to a private review sheet. No event writes.
 function json_(obj) {
   return ContentService.createTextOutput(JSON.stringify(obj)).setMimeType(ContentService.MimeType.JSON);
 }
@@ -34,7 +34,10 @@ function busy_(fresh) {
   cache.put('spring27',JSON.stringify(busy),30);
   return busy;
 }
-function doGet(){
+function doGet(e){
+  if(e && e.parameter && e.parameter.action==='reviews'){
+    try{return json_({ok:true,reviews:publicReviews_()});}catch(err){return json_({ok:false});}
+  }
   // Only publish eligible starts. Raw FreeBusy intervals stay inside Apps Script.
   try{
     const busy=busy_(false), open={1:[],3:[],6:[]}, now=Date.now();
@@ -136,6 +139,7 @@ function doPost(e){
     check_(/^[a-f0-9-]{36}$/.test(requestId) && Number.isFinite(started) && Date.now()-started>=1500);
     check_(lock.tryLock(3000));
     const cache=CacheService.getScriptCache();
+    if(kind==='guestbook-review')return json_(saveReview_(requestId,f,cache));
     const key='sent-'+hash_(requestId+JSON.stringify(f));
     if(cache.get(key))return json_({ok:true,requestId});
     const rate='rate-'+hash_(String(f.email).toLowerCase());
@@ -164,4 +168,63 @@ function authorizeStudio() {
   busy_(true);
   check_(MailApp.getRemainingDailyQuota()>0);
   console.log('Calendar FreeBusy and email quota checks passed. No message sent.');
+}
+
+// Guestbook moderation. The public endpoint only exposes explicitly approved,
+// consented review fields; private feedback and internal IDs never leave the sheet.
+function reviewSheet_(){
+  const id=PropertiesService.getScriptProperties().getProperty('STUDIO_REVIEWS_SHEET_ID');
+  check_(id);
+  const sheet=SpreadsheetApp.openById(id).getSheetByName('Reviews');
+  check_(sheet && sheet.getLastRow()>=1);
+  return sheet;
+}
+function reviewFields_(f){
+  check_(f && typeof f==='object' && !Array.isArray(f) && !f.company_url);
+  check_(f.consent==='on');
+  const name=typeof f.displayName==='string'?f.displayName.trim():'';
+  const review=typeof f.review==='string'?f.review.trim():'';
+  const feedback=typeof f.feedback==='string'?f.feedback.trim():'';
+  const rating=Number(f.rating);
+  check_(name.length>0 && name.length<=60 && review.length>0 && review.length<=1200 && feedback.length<=600);
+  check_(Number.isInteger(rating)&&rating>=1&&rating<=5);
+  check_(['Tattoo appointment','Market','Pop-up','Event or workshop','Other'].includes(f.experience));
+  return {name,review,feedback,rating,experience:f.experience};
+}
+function sheetText_(value){return "'"+value;} // keep untrusted text from becoming a spreadsheet formula
+function saveReview_(requestId,f,cache){
+  const item=reviewFields_(f), sheet=reviewSheet_();
+  const existing=sheet.getLastRow()>1 && sheet.getRange(2,1,sheet.getLastRow()-1,1).createTextFinder(requestId).matchEntireCell(true).findNext();
+  if(existing)return {ok:true,requestId};
+  const rate=Number(cache.get('guestbook-rate')||0);
+  check_(rate<15);
+  sheet.appendRow([requestId,new Date(),'Pending',sheetText_(item.name),item.experience,item.rating,sheetText_(item.review),sheetText_(item.feedback),'Yes']);
+  cache.put('guestbook-rate',String(rate+1),600);
+  return {ok:true,requestId};
+}
+function publicReviews_(){
+  const sheet=reviewSheet_();
+  if(sheet.getLastRow()<2)return [];
+  return sheet.getRange(2,1,sheet.getLastRow()-1,9).getDisplayValues().reverse()
+    .filter(row=>row[2]==='Approved' && row[8]==='Yes' && /^[1-5]$/.test(row[5]))
+    .slice(0,30)
+    .map(row=>({displayName:row[3],experience:row[4],rating:Number(row[5]),review:row[6]}));
+}
+// Owner runs this from the Apps Script editor once. Never call from doGet/doPost.
+function setupReviews(){
+  const props=PropertiesService.getScriptProperties(),lock=LockService.getScriptLock();
+  check_(lock.tryLock(3000));
+  try{
+    const existing=props.getProperty('STUDIO_REVIEWS_SHEET_ID');
+    if(existing){console.log('Existing review sheet: '+SpreadsheetApp.openById(existing).getUrl());return;}
+    const book=SpreadsheetApp.create('LoveJoy Guestbook | Private Review Registry');
+    const sheet=book.getSheets()[0];sheet.setName('Reviews');
+    sheet.getRange(1,1,1,9).setValues([['Request ID','Received','Moderation','Display name','Experience','Rating','Public review','Private feedback','Public consent']]).setBackground('#ff2d8d').setFontColor('#07182c').setFontWeight('bold');
+    sheet.setFrozenRows(1);
+    const validation=SpreadsheetApp.newDataValidation().requireValueInList(['Pending','Approved','Rejected'],true).setAllowInvalid(false).build();
+    sheet.getRange('C2:C').setDataValidation(validation);
+    sheet.setColumnWidth(7,380);sheet.setColumnWidth(8,380);
+    props.setProperty('STUDIO_REVIEWS_SHEET_ID',book.getId());
+    console.log('Private review sheet: '+book.getUrl());
+  }finally{lock.releaseLock();}
 }
