@@ -43,8 +43,12 @@
     setTimeout(()=>{
       box.classList.remove('opening');
       box.querySelector('.parcel').hidden=true;
-      card.querySelector('h2').textContent=hours+' hour'+(hours===1?'':'s')+' · $'+({1:100,3:250,6:500})[hours]+' regular value';
-      card.querySelector('p').textContent=terms();
+      const credit = Date.now() >= studio.credit;
+      const value = {1:100,3:250,6:500}[hours];
+      card.querySelector('.gift-time').textContent = credit ? 'Tattoo credit' : hours+'-hour tattoo session';
+      card.querySelector('.gift-value').textContent = credit ? 'Based on the amount paid' : '$'+value+' regular value';
+      card.querySelector('p').textContent = credit ? terms() :
+        'Paid in full, with an extra 20-minute consultation. Complete your session December 21, 2026 through February 28, 2027. From March 1, only the unused amount paid becomes credit toward regular pricing.';
       card.querySelector('.session-button').href='certificate-booking.html#'+id;
       card.hidden=false;
       button.disabled=false;
