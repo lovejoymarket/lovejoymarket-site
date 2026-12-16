@@ -6,16 +6,18 @@
   const titles={'gallery':'Gallery photos','events-private':'Event inspiration','events-collaborate':'Project samples',
     'market-application-partner':'Partnership samples','market-application-vendor':'Product photos','holiday-certificates':'Certificate references'};
   const submit=form.querySelector('[type=submit]');
+  if(!submit) return;
+  form.classList.add('lj-inquiry');
   const group=document.createElement('section');
   group.className='lj-uploads';
   const actions=submit.parentElement;
   (actions===form?submit:actions).before(group);
-  group.innerHTML='<p>JPEG, PNG or WebP · 10 MB each · 5 photos'+(tattoo?' + 1 placement':'')+'. Images are resized for email. For originals or other formats, use your email app and attach separately.</p>';
+  group.innerHTML='<h3 class="lj-upload-title">✦ Pics &amp; references ♡</h3><p>Add your photos here before sending. JPEG, PNG or WebP · up to 10 MB per original · 5 photos'+(tattoo?' + 1 placement':'')+'. Images are resized for email. If the combined upload is too large, or you want to send originals, use the email draft option and attach them yourself.</p>';
   const status=document.createElement('p');
   status.setAttribute('role','status');
   const send=document.createElement('button');
-  send.className='session-button';
-  send.type='submit'; send.textContent='Send directly ♡';
+  send.className='session-button lj-send';
+  send.type='submit'; send.textContent='Send my inquiry ♡';
   const trap=document.createElement('input');
   trap.autocomplete='off'; trap.tabIndex=-1;trap.setAttribute('aria-hidden','true');
   trap.name='company_url'; trap.className='lj-trap';
@@ -85,6 +87,8 @@
     status.textContent='Direct sending is offline. Use the email option below and attach photos in your email app.';
     return;
   }
+  submit.classList.add('lj-email-fallback');
+  submit.textContent='Open email draft instead';
   group.append(send);
   const started=Date.now();
   let last='',requestId;
