@@ -1,9 +1,10 @@
-"""Build only the standalone, disabled direct consent project outside Git."""
+"""Build the private practice package or an explicitly requested client release candidate."""
 from bundle import build,here,Path,js,FIELDS,fixture,ui,json,zipfile,tempfile,sys
 from screens import glass,css,readings,screens
+import argparse
 import hashlib
 
-def direct(dest):
+def direct(dest, release_candidate=False):
     build(dest)
     stage=dest/'Stage.gs'
     s=stage.read_text()
@@ -12,6 +13,13 @@ def direct(dest):
         s[s.index('function examplePhoto_'):s.index('// Editor-only smoke')])
     versions={k:hashlib.sha256(json.dumps(v).encode()).hexdigest() for k,v in readings.items()}
     (dest/'Direct.gs').write_text('const READINGS_='+json.dumps(list(versions.values()))+';\n'+(here/'Direct.gs').read_text())
+    if release_candidate:
+        source = (dest / 'Direct.gs').read_text()
+        guard = 'const RELEASE_=false;'
+        if source.count(guard) != 1:
+            raise ValueError('Expected one practice release guard')
+        (dest / 'Direct.gs').write_text(source.replace(guard, 'const RELEASE_=true;'))
+        (dest / 'StorageSetup.gs').write_bytes((here / 'StorageSetup.gs').read_bytes())
     client=js[:js.index('form.onsubmit=')]
     # Use the exact server limits in the touch pad before enabling review.
     pdf=(dest/'Pdf.gs').read_text()
@@ -44,9 +52,13 @@ def direct(dest):
     (dest/'Form.html').write_text(body.replace('/*STYLE*/',style+glass+css).replace('/*SCRIPT*/',client+data+(here/'direct.js').read_text()))
 
 if __name__=='__main__':
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('output', type=Path)
+    parser.add_argument('--release-candidate', action='store_true', help='Prepare the separate client project. Live intake still requires approved-live mode and verified private storage.')
+    args = parser.parse_args()
     with tempfile.TemporaryDirectory() as tmp:
         dest=Path(tmp)/'project'
-        direct(dest)
-        with zipfile.ZipFile(sys.argv[1],'w',zipfile.ZIP_DEFLATED) as z:
+        direct(dest, release_candidate=args.release_candidate)
+        with zipfile.ZipFile(args.output,'w',zipfile.ZIP_DEFLATED) as z:
             for f in dest.iterdir():z.write(f,'project/'+f.name)
             for f in [here/'DIRECT.md',here.parent/'prototype'/'synthetic-id.jpg']:z.write(f,f.name)
