@@ -3,10 +3,22 @@ const input=JSON.parse(fs.readFileSync(0,'utf8'));
 const db=new Map(),drive=new Map();
 let now=Date.now(),writes=0;
 const sha=s=>crypto.createHash('sha256').update(s).digest();
+let status=200,corrupt=false;
 const ctx=vm.createContext({
+  ScriptApp:{getOAuthToken:()=>'synthetic'},
+  UrlFetchApp:{fetch(url,options){
+    const parsed=new URL(url);
+    assert.equal(parsed.origin,'https://www.googleapis.com');
+    assert.match(parsed.pathname,/^\/drive\/v3\/files\/[a-z0-9-]+$/);
+    assert.equal(parsed.search,'?alt=media');
+    assert.equal(options.headers.Authorization,'Bearer synthetic');
+    assert.equal(options.followRedirects,false);
+    const blob=drive.get(parsed.pathname.split('/').pop()).blob;
+    return {getResponseCode:()=>status,getContent:()=>corrupt?Buffer.concat([blob,Buffer.from('changed')]):blob};
+  }},
   Date:class extends Date{static now(){return now}},
   PropertiesService:{getScriptProperties:()=>({
-    getProperty:k=>db.get(k),setProperty:(k,v)=>db.set(k,v),deleteProperty:k=>db.delete(k)})},
+    getProperties:()=>Object.fromEntries(db),getProperty:k=>db.get(k),setProperty:(k,v)=>db.set(k,v),deleteProperty:k=>db.delete(k)})},
   LockService:{getScriptLock:()=>({waitLock(){},releaseLock(){}})},
   Utilities:{getUuid:crypto.randomUUID,formatDate:()=>input.today,DigestAlgorithm:{SHA_256:1},
     computeDigest:(_,s)=>Array.from(sha(s)),newBlob:s=>Buffer.from(s),base64Encode:b=>b.toString('base64')},
@@ -20,7 +32,7 @@ const ctx=vm.createContext({
       drive.set(id,file);writes++;
       return file;
     },
-    get(id,opts){return opts.alt?{getBytes:()=>drive.get(id).blob}:drive.get(id)}
+    get(id,opts){assert.ok(!opts.alt);return drive.get(id)}
   }}
 });
 for(const f of ['Fields.gs','Pdf.gs','Stage.gs'])vm.runInContext(fs.readFileSync(input.dir+'/'+f,'utf8'),ctx);
@@ -34,7 +46,7 @@ const root=drive.get(ctx.root_());
 root.permissions.push({type:'anyone',role:'reader'});
 assert.throws(()=>ctx.root_());
 root.permissions.pop();
-ctx.verifySandbox_();
+ctx.testSyntheticCopy();
 ctx.issue_(code,input.adult.email,input.day);
 const d=input.adult,g=input.guardian;
 for(const bad of [g,{...d,client_id:'pdf'},{...d,artist_signature:'x'},{...d,artist_date:input.day},
@@ -57,6 +69,13 @@ assert.equal(call('submit',d).receipt,res.receipt);
 assert.throws(()=>call('submit',{...d,last:'Changed'}));
 assert.equal(writes,before);
 assert.throws(()=>call('copy','wrong'));
+ctx.testStoredPdf();
+assert.equal(writes,before);
+for(status of [302,403,404,500])assert.throws(()=>call('copy',res.receipt),/Drive media HTTP/);
+status=200;
+corrupt=true;
+assert.throws(()=>call('copy',res.receipt));
+corrupt=false;
 const pdf=call('copy',res.receipt);
 const row=JSON.parse(db.get(ctx.key_(code)));
 const mail=ctx.notification_(row);

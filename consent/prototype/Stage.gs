@@ -1,4 +1,4 @@
-// No web entry point, triggers, external requests or sending capability in this code.
+// No web entry point, triggers, email or public access in this code.
 const FOLDER_='application/vnd.google-apps.folder';
 const META_='id,name,parents,mimeType,ownedByMe,trashed,permissions(type,role),sha256Checksum,appProperties';
 function props_(){return PropertiesService.getScriptProperties();}
@@ -65,11 +65,7 @@ function intake_(action,code,data){
     const now=Date.now(),today=Utilities.formatDate(new Date(now),'America/Indiana/Indianapolis','yyyy-MM-dd');
     if(action==='copy'){
       check_(r.done && now<r.done+900000 && data===r.receipt);
-      owner_(r.folder,FOLDER_,r.root);
-      check_(owner_(r.pdf,'application/pdf',r.folder).sha256Checksum===r.digest);
-      const bytes=Drive.Files.get(r.pdf,{alt:'media'}).getBytes();
-      check_(hash_(bytes)===r.digest);
-      return Utilities.base64Encode(bytes);
+      return Utilities.base64Encode(readPdf_(r));
     }
     check_(now<r.expires && today<=r.day);
     if(action==='start'){
@@ -110,4 +106,42 @@ function verifySandbox_(){
   check_(intake_('submit',code,d).receipt===r.receipt);
   check_(intake_('copy',code,r.receipt).startsWith('JVBER'));
   props_().deleteProperty(key_(code));
+}
+
+// Advanced Drive handles metadata. Fetch media as raw bytes from Drive v3.
+function readPdf_(r){
+  owner_(r.folder,FOLDER_,r.root);
+  check_(/^[A-Za-z0-9_-]+$/.test(r.pdf));
+  check_(owner_(r.pdf,'application/pdf',r.folder).sha256Checksum===r.digest);
+  let response;
+  try {
+    response=UrlFetchApp.fetch('https://www.googleapis.com/drive/v3/files/'+r.pdf+'?alt=media',{
+      method:'get',headers:{Authorization:'Bearer '+ScriptApp.getOAuthToken()},
+      followRedirects:false,muteHttpExceptions:true
+    });
+  } catch (ignored) {
+    throw new Error('Drive media request failed. Check authorization.');
+  }
+  const status=response.getResponseCode();
+  if(status!==200)throw new Error('Drive media HTTP '+status);
+  const bytes=response.getContent();
+  check_(bytes.length>5 && bytes.slice(0,5).join(',')==='37,80,68,70,45' && hash_(bytes)===r.digest);
+  return bytes;
+}
+
+// Editor only. A failed previous verifySandbox_ leaves its synthetic index entry.
+// This diagnostic never returns document bytes or changes a client receipt.
+function testStoredPdf(){
+  const root=root_(),props=props_().getProperties();
+  const records=Object.keys(props).filter(k=>/^invite_[a-f0-9]{64}$/.test(k))
+    .map(k=>JSON.parse(props[k])).filter(r=>r.root===root && r.done && r.emailHash===hash_('sample@example.org'))
+    .sort((a,b)=>b.done-a.done);
+  if(!records.length)throw new Error('No retained synthetic record. Run testSyntheticCopy instead.');
+  readPdf_(records[0]);
+  console.log('PASS - private PDF downloaded and checksum matched.');
+}
+
+function testSyntheticCopy(){
+  verifySandbox_();
+  console.log('PASS - synthetic submission, duplicate check and receipt download.');
 }
