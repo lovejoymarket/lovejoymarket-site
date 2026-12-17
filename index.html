@@ -31,7 +31,7 @@
 
 <script src="holiday-certificates.js?v=gift27" defer></script>
 <script src="studio-config.js" defer></script>
-<script src="reviews.js" defer></script>
+<script src="reviews.js?v=visit-month" defer></script>
 </head>
 <body class="home-page flash-update-page">
 <canvas aria-hidden="true" class="home-glitter" data-home-glitter hidden></canvas>
@@ -184,10 +184,11 @@
 <fieldset><legend>~* your visit *~</legend>
 <label>01. Name or screen name<input name="displayName" maxlength="60" required placeholder="Name, nickname or initials" autocomplete="nickname"></label>
 <label>02. Where did we meet?<select name="experience" required><option value="">choose one...</option><option>Tattoo appointment</option><option>Market</option><option>Pop-up</option><option>Event</option><option>Workshop</option><option>Other</option></select></label>
+<label>When did we meet? (optional)<input type="month" id="visit-month" placeholder="YYYY-MM" pattern="[0-9]{4}-(0[1-9]|1[0-2])" title="Month and year, e.g. 2026-03"></label>
 <label>03. Rate your experience<select name="rating" required><option value="">pick your stars...</option><option value="5">★★★★★ / 5</option><option value="4">★★★★☆ / 4</option><option value="3">★★★☆☆ / 3</option><option value="2">★★☆☆☆ / 2</option><option value="1">★☆☆☆☆ / 1</option></select></label>
 <label>04. What stood out to you?<textarea name="review" maxlength="1200" rows="4" required placeholder="Share what you remember."></textarea></label>
 <label>05. Anything you would change? (private, optional)<textarea name="feedback" maxlength="600" rows="2" placeholder="Just between us."></textarea></label>
-<label class="lj-survey-consent"><input type="checkbox" name="consent" required> I agree that my screen name, visit type, rating and answer to #04 may be displayed publicly. #05 stays private.</label>
+<label class="lj-survey-consent"><input type="checkbox" name="consent" required> I agree that my screen name, visit type, month and year (if provided), rating and answer to #04 may be displayed publicly. #05 stays private.</label>
 <label class="lj-review-trap" aria-hidden="true">Leave empty<input name="company_url" tabindex="-1" autocomplete="off"></label>
 <button type="submit" class="lj-gel" disabled>sign the guestbook ♡</button>
 <p data-review-status role="status">Checking guestbook connection...</p>
