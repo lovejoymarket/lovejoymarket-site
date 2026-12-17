@@ -1,5 +1,7 @@
 # Consent-only Apps Script experiment
 
+See [v3 readiness and isolated retest](READINESS.md) for the current phase. The following v2 recovery instructions apply only to the earlier media fix.
+
 Disabled. No web entry point, client API, triggers, production configuration, file uploads, sender or client mail. The existing site and blank paper form remain unchanged. This is a synthetic editor proof, not a release of the Python service. No Python dependency runs in Apps Script.
 
 ## Local checks

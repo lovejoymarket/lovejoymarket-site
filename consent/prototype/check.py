@@ -45,6 +45,8 @@ with tempfile.TemporaryDirectory() as tmp, sync_playwright() as pw:
     page.click('#review')
     assert page.is_visible('#summary') and page.evaluate('document.body.scrollWidth<=innerWidth')
     adult=page.evaluate('collect()')
+    page.fill('input[autocomplete=given-name]','Edited')
+    assert page.is_hidden('#summary') and page.evaluate('!pads.client_signature && !inputs.intent.checked')
     guardian=dict(fixture(True),client_signature=adult['client_signature'],guardian_signature=[[[10,10],[120,140],[200,70]]])
     result=subprocess.run(['node','check.cjs'],cwd=base,input=json.dumps(dict(dir=str(dest),day=str(day),
         today=str(today),adult=adult,guardian=guardian)),text=True,stdout=subprocess.PIPE,check=True)

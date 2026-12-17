@@ -37,12 +37,17 @@ function key_(code){
   check_(typeof code==='string'&&/^[0-9a-f]{64}$/.test(code));
   return 'invite_'+hash_(code);
 }
+function secret_(){return hash_(Utilities.getUuid()+Utilities.getUuid());}
 function issue_(code,email,day){
   return locked_(()=>{
     const p=props_(),k=key_(code);
     check_(!p.getProperty(k)&&email==='sample@example.org');
-    p.setProperty(k,JSON.stringify({root:root_(),day:date_(day),emailHash:hash_(email),
+    const challenge=secret_();
+    p.setProperty(k,JSON.stringify({challengeHash:hash_(challenge),challengeEnd:Date.now()+600000,root:root_(),day:date_(day),emailHash:hash_(email),
       expires:Date.now()+48*3600000,ref:Utilities.getUuid()}));
+    // Synthetic editor harness substitutes for an independent, verified channel.
+    // Never return the challenge through a client interface.
+    return challenge;
   });
 }
 function notification_(r){
@@ -58,16 +63,57 @@ function ensure_(id,parent,type,digest,blob){
   const f=owner_(id,type,parent);
   check_(f.name===meta.name && (!blob||f.sha256Checksum===digest));
 }
-function intake_(action,code,data){
+function verify_(code,challenge){
   return locked_(()=>{
     const p=props_(),key=key_(code),r=JSON.parse(p.getProperty(key)||'null');
-    check_(r && r.root===root_());
+    const now=Date.now();
+    check_(r && !r.revoked && !r.done && r.root===root_() && now<r.expires &&
+           now<r.challengeEnd && typeof challenge==='string' && /^[a-f0-9]{64}$/.test(challenge) &&
+           hash_(challenge)===r.challengeHash);
+    const session=secret_();
+    delete r.challengeHash;
+    delete r.challengeEnd;
+    r.sessionHash=hash_(session);
+    r.sessionEnd=Math.min(now+3600000,r.expires);
+    p.setProperty(key,JSON.stringify(r));
+    return session;
+  });
+}
+
+// Editor-only actions. Review never signs, edits or clears a client for service.
+function ownerAction_(ref,action){
+  return locked_(()=>{
+    const p=props_(),root=root_(),all=p.getProperties();
+    const matches=Object.keys(all).filter(k=>/^invite_[a-f0-9]{64}$/.test(k))
+      .map(k=>[k,JSON.parse(all[k])]).filter(([,r])=>r.root===root && r.ref===ref);
+    check_(matches.length===1);
+    const [key,r]=matches[0];
+    if(action==='revoke'){
+      r.revoked=true;
+      delete r.challengeHash;
+      delete r.sessionHash;
+    }else{
+      check_(r.done && r.review==='pending' && ['hold','reviewed'].includes(action));
+      readPdf_(r);
+      r.review=action;
+      r.reviewedAt=Date.now();
+      r.reviewedDigest=r.digest;
+    }
+    p.setProperty(key,JSON.stringify(r));
+  });
+}
+function intake_(action,code,data,session){
+  return locked_(()=>{
+    const p=props_(),key=key_(code),r=JSON.parse(p.getProperty(key)||'null');
+    check_(r && !r.revoked && typeof session==='string' && /^[a-f0-9]{64}$/.test(session) &&
+           hash_(session)===r.sessionHash && r.root===root_());
     const now=Date.now(),today=Utilities.formatDate(new Date(now),'America/Indiana/Indianapolis','yyyy-MM-dd');
+    const receipt=()=>hash_(session+'|'+r.ref+'|'+r.digest);
     if(action==='copy'){
-      check_(r.done && now<r.done+900000 && data===r.receipt);
+      check_(r.done && now<r.done+900000 && data===receipt());
       return Utilities.base64Encode(readPdf_(r));
     }
-    check_(now<r.expires && today<=r.day);
+    check_(now<r.sessionEnd && now<r.expires && today<=r.day);
     if(action==='start'){
       check_(!r.done);
       return {day:r.day,today,test:true,minorAllowed:false};
@@ -81,7 +127,7 @@ function intake_(action,code,data){
     const save=()=>p.setProperty(key,JSON.stringify(r));
     if(!r.digest){
       const ids=Drive.Files.generateIds({count:2,space:'drive'}).ids;
-      Object.assign(r,{digest,folder:ids[0],pdf:ids[1],receipt:Utilities.getUuid()+Utilities.getUuid()});
+      Object.assign(r,{digest,folder:ids[0],pdf:ids[1],templateHash:hash_(JSON.stringify(FIELDS_))});
       save();
     }
     check_(digest===r.digest);
@@ -89,10 +135,11 @@ function intake_(action,code,data){
       ensure_(r.folder,r.root,FOLDER_);
       ensure_(r.pdf,r.folder,'application/pdf',digest,Utilities.newBlob(text,'application/pdf','Signed.pdf'));
       notification_(r); // Construct and discard. No Gmail API call.
+      r.review='pending';
       r.done=Date.now();
       save();
     }
-    return {ok:true,test:true,receipt:r.receipt,ref:r.ref};
+    return {ok:true,test:true,receipt:receipt(),ref:r.ref};
   });
 }
 // Editor-only smoke check. One fixed synthetic adult, no user-supplied submissions.
@@ -101,10 +148,13 @@ function verifySandbox_(){
   const today=Utilities.formatDate(new Date(),'America/Indiana/Indianapolis','yyyy-MM-dd');
   const d=Object.assign({},ADULT_,{appointment_date:today,client_date:today,
     id_expiration:'2099-01-01',client_signature:[[[12,50],[130,120],[260,40]]]});
-  issue_(code,d.email,today);
-  const r=intake_('submit',code,d);
-  check_(intake_('submit',code,d).receipt===r.receipt);
-  check_(intake_('copy',code,r.receipt).startsWith('JVBER'));
+  const challenge=issue_(code,d.email,today);
+  const session=verify_(code,challenge);
+  const r=intake_('submit',code,d,session);
+  check_(intake_('submit',code,d,session).receipt===r.receipt);
+  check_(intake_('copy',code,r.receipt,session).startsWith('JVBER'));
+  ownerAction_(r.ref,'hold');
+  ownerAction_(r.ref,'revoke');
   props_().deleteProperty(key_(code));
 }
 
@@ -143,5 +193,5 @@ function testStoredPdf(){
 
 function testSyntheticCopy(){
   verifySandbox_();
-  console.log('PASS - synthetic submission, duplicate check and receipt download.');
+  console.log('PASS - simulated verification, submission, duplicate check, download, hold and revocation.');
 }

@@ -51,6 +51,7 @@ function validate_(d,day,today,guardianFixture) {
   }
   check_(Object.keys(d).every(k=>seen.has(k)) && +d.session_current<=+d.session_total);
   if(minor)check_(JSON.stringify(d.client_signature)!==JSON.stringify(d.guardian_signature));
+  check_(d.printed_name.trim()===d.first.trim()+' '+d.last.trim());
   return rows;
 }
 function pdf_(d,day,today,ref,guardianFixture=false) {

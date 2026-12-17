@@ -36,7 +36,7 @@ const ctx=vm.createContext({
   }}
 });
 for(const f of ['Fields.gs','Pdf.gs','Stage.gs'])vm.runInContext(fs.readFileSync(input.dir+'/'+f,'utf8'),ctx);
-const code='a'.repeat(64),call=(action,data)=>ctx.intake_(action,code,data);
+const code='a'.repeat(64),call=(action,data)=>ctx.intake_(action,code,data,session);
 assert.throws(()=>ctx.prepareSandbox_());
 db.set('MODE','synthetic-only');
 ctx.prepareSandbox_();
@@ -47,12 +47,21 @@ root.permissions.push({type:'anyone',role:'reader'});
 assert.throws(()=>ctx.root_());
 root.permissions.pop();
 ctx.testSyntheticCopy();
-ctx.issue_(code,input.adult.email,input.day);
+const challenge=ctx.issue_(code,input.adult.email,input.day);
+assert.throws(()=>ctx.intake_('submit',code,input.adult));
+assert.throws(()=>ctx.verify_(code,'0'.repeat(64)));
+const session=ctx.verify_(code,challenge);
+assert.throws(()=>ctx.verify_(code,challenge));
+assert.equal(call('start').minorAllowed,false);
+assert.throws(()=>ctx.intake_('submit',code,input.adult,challenge));
 const d=input.adult,g=input.guardian;
 for(const bad of [g,{...d,client_id:'pdf'},{...d,artist_signature:'x'},{...d,artist_date:input.day},
     {...d,email:'other@example.org'},{...d,client_signature:[]},{...d,medical_explanation:''}])
   assert.throws(()=>call('submit',bad));
 assert.throws(()=>ctx.pdf_({...g,guardian_signature:g.client_signature},input.day,input.today,'test',true));
+for(const edit of [{printed_name:'Other'},{intent:false},{initial_1:''},{client_signature:[]}]){
+  assert.throws(()=>ctx.pdf_({...d,...edit},input.day,input.today,'test'));
+}
 const guardian=ctx.pdf_(g,input.day,input.today,'test',true);
 const create=ctx.Drive.Files.create;
 ctx.Drive.Files.create=(meta,blob)=>{
@@ -78,15 +87,34 @@ assert.throws(()=>call('copy',res.receipt));
 corrupt=false;
 const pdf=call('copy',res.receipt);
 const row=JSON.parse(db.get(ctx.key_(code)));
+assert.equal(row.review,'pending');
+assert.ok(![challenge,session,res.receipt].some(v=>db.get(ctx.key_(code)).includes(v)));
+assert.throws(()=>ctx.ownerAction_(row.ref,'approve'));
+assert.throws(()=>ctx.intake_('copy',code,res.receipt,'1'.repeat(64)));
 const mail=ctx.notification_(row);
 assert.deepEqual(JSON.parse(JSON.stringify(mail)),{from:'hello@lovejoymarket.co',to:'hello@lovejoymarket.co',
   subject:'New consent record',body:row.ref+'\nhttps://drive.google.com/drive/folders/'+row.folder});
 drive.get(row.pdf).permissions.push({role:'reader',type:'user'});
 assert.throws(()=>call('copy',res.receipt));
 drive.get(row.pdf).permissions.pop();
+ctx.ownerAction_(row.ref,'reviewed');
+assert.equal(JSON.parse(db.get(ctx.key_(code))).reviewedDigest,row.digest);
+assert.throws(()=>ctx.ownerAction_(row.ref,'hold'));
+assert.equal(call('copy',res.receipt),pdf);
+assert.equal(writes,before);
+const second='c'.repeat(64);
+const other=ctx.verify_(second,ctx.issue_(second,d.email,input.day));
+const another=ctx.intake_('submit',second,d,other);
+assert.throws(()=>ctx.intake_('copy',second,res.receipt,other));
+ctx.ownerAction_(another.ref,'revoke');
+assert.throws(()=>ctx.intake_('copy',second,another.receipt,other));
+const third='d'.repeat(64),late=ctx.issue_(third,d.email,input.day);
 now+=900000;
+assert.throws(()=>ctx.verify_(third,late));
 assert.throws(()=>call('copy',res.receipt));
-ctx.issue_('b'.repeat(64),d.email,input.day);
+now+=3600000;
+assert.throws(()=>call('submit',d));
+const last='b'.repeat(64),expired=ctx.verify_(last,ctx.issue_(last,d.email,input.day));
 now+=48*3600000;
-assert.throws(()=>ctx.intake_('start','b'.repeat(64)));
+assert.throws(()=>ctx.intake_('start',last,null,expired));
 process.stdout.write(JSON.stringify({pdf,guardian}));
