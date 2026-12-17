@@ -1,43 +1,6 @@
-const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict'),crypto=require('node:crypto');
+const fs=require('node:fs'),assert=require('node:assert/strict');
 const input=JSON.parse(fs.readFileSync(0,'utf8'));
-const db=new Map(),drive=new Map();
-let now=Date.now(),writes=0;
-const sha=s=>crypto.createHash('sha256').update(s).digest();
-let status=200,corrupt=false;
-const ctx=vm.createContext({
-  ScriptApp:{getOAuthToken:()=>'synthetic'},
-  UrlFetchApp:{fetch(url,options){
-    const parsed=new URL(url);
-    assert.equal(parsed.origin,'https://www.googleapis.com');
-    assert.match(parsed.pathname,/^\/drive\/v3\/files\/[a-z0-9-]+$/);
-    assert.equal(parsed.search,'?alt=media');
-    assert.equal(options.headers.Authorization,'Bearer synthetic');
-    assert.equal(options.followRedirects,false);
-    const blob=drive.get(parsed.pathname.split('/').pop()).blob;
-    return {getResponseCode:()=>status,getContent:()=>corrupt?Buffer.concat([blob,Buffer.from('changed')]):blob};
-  }},
-  Date:class extends Date{static now(){return now}},
-  PropertiesService:{getScriptProperties:()=>({
-    getProperties:()=>Object.fromEntries(db),getProperty:k=>db.get(k),setProperty:(k,v)=>db.set(k,v),deleteProperty:k=>db.delete(k)})},
-  LockService:{getScriptLock:()=>({waitLock(){},releaseLock(){}})},
-  Utilities:{base64Decode:s=>Buffer.from(s,'base64'),
-    ungzip:b=>({getDataAsString:()=>require('node:zlib').gunzipSync(b).toString()}),
-    getUuid:crypto.randomUUID,formatDate:()=>input.today,DigestAlgorithm:{SHA_256:1},
-    computeDigest:(_,s)=>Array.from(sha(s)),newBlob:s=>Buffer.from(s),base64Encode:b=>b.toString('base64')},
-  Drive:{Files:{
-    generateIds:()=>({ids:[crypto.randomUUID(),crypto.randomUUID(),crypto.randomUUID()]}),
-    create(meta,blob){
-      const id=meta.id||crypto.randomUUID();
-      if(drive.has(id))throw Error('conflict');
-      const file={...meta,id,blob,sha256Checksum:blob&&sha(blob).toString('hex'),ownedByMe:true,
-        trashed:false,permissions:[{role:'owner',type:'user'}]};
-      drive.set(id,file);writes++;
-      return file;
-    },
-    get(id,opts){assert.ok(!opts.alt);return drive.get(id)}
-  }}
-});
-for(const f of ['Fields.gs','Pdf.gs','Stage.gs'])vm.runInContext(fs.readFileSync(input.dir+'/'+f,'utf8'),ctx);
+const {ctx,db,drive,state}=require('./mock.cjs')(input);
 const code='a'.repeat(64),call=(action,data)=>ctx.intake_(action,code,data,session);
 assert.throws(()=>ctx.prepareSandbox_());
 db.set('MODE','synthetic-only');
@@ -86,22 +49,22 @@ ctx.Drive.Files.create=(meta,blob)=>{
 assert.throws(()=>call('submit',d));
 const reserved=JSON.parse(db.get(ctx.key_(code)));
 ctx.Drive.Files.create=create;
-const res=call('submit',d),before=writes;
+const res=call('submit',d),before=state.writes;
 assert.equal(JSON.parse(db.get(ctx.key_(code))).folder,reserved.folder);
 assert.ok(drive.has(reserved.pdf) && drive.has(reserved.clientPdf));
 assert.equal(Array.from(drive.values()).filter(f=>f.parents?.[0]===reserved.folder).length,2);
-assert.equal(drive.size,writes);
+assert.equal(drive.size,state.writes);
 assert.equal(call('submit',d).receipt,res.receipt);
 assert.throws(()=>call('submit',{...d,last:'Changed'}));
-assert.equal(writes,before);
+assert.equal(state.writes,before);
 assert.throws(()=>call('copy','wrong'));
 ctx.testStoredPdf();
-assert.equal(writes,before);
-for(status of [302,403,404,500])assert.throws(()=>call('copy',res.receipt),/Drive media HTTP/);
-status=200;
-corrupt=true;
+assert.equal(state.writes,before);
+for(state.status of [302,403,404,500])assert.throws(()=>call('copy',res.receipt),/Drive media HTTP/);
+state.status=200;
+state.corrupt=true;
 assert.throws(()=>call('copy',res.receipt));
-corrupt=false;
+state.corrupt=false;
 const pdf=call('copy',res.receipt);
 const row=JSON.parse(db.get(ctx.key_(code)));
 assert.equal(row.review,'pending');
@@ -124,7 +87,7 @@ ctx.ownerAction_(row.ref,'reviewed');
 assert.equal(JSON.parse(db.get(ctx.key_(code))).reviewedDigest,row.digest);
 assert.throws(()=>ctx.ownerAction_(row.ref,'hold'));
 assert.equal(call('copy',res.receipt),pdf);
-assert.equal(writes,before);
+assert.equal(state.writes,before);
 const second='c'.repeat(64);
 const other=ctx.verify_(second,ctx.issue_(second,d.email,input.day));
 const another=ctx.intake_('submit',second,d,other);
@@ -132,12 +95,12 @@ assert.throws(()=>ctx.intake_('copy',second,res.receipt,other));
 ctx.ownerAction_(another.ref,'revoke');
 assert.throws(()=>ctx.intake_('copy',second,another.receipt,other));
 const third='d'.repeat(64),late=ctx.issue_(third,d.email,input.day);
-now+=900000;
+state.now+=900000;
 assert.throws(()=>ctx.verify_(third,late));
 assert.throws(()=>call('copy',res.receipt));
-now+=3600000;
+state.now+=3600000;
 assert.throws(()=>call('submit',d));
 const last='b'.repeat(64),expired=ctx.verify_(last,ctx.issue_(last,d.email,input.day));
-now+=48*3600000;
+state.now+=48*3600000;
 assert.throws(()=>ctx.intake_('start',last,null,expired));
 process.stdout.write(JSON.stringify({pdf,guardian,guardianClient,artist,sample,sampleClient,sampleGuardian,extended}));

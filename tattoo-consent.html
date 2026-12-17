@@ -45,7 +45,7 @@
 </section><nav aria-label="Back to section menu" class="section-backbar"><a href="tattoos.html">← back to Tattoo menu</a><span aria-hidden="true">✦ ♡ ✦</span></nav>
 <section id="digital-intake" class="module-card" hidden>
 <div class="module-title">Tattoo intake + consent ♡</div>
-<div class="module-body"><p>Use the private appointment code from Jessie. Review each answer and sign before you hit submit. Wait for your confirmation number.</p></div>
+<div class="module-body"><p>Have your invitation and separate verification code ready. Review each answer and sign before you hit submit. Wait for your confirmation number.</p></div>
 </section>
 <section class="module-card consent-download-card">
 <div class="module-title">Paperwork options</div>
@@ -60,16 +60,16 @@
 </div></div></section>
 <script>
 (() => {
-  // Set only after approval to the separate HTTPS intake origin.
+  // Only after approval, set the dedicated consent web app URL. Never embed private intake.
   const origin = '';
-  if (!origin) return;
+  if (!/^https:\/\/script\.google\.com\/macros\/s\/[A-Za-z0-9_-]+\/exec$/.test(origin)) return;
   const block = document.getElementById('digital-intake');
-  const frame = document.createElement('iframe');
-  frame.title = 'Private tattoo consent and electronic signature';
-  frame.referrerPolicy = 'no-referrer';
-  frame.src = origin;
-  frame.style.cssText = 'width:100%;height:82vh;border:0;display:block';
-  block.append(frame);
+  const link = document.createElement('a');
+  link.href = origin;
+  link.className = 'text-link';
+  link.rel = 'noreferrer noopener';
+  link.textContent = 'Open private paperwork ♡';
+  block.querySelector('.module-body').append(link);
   block.hidden = false;
   document.getElementById('paper-help').textContent = 'Prefer paper? Ask Jessie about completing the blank form in person.';
 })();

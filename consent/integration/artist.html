@@ -1,0 +1,25 @@
+<h1>Studio paperwork ♡</h1>
+<p id="error" role="alert" tabindex="-1"></p>
+<form autocomplete="off">
+<details open><summary>Invite a client</summary>
+<label>Verified appointment email<input id="email" type="email" required></label>
+<label>Appointment day<input type="date" id="day" required></label>
+<button id="issue" type="submit">Prepare private invitation</button>
+<p>Send only to the verified client. Give the one-time code separately by verified phone or in person.</p>
+</details>
+<section id="message" hidden><label id="instructions"></label>
+<textarea id="messageText" readonly></textarea>
+<button type="button" id="share">Share invitation</button>
+<button type="button" id="dismiss">Clear</button></section>
+<h2>Appointments</h2><p>Open the original Artist.pdf in your private Drive folder. Return here to review and sign on the appointment date.</p>
+<div id="list"></div>
+<details id="review" hidden open><summary>Artist review</summary>
+<p id="selected"></p>
+<a id="folder" target="_blank" rel="noopener noreferrer">Review private paperwork ↗</a>
+<label><input id="check" type="checkbox"> I personally checked ID, age, consent and health answers, discussed concerns, reviewed this tattoo and intend to countersign this record today.</label>
+<div id="sign"></div>
+<button type="button" id="finish">Countersign and save final copies</button>
+<button type="button" id="hold">Place on hold</button>
+</details>
+<p role="status" id="status"></p>
+</form>

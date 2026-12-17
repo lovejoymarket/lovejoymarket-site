@@ -89,7 +89,7 @@ function unicodeFont_(add,used){
   return add('<< /Type /Font /Subtype /Type0 /BaseFont /LiberationSans /Encoding /Identity-H /DescendantFonts ['+child+'] /ToUnicode '+cmap+' >>');
 }
 
-function pdf_(d,day,today,ref,guardianFixture=false,artist=false){
+function pdf_(d,day,today,ref,guardianFixture=false,artist=false,live=false){
   const minor=validate_(d,day,today,guardianFixture);
   check_(/^[a-z0-9-]{1,64}$/.test(ref));
   const objects=['<< /Type /Catalog /Pages 2 0 R >>',''];
@@ -197,13 +197,16 @@ function pdf_(d,day,today,ref,guardianFixture=false,artist=false){
   const fonts=['Helvetica','Helvetica-Bold'].map(f=>add('<< /Type /Font /Subtype /Type1 /BaseFont /'+f+' /Encoding /WinAnsiEncoding >>'));
   const font='/F1 '+fonts[0]+' /F2 '+fonts[1]+(used.size?' /U '+unicodeFont_(add,used):'');
   const kids=pages.map((_,i)=>{
-    text(i,42,777,'SYNTHETIC   /   '+(artist?'ARTIST':'CLIENT')+'   /   PENDING REVIEW   /   '+ref,7,true);
+    text(i,42,777,(live?'':'SYNTHETIC   /   ')+(artist?'ARTIST':'CLIENT')+'   /   PENDING REVIEW   /   '+ref,7,true);
     text(i,540,777,(i+1)+' / '+pages.length,7);
     const content=add(stream_(pages[i]));
     return add('<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << '+font+
       ' >> '+(images[i]?'/XObject << /Photo '+images[i]+' >>':'')+' >> /Contents '+content+' >>');
   });
   objects[1]='<< /Type /Pages /Count '+kids.length+' /Kids ['+kids.join(' ')+'] >>';
+  return serialize_(objects);
+}
+function serialize_(objects){
   let out='%PDF-1.4\n',xref='xref\n0 '+(objects.length+1)+'\n0000000000 65535 f \n';
   objects.forEach((obj,i)=>{
     check_(!/[^\x00-\x7f]/.test(obj));

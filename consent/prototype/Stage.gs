@@ -23,6 +23,7 @@ function prepareSandbox_(){
   owner_(f.id,FOLDER_);
 }
 function root_(){
+  if(typeof live_==='function' && live_())return productionRoot_();
   const p=props_(),id=p.getProperty('SELECTED_SANDBOX');
   check_(p.getProperty('MODE')==='synthetic-only' && id && p.getProperty('CANDIDATE')===id);
   check_(owner_(id,FOLDER_).appProperties.purpose==='synthetic-consent-v1');
@@ -57,7 +58,7 @@ function notification_(r){
     body:r.ref+'\nhttps://drive.google.com/drive/folders/'+r.folder};
 }
 function ensure_(id,parent,type,digest,blob,name){
-  const meta={id,parents:[parent],mimeType:type,name:blob?name:'Synthetic '+id};
+  const meta={id,parents:[parent],mimeType:type,name:name||'Synthetic '+id};
   // A timeout or conflict never allocates a replacement. Verify the reserved ID.
   try{Drive.Files.create(meta,blob||null);}catch(ignored){}
   const f=owner_(id,type,parent);
@@ -108,25 +109,28 @@ function intake_(action,code,data,session){
     check_(r && !r.revoked && typeof session==='string' && /^[a-f0-9]{64}$/.test(session) &&
            hash_(session)===r.sessionHash && r.root===root_());
     const now=Date.now(),today=Utilities.formatDate(new Date(now),'America/Indiana/Indianapolis','yyyy-MM-dd');
+    if(r.portal)check_(r.environment===environment_());
     const receipt=()=>hash_(session+'|'+r.ref+'|'+r.digest);
     if(action==='copy'){
-      check_(r.done && now<r.done+900000 && data===receipt());
+      check_(r.done && now<(r.copyEnd||r.done+900000) && data===receipt());
       check_(r.clientPdf && r.clientPdf!==r.pdf && r.clientDigest && r.clientDigest!==r.digest);
-      return Utilities.base64Encode(readPdf_({root:r.root,folder:r.folder,pdf:r.clientPdf,digest:r.clientDigest}));
+      const signed=r.finalized;
+      return Utilities.base64Encode(readPdf_({root:r.root,folder:r.folder,
+        pdf:signed?r.finalClient:r.clientPdf,digest:signed?r.finalClientHash:r.clientDigest}));
     }
     check_(now<r.sessionEnd && now<r.expires && today<=r.day);
     if(action==='start'){
       check_(!r.done);
-      return {day:r.day,today,test:true,minorAllowed:false};
+      return {day:r.day,today,test:!r.live,minorAllowed:!!r.guardianFixture};
     }
     check_(action==='submit' && hash_(data.email)===r.emailHash);
     // This prototype has no mode for real clients. Only the generated fixture may be staged.
     const fixture=r.guardianFixture?GUARDIAN_:ADULT_;
-    for(const key of Object.keys(fixture)){
+    if(!r.live)for(const key of Object.keys(fixture)){
       if(!['appointment_date','client_date','guardian_date'].includes(key))check_(data[key]===fixture[key]);
     }
-    const text=pdf_(data,r.day,today,r.ref,r.guardianFixture,true),digest=hash_(text);
-    const client=pdf_(data,r.day,today,r.ref,r.guardianFixture,false),clientDigest=hash_(client);
+    const text=pdf_(data,r.day,today,r.ref,r.guardianFixture,true,!!r.live),digest=hash_(text);
+    const client=pdf_(data,r.day,today,r.ref,r.guardianFixture,false,!!r.live),clientDigest=hash_(client);
     check_(clientDigest!==digest && !client.includes('/Subtype /Image'));
     const save=()=>p.setProperty(key,JSON.stringify(r));
     if(!r.digest){
@@ -138,15 +142,17 @@ function intake_(action,code,data,session){
     }
     check_(digest===r.digest && clientDigest===r.clientDigest);
     if(!r.done){
-      ensure_(r.folder,r.root,FOLDER_);
+      const folderName=r.portal?r.day+' — '+(data.last+', '+data.first).replace(/[\/]/g,'-').slice(0,120)+' — '+r.ref:null;
+      ensure_(r.folder,r.root,FOLDER_,null,null,folderName);
       ensure_(r.pdf,r.folder,'application/pdf',digest,Utilities.newBlob(text,'application/pdf','Artist.pdf'),'Artist.pdf');
       ensure_(r.clientPdf,r.folder,'application/pdf',clientDigest,Utilities.newBlob(client,'application/pdf','Client.pdf'),'Client.pdf');
-      notification_(r); // Construct and discard. No Gmail API call.
+      if(r.portal)r.notice='pending';
       r.review='pending';
       r.done=Date.now();
       save();
+      if(r.portal)notifyOwner_(r,save);
     }
-    return {ok:true,test:true,receipt:receipt(),ref:r.ref};
+    return {ok:true,test:!r.live,receipt:receipt(),ref:r.ref};
   });
 }
 // Only the bundled synthetic pixels use compression. Never decompress a submitted file.
