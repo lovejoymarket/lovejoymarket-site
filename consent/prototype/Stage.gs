@@ -38,12 +38,12 @@ function key_(code){
   return 'invite_'+hash_(code);
 }
 function secret_(){return hash_(Utilities.getUuid()+Utilities.getUuid());}
-function issue_(code,email,day){
+function issue_(code,email,day,guardianFixture=false){
   return locked_(()=>{
     const p=props_(),k=key_(code);
     check_(!p.getProperty(k)&&email==='sample@example.org');
     const challenge=secret_();
-    p.setProperty(k,JSON.stringify({challengeHash:hash_(challenge),challengeEnd:Date.now()+600000,root:root_(),day:date_(day),emailHash:hash_(email),
+    p.setProperty(k,JSON.stringify({guardianFixture,challengeHash:hash_(challenge),challengeEnd:Date.now()+600000,root:root_(),day:date_(day),emailHash:hash_(email),
       expires:Date.now()+48*3600000,ref:Utilities.getUuid()}));
     // Synthetic editor harness substitutes for an independent, verified channel.
     // Never return the challenge through a client interface.
@@ -56,8 +56,8 @@ function notification_(r){
   return {from:mailbox,to:mailbox,subject:'New consent record',
     body:r.ref+'\nhttps://drive.google.com/drive/folders/'+r.folder};
 }
-function ensure_(id,parent,type,digest,blob){
-  const meta={id,parents:[parent],mimeType:type,name:blob?'Signed.pdf':'Synthetic '+id};
+function ensure_(id,parent,type,digest,blob,name){
+  const meta={id,parents:[parent],mimeType:type,name:blob?name:'Synthetic '+id};
   // A timeout or conflict never allocates a replacement. Verify the reserved ID.
   try{Drive.Files.create(meta,blob||null);}catch(ignored){}
   const f=owner_(id,type,parent);
@@ -111,7 +111,8 @@ function intake_(action,code,data,session){
     const receipt=()=>hash_(session+'|'+r.ref+'|'+r.digest);
     if(action==='copy'){
       check_(r.done && now<r.done+900000 && data===receipt());
-      return Utilities.base64Encode(readPdf_(r));
+      check_(r.clientPdf && r.clientPdf!==r.pdf && r.clientDigest && r.clientDigest!==r.digest);
+      return Utilities.base64Encode(readPdf_({root:r.root,folder:r.folder,pdf:r.clientPdf,digest:r.clientDigest}));
     }
     check_(now<r.sessionEnd && now<r.expires && today<=r.day);
     if(action==='start'){
@@ -120,20 +121,26 @@ function intake_(action,code,data,session){
     }
     check_(action==='submit' && hash_(data.email)===r.emailHash);
     // This prototype has no mode for real clients. Only the generated fixture may be staged.
-    for(const key of Object.keys(ADULT_)){
-      if(!['appointment_date','client_date','id_expiration'].includes(key))check_(data[key]===ADULT_[key]);
+    const fixture=r.guardianFixture?GUARDIAN_:ADULT_;
+    for(const key of Object.keys(fixture)){
+      if(!['appointment_date','client_date','guardian_date'].includes(key))check_(data[key]===fixture[key]);
     }
-    const text=pdf_(data,r.day,today,r.ref),digest=hash_(text);
+    const text=pdf_(data,r.day,today,r.ref,r.guardianFixture,true),digest=hash_(text);
+    const client=pdf_(data,r.day,today,r.ref,r.guardianFixture,false),clientDigest=hash_(client);
+    check_(clientDigest!==digest && !client.includes('/Subtype /Image'));
     const save=()=>p.setProperty(key,JSON.stringify(r));
     if(!r.digest){
-      const ids=Drive.Files.generateIds({count:2,space:'drive'}).ids;
-      Object.assign(r,{digest,folder:ids[0],pdf:ids[1],templateHash:hash_(JSON.stringify(FIELDS_))});
+      const ids=Drive.Files.generateIds({count:3,space:'drive'}).ids;
+      check_(ids.length===3 && new Set(ids).size===3);
+      Object.assign(r,{digest,clientDigest,folder:ids[0],pdf:ids[1],clientPdf:ids[2],
+        templateHash:hash_(JSON.stringify([LAYOUT_,FIELDS_]))});
       save();
     }
-    check_(digest===r.digest);
+    check_(digest===r.digest && clientDigest===r.clientDigest);
     if(!r.done){
       ensure_(r.folder,r.root,FOLDER_);
-      ensure_(r.pdf,r.folder,'application/pdf',digest,Utilities.newBlob(text,'application/pdf','Signed.pdf'));
+      ensure_(r.pdf,r.folder,'application/pdf',digest,Utilities.newBlob(text,'application/pdf','Artist.pdf'),'Artist.pdf');
+      ensure_(r.clientPdf,r.folder,'application/pdf',clientDigest,Utilities.newBlob(client,'application/pdf','Client.pdf'),'Client.pdf');
       notification_(r); // Construct and discard. No Gmail API call.
       r.review='pending';
       r.done=Date.now();
@@ -142,17 +149,27 @@ function intake_(action,code,data,session){
     return {ok:true,test:true,receipt:receipt(),ref:r.ref};
   });
 }
-// Editor-only smoke check. One fixed synthetic adult, no user-supplied submissions.
-function verifySandbox_(){
+// Only the bundled synthetic pixels use compression. Never decompress a submitted file.
+function examplePhoto_(){
+  const blob=Utilities.newBlob(Utilities.base64Decode(PIXELS_),'application/x-gzip','sample.gz');
+  return Object.assign({},TEST_PHOTO_,{hex:Utilities.ungzip(blob).getDataAsString()});
+}
+// Editor-only smoke check. No user-supplied submissions.
+function verifySandbox_(guardian=false){
   const code=hash_(Utilities.getUuid()+Utilities.getUuid());
   const today=Utilities.formatDate(new Date(),'America/Indiana/Indianapolis','yyyy-MM-dd');
-  const d=Object.assign({},ADULT_,{appointment_date:today,client_date:today,
-    id_expiration:'2099-01-01',client_signature:[[[12,50],[130,120],[260,40]]]});
-  const challenge=issue_(code,d.email,today);
+  const d=Object.assign({},guardian?GUARDIAN_:ADULT_,{appointment_date:today,client_date:today,
+    client_id:examplePhoto_(),client_signature:TEST_STROKES_});
+  if(guardian)Object.assign(d,{guardian_id:d.client_id,guardian_date:today,
+    guardian_signature:[[[50,170],[93,30],[80,160],[190,63],[185,134],[255,85],[403,120]]]});
+  const challenge=issue_(code,d.email,today,guardian);
   const session=verify_(code,challenge);
   const r=intake_('submit',code,d,session);
   check_(intake_('submit',code,d,session).receipt===r.receipt);
-  check_(intake_('copy',code,r.receipt,session).startsWith('JVBER'));
+  const download=intake_('copy',code,r.receipt,session);
+  check_(download.startsWith('JVBER'));
+  const record=JSON.parse(props_().getProperty(key_(code)));
+  check_(record.digest!==record.clientDigest && record.pdf!==record.clientPdf);
   ownerAction_(r.ref,'hold');
   ownerAction_(r.ref,'revoke');
   props_().deleteProperty(key_(code));
@@ -194,4 +211,9 @@ function testStoredPdf(){
 function testSyntheticCopy(){
   verifySandbox_();
   console.log('PASS - simulated verification, submission, duplicate check, download, hold and revocation.');
+}
+
+function testV4Guardian(){
+  verifySandbox_(true);
+  console.log('PASS - isolated guardian fixture, separate restricted PDFs and receipt.');
 }

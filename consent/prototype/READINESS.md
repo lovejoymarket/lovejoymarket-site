@@ -1,6 +1,6 @@
 # Private consent readiness · draft only
 
-Jessie reported that the isolated Google v2 retest passed both editor functions, including owner-only access, exactly one PDF per submission, checksum retrieval and receipt download. MODE was removed. This covers the sandbox only. Version 3 is locally tested and has no public entry point, production switch, real verification delivery or mail sender.
+Jessie reported that the isolated Google v2 retest passed both editor functions, including owner-only access, exactly one PDF per submission, checksum retrieval and receipt download. MODE was removed. This covers the sandbox only. Jessie also confirmed the isolated v3 Google test passed. Version 4 is locally tested and has no public entry point, production switch, real verification delivery or mail sender.
 
 ## What the new exercise does
 
@@ -18,6 +18,8 @@ A signed submission enters pending review. The private helper checks the PDF aga
 6. Require authenticated artist access, documented in-person ID and health review, explicit manual signature and date, an audit trail and a correction process. Only Jessie can approve service. Notifications remain discarded. Any later owner-only test needs separate approval and restricted mail authorization. Never attach paperwork or include personal details.
 7. Rehearse rollback and independently review security, privacy and legal issues before a separate release decision. Keep the existing production site, paper fallback and Studio deployment unchanged.
 
-## Optional isolated v3 editor check
+## Version 4 specific checks
 
-Use the existing synthetic project only. Replace Stage.gs and Pdf.gs together. Leave the verified v2 Fields.gs, manifest and folder selection intact. Temporarily set MODE to synthetic-only. Run testSyntheticCopy once. It creates one new synthetic PDF, checks a matching retry and download, simulates a hold and revokes the test session. It removes the temporary invite on success. Check for PASS, one private PDF and blank artist lines. Remove MODE even if the test fails. Do not deploy or grant additional permissions.
+Follow README.md in the existing synthetic sandbox only. The camera and file picker are isolated browser controls. They accept JPEG and PNG up to 5 MB and 20 megapixels, honor image orientation and convert to RGB without metadata. The server accepts strict bounded RGB dimensions and hex pixel counts, never uploaded file streams. It does no OCR. Prove real-device camera selection, readability after resizing, rotation, breakage recovery, memory and payload limits before any live connection. HEIC and PDFs remain unsupported. In-person ID and proof of guardianship checks remain necessary. The guardian path is synthetic only.
+
+Confirm authority, explicit upload disclosure, downloadable client copy contents, retention and deletion requirements before retaining ID photos inside signed artist PDFs. The prior separate-ID deletion plan cannot remove embedded photographs without changing the signed document. Resolve this before production and review which records should be held on cancellation or correction. Test the two-copy recovery path under real Google quotas and verify there's no public sharing. Review font coverage and unsupported writing systems. No new permissions were added.
