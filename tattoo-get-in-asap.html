@@ -9,7 +9,7 @@
 <link href="section-pages.css?v=20260819-organized7" rel="stylesheet"/>
 <link href="tattoo-pages.css?v=20260820-cleanroutes2" rel="stylesheet"/>
 <link href="tattoo-openings.css?v=20260923-repair11" rel="stylesheet"/>
-<link href="susan-game.css?v=20260923-lamps3" rel="stylesheet"/>
+<link href="susan-game.css?v=jelly4" rel="stylesheet"/>
 <link href="tattoo-header-fix.css?v=20260927-headerfix1" rel="stylesheet"/>
 <link href="weekend-flash.css?v=20261009-carousel4" rel="stylesheet"/>
 <link href="tattoo-booking.css?v=20261128" rel="stylesheet"/>
@@ -21,6 +21,14 @@
 <script defer src="studio-config.js"></script>
 <script defer src="studio-rules.js"></script>
 <script defer src="studio-calendar.js?v=20261216-finish"></script>
+<style>
+  /* Match the Starcade backing beneath Susan’s translucent board. */
+  #susan .susan-machine { background-color: var(--cream); }
+  #susan .susan-heading { margin-bottom: 0; }
+  @media (max-width: 620px) {
+    #susan > .module-body { padding-inline: 8px; }
+  }
+</style>
 </head>
 <body class="tattoo-page asap-page flash-update-page">
 
@@ -86,94 +94,12 @@
     </div>
 
     <div class="susan-board">
-      <svg class="susan-heart-svg" viewBox="0 0 400 360" aria-hidden="true">
-        <defs>
-          <clipPath id="susan-heart-clip">
-            <path d="M200 347
-                     C185 330 151 302 121 276
-                     C74 235 34 199 17 156
-                     C-4 103 17 48 65 22
-                     C111 -3 164 11 200 55
-                     C236 11 289 -3 335 22
-                     C383 48 404 103 383 156
-                     C366 199 326 235 279 276
-                     C249 302 215 330 200 347 Z"/>
-          </clipPath>
-
-          <radialGradient id="susan-lamp-white" cx="50%" cy="45%" r="55%">
-            <stop offset="0%" stop-color="#ffffff"/>
-            <stop offset="25%" stop-color="#fffdf4"/>
-            <stop offset="58%" stop-color="#fff8ec" stop-opacity=".68"/>
-            <stop offset="100%" stop-color="#fff8ec" stop-opacity="0"/>
-          </radialGradient>
-
-          <filter id="susan-lamp-glow" x="-180%" y="-180%" width="460%" height="460%">
-            <feGaussianBlur stdDeviation="12" result="blur1"/>
-            <feGaussianBlur stdDeviation="24" result="blur2"/>
-            <feMerge>
-              <feMergeNode in="blur2"/>
-              <feMergeNode in="blur1"/>
-              <feMergeNode in="SourceGraphic"/>
-            </feMerge>
-          </filter>
-        </defs>
-
-        <g clip-path="url(#susan-heart-clip)">
-          <rect class="susan-segment susan-segment-a" data-susan-segment="0" x="0" y="0" width="200" height="178"/>
-          <rect class="susan-segment susan-segment-b" data-susan-segment="1" x="200" y="0" width="200" height="178"/>
-          <rect class="susan-segment susan-segment-c" data-susan-segment="2" x="0" y="178" width="200" height="182"/>
-          <rect class="susan-segment susan-segment-d" data-susan-segment="3" x="200" y="178" width="200" height="182"/>
-
-          <g class="susan-lamp susan-lamp-a" data-susan-bulb="0" transform="translate(112 102)">
-            <circle class="susan-lamp-halo" r="49"/>
-            <circle class="susan-lamp-glass" r="24"/>
-            <circle class="susan-lamp-core" r="10"/>
-            <circle class="susan-lamp-shine" cx="-7" cy="-8" r="4"/>
-          </g>
-
-          <g class="susan-lamp susan-lamp-b" data-susan-bulb="1" transform="translate(288 102)">
-            <circle class="susan-lamp-halo" r="49"/>
-            <circle class="susan-lamp-glass" r="24"/>
-            <circle class="susan-lamp-core" r="10"/>
-            <circle class="susan-lamp-shine" cx="-7" cy="-8" r="4"/>
-          </g>
-
-          <g class="susan-lamp susan-lamp-c" data-susan-bulb="2" transform="translate(128 235)">
-            <circle class="susan-lamp-halo" r="49"/>
-            <circle class="susan-lamp-glass" r="24"/>
-            <circle class="susan-lamp-core" r="10"/>
-            <circle class="susan-lamp-shine" cx="-7" cy="-8" r="4"/>
-          </g>
-
-          <g class="susan-lamp susan-lamp-d" data-susan-bulb="3" transform="translate(272 235)">
-            <circle class="susan-lamp-halo" r="49"/>
-            <circle class="susan-lamp-glass" r="24"/>
-            <circle class="susan-lamp-core" r="10"/>
-            <circle class="susan-lamp-shine" cx="-7" cy="-8" r="4"/>
-          </g>
-        </g>
-
-        <path class="susan-heart-outline"
-              d="M200 347
-                 C185 330 151 302 121 276
-                 C74 235 34 199 17 156
-                 C-4 103 17 48 65 22
-                 C111 -3 164 11 200 55
-                 C236 11 289 -3 335 22
-                 C383 48 404 103 383 156
-                 C366 199 326 235 279 276
-                 C249 302 215 330 200 347 Z"/>
-        <line class="susan-seam" x1="200" y1="48" x2="200" y2="327"/>
-        <line class="susan-seam" x1="39" y1="178" x2="361" y2="178"/>
-      </svg>
-
-      <div class="susan-hit-grid" aria-label="Susan memory buttons">
-        <button data-susan-pad="0" type="button" aria-label="Upper-left Susan light" disabled></button>
-        <button data-susan-pad="1" type="button" aria-label="Upper-right Susan light" disabled></button>
-        <button data-susan-pad="2" type="button" aria-label="Lower-left Susan light" disabled></button>
-        <button data-susan-pad="3" type="button" aria-label="Lower-right Susan light" disabled></button>
+      <div class="susan-hit-grid">
+        <button type="button" class="susan-segment" data-susan-segment="0" data-susan-pad="0" aria-label="Mint star" disabled><span data-susan-bulb="0" aria-hidden="true">✦</span></button>
+        <button type="button" class="susan-segment" data-susan-segment="1" data-susan-pad="1" aria-label="Pink heart" disabled><span data-susan-bulb="1" aria-hidden="true">♥</span></button>
+        <button type="button" class="susan-segment" data-susan-segment="2" data-susan-pad="2" aria-label="Gold sun" disabled><span data-susan-bulb="2" aria-hidden="true">☀</span></button>
+        <button type="button" class="susan-segment" data-susan-segment="3" data-susan-pad="3" aria-label="Blue moon" disabled><span data-susan-bulb="3" aria-hidden="true">☾</span></button>
       </div>
-
       <button class="susan-start" data-susan-start type="button" aria-label="Start Susan">
         <span>START</span>
       </button>
