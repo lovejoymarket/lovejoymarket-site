@@ -5,19 +5,8 @@ function prepareConsentStorage_() {
     if (properties.getProperty('MODE') !== null) {
       throw Error('Close intake before checking the storage destination.');
     }
-    const parent = uniqueConsentFolder_('LoveJoy Market');
+    const parent = uniqueConsentFolder_('LoveJoy Market', 'root');
     const root = uniqueConsentFolder_('Tattoo Consent Forms', parent.id);
-    const home = Drive.Files.get('root', {fields: 'id'}).id;
-    const visited = new Set([root.id]);
-    let folder = parent;
-    while (folder.id !== home) {
-      if (visited.has(folder.id) || !folder.parents || folder.parents.length !== 1) {
-        throw Error('The private folder ancestry could not be verified.');
-      }
-      visited.add(folder.id);
-      if (folder.parents[0] === home) break;
-      folder = owner_(folder.parents[0], FOLDER_);
-    }
     const destination = {PRIVATE_PARENT: parent.id, PRIVATE_ROOT: root.id};
     for (const [key, id] of Object.entries(destination)) {
       if ([properties.getProperty('CANDIDATE'), properties.getProperty('SELECTED_SANDBOX')].includes(id)) {
@@ -49,5 +38,6 @@ function uniqueConsentFolder_(name, parentId) {
   } while (token && ids.length <= 1);
   if (!ids.length) throw Error('The script cannot see the ' + name + ' folder with its current file access.');
   if (ids.length !== 1) throw Error('More than one matching ' + name + ' folder is visible.');
-  return owner_(ids[0], FOLDER_, parentId);
+  // Drive resolves the root alias in the list query. The returned parent ID is opaque.
+  return owner_(ids[0], FOLDER_, parentId === 'root' ? undefined : parentId);
 }
