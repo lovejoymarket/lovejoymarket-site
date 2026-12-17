@@ -3,7 +3,6 @@ from pathlib import Path
 from playwright.sync_api import sync_playwright
 import base64,json,sys,pymupdf
 root=Path(__file__).resolve().parents[2]
-out=Path(sys.argv[1])
 font=base64.b64encode((root/'unique-bold.ttf').read_bytes()).decode()
 site=(root/'styles.css').read_text()
 glass=site[site.index('  :root {',site.index('@layer lovejoyGlass')):site.index('--lj-inner:')]+ '}'
@@ -115,32 +114,34 @@ $('#back').onclick=()=>show(reading?n:n-1);
 $('#close').onclick=()=>d.close();d.onclose=()=>$('#again').hidden=false;
 $('#again').onclick=()=>{$('#again').hidden=true;show(0)};show(0)
 </script></body></html>"""
-out.with_suffix('.html').write_text(doc)
-with sync_playwright() as pw:
-    b=pw.chromium.launch(executable_path='/usr/bin/chromium')
-    for w,h in [(768,1024),(390,844)]:
-        p=b.new_page(viewport={'width':w,'height':h},has_touch=True)
-        p.set_content(doc)
-        p.evaluate('document.fonts.ready')
-        pdf=pymupdf.open()
-        def capture():
-            assert p.evaluate('d.scrollWidth<=d.clientWidth && d.scrollHeight<=d.clientHeight')
-            img=p.screenshot()
-            pdf.new_page(width=w,height=h).insert_image(pymupdf.Rect(0,0,w,h),stream=img)
-        for i,screen in enumerate(screens):
-            assert p.inner_text('h1')==screen[1]
-            capture()
-            p.tap('#next')
-            if i in readings:
-                assert p.is_disabled('#next')
-                capture()
-                p.eval_on_selector('#reading','e=>e.scrollTop=e.scrollHeight')
-                p.wait_for_selector('#next:enabled',timeout=2000)
-                p.tap('#next')
-                if i==5:
-                    assert p.inner_text('h1')==screen[1]
-                    capture()
-                    p.tap('#next')
-        assert p.inner_text('h1')==screens[0][1]
-        pdf.save(out if w==768 else out.with_name(out.stem+'-phone.pdf'),deflate=True)
-    b.close()
+if __name__=="__main__":
+  out=Path(sys.argv[1])
+  out.with_suffix(".html").write_text(doc)
+  with sync_playwright() as pw:
+      b=pw.chromium.launch(executable_path='/usr/bin/chromium')
+      for w,h in [(768,1024),(390,844)]:
+          p=b.new_page(viewport={'width':w,'height':h},has_touch=True)
+          p.set_content(doc)
+          p.evaluate('document.fonts.ready')
+          pdf=pymupdf.open()
+          def capture():
+              assert p.evaluate('d.scrollWidth<=d.clientWidth && d.scrollHeight<=d.clientHeight')
+              img=p.screenshot()
+              pdf.new_page(width=w,height=h).insert_image(pymupdf.Rect(0,0,w,h),stream=img)
+          for i,screen in enumerate(screens):
+              assert p.inner_text('h1')==screen[1]
+              capture()
+              p.tap('#next')
+              if i in readings:
+                  assert p.is_disabled('#next')
+                  capture()
+                  p.eval_on_selector('#reading','e=>e.scrollTop=e.scrollHeight')
+                  p.wait_for_selector('#next:enabled',timeout=2000)
+                  p.tap('#next')
+                  if i==5:
+                      assert p.inner_text('h1')==screen[1]
+                      capture()
+                      p.tap('#next')
+          assert p.inner_text('h1')==screens[0][1]
+          pdf.save(out if w==768 else out.with_name(out.stem+'-phone.pdf'),deflate=True)
+      b.close()

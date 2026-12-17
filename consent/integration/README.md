@@ -1,3 +1,5 @@
+**Current code-free workflow** — See [DIRECT.md](DIRECT.md). The invitation and review instructions below apply only to the earlier prototype.
+
 # Studio flow • draft only
 
 The default workflow ends at submission. Open Artist.pdf in private Drive, save a separate copy in restricted Files on the artist iPad, then use Markup to sign and date that copy. Keep the ID-bearing file private. Manual edits do not update the original pending-review footer, portal status or client copy. The existing optional signing path under More options requires a fresh PDF and acknowledgement after each hold. No app lock can block edits in a separately saved file.
