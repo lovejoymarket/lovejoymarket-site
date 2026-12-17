@@ -28,12 +28,15 @@ def package(dest):
         (dest/name).write_text(head+body+'</main><script>'+script+'</script></html>')
     page('Artist.html',(here/'artist.html').read_text(),js.split('function upload(')[0]+(here/'artist.js').read_text())
     body=(ui/'index.html').read_text().split('<main>')[1].split('</main>')[0]
+    body=body.replace('Before we tattoo ♡','Tattoo consent form').replace('Submit signed consent form','Submit my form')
+    body=body.replace('Paperwork? Handled. ♡', 'You’re finished ♡').replace('Save my signed PDF (15 minutes)','Download my copy without ID (15 minutes)')
     body=body[:body.index('<p>')]+'''<p id="practice">Practice only. Use the supplied synthetic photo and practice strokes. Never enter personal information.</p>
     <p>Your ID photo stays in the private artist record. Your downloadable copy excludes ID photos. Bring your ID for verification. Ask Jessie for paper assistance. Never email medical information or ID images.</p>
-    <div id="start"><label>Private invitation<input id="token" type="password" autocomplete="off" maxlength="64"></label>
-    <label>Separate one-time PIN<input id="pin" type="password" autocomplete="off" inputmode="numeric" maxlength="8"></label>
-    <button id="begin">Start paperwork ♡</button></div>'''+body[body.index('<p id="error"'):]
-    client=js.replace('receipt=result.receipt;',"""receipt=result.receipt;
+    <div id="start">
+    <label>Enter the code Jessie gave you<input id="pin" type="password" autocomplete="off" inputmode="numeric" maxlength="8"></label>
+    <button id="begin">Start my form</button></div>'''+body[body.index('<p id="error"'):]
+    client=js.replace('2 · Identification','2 · Upload your ID').replace('7 · Sign your name','7 · Sign with your finger')
+    client=client.replace('receipt=result.receipt;',"""receipt=result.receipt;
     setTimeout(()=>{receipt=session=token=null;$('#download').disabled=true;},900000);""")
     page('Client.html',body,client+'\nfields='+json.dumps(FIELDS)+';\nconst sampleAnswers='+json.dumps(fixture(False))+';\n'+(here/'client.js').read_text())
 

@@ -8,6 +8,7 @@ ctx.Session={getActiveUser:()=>({getEmail:()=>active}),getEffectiveUser:()=>({ge
 db.set('OWNER_ACCOUNT',email);
 db.set('MODE','approved-live');
 assert.equal(ctx.artistRequest('list').denied,true);
+db.set('CONSENT_URL','https://script.google.com/macros/s/practice/dev');
 db.set('MODE','synthetic-only');
 ctx.prepareSandbox_();db.set('SELECTED_SANDBOX',db.get('CANDIDATE'));
 active='';
@@ -21,6 +22,7 @@ assert.ok(ctx.clientRequest('verify',code,'01234567').denied);
 assert.ok(ctx.artistRequest('revoke',ref).ok);
 function handle(req){
   const [fn,...args]=req;
+  if(fn==='originals')return [...drive.values()].filter(f=>f.blob).map(f=>f.name).sort();
   if(fn==='later'){state.now+=49*3600000;return true;}
   if(fn==='inspect'){
     const files=Array.from(drive.values()).filter(f=>f.blob);

@@ -120,9 +120,15 @@ function artistRequest(action,ref,args){
     ownerOnly_();
     return locked_(()=>{
       environment_();
-      if(action==='invite')return {ref:newInvite_(args.email,args.day,args.code)};
+      if(action==='invite'){
+        const base=props_().getProperty('CONSENT_URL');
+        check_(base && /^https:\/\/script\.google\.com\/macros\/s\/[a-zA-Z0-9_-]+\/(dev|exec)$/.test(base));
+        return {ref:newInvite_(args.email,args.day,args.code),link:base+'#'+args.code};
+      }
       const rows=records_();
       if(action==='list')return {test:!live_(),today:localDay_(),rows:rows.map(([,r])=>({
+        artistUrl:r.done && r.review==='pending' && /^[A-Za-z0-9_-]+$/.test(r.pdf)
+          ?'https://drive.google.com/file/d/'+r.pdf+'/view':null,
         ref:r.ref,day:r.day,notice:r.notice||'',revoked:!!r.revoked,state:r.review||(r.revoked?'revoked':null)||
           (r.expires<=Date.now()?'expired':'invited')}))};
       const [key,r]=rows.find(([,entry])=>entry.ref===ref);
@@ -144,15 +150,25 @@ function artistRequest(action,ref,args){
       }
       check_(r.done && r.root===root_());
       if(action==='open'){
-        readPdf_(r);
-        return {link:notification_(r).body.split('\n')[1],digest:r.digest};
+        check_(!r.finalized);
+        const pdf=Utilities.base64Encode(readPdf_(r)),ticket=secret_();
+        r.activeReview={hash:hash_(ticket),digest:r.digest};
+        save();
+        return {pdf,ticket,digest:r.digest};
       }
       check_(args.digest===r.digest && !r.finalized);
       if(action==='hold'){
         check_(!r.finalArtist);
-        r.review='hold';r.reviewedAt=Date.now();save();return {ok:true};
+        delete r.activeReview;delete r.reviewedAt;
+        r.review='hold';r.heldAt=Date.now();save();return {ok:true};
       }
-      check_(action==='sign' && args.checked===true && r.day===localDay_());
+      const review=r.activeReview;
+      check_(review && review.digest===r.digest && typeof args.ticket==='string' &&
+        hash_(args.ticket)===review.hash && args.checked===true);
+      if(action==='acknowledge'){
+        review.confirmed=true;r.reviewedAt=Date.now();save();return {ok:true};
+      }
+      check_(action==='sign' && review.confirmed===true && r.day===localDay_());
       finalize_(r,args.paths,save);
       return {ok:true};
     });

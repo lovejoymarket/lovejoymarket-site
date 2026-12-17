@@ -52,5 +52,5 @@ function finalize_(r,paths,save){
     [r.finalClient,r.finalClientHash,client,'Client-final.pdf']]){
     ensure_(id,r.folder,'application/pdf',hash,Utilities.newBlob(doc,'application/pdf',name),name);
   }
-  r.review='countersigned';r.finalized=Date.now();save();
+  delete r.activeReview; r.review='countersigned';r.finalized=Date.now();save();
 }

@@ -2,7 +2,7 @@
 function testV5Integration(){
   check_(environment_()==='test' && !live_());
   const today=localDay_(),code=secret_(),email=ADULT_.email;
-  const ref=artistRequest_('invite','',{day:today,code,email}).ref;
+  const ref=newInvite_(email,today,code);
   check_(ref && artistRequest_('pin',ref,{pin:'31562814'}).ok);
   const auth=clientRequest_('verify',code,'31562814');
   check_(auth.session && clientRequest_('verify',code,'31562814').denied);
@@ -14,9 +14,20 @@ function testV5Integration(){
   const original=clientRequest_('copy',code,auth.session,result.receipt);
   check_(typeof original==='string' && original.startsWith('JVBER'));
   const record=artistRequest_('open',ref);
-  check_(record.digest && artistRequest_('hold',ref,{digest:record.digest}).ok);
   const paths=[[[18,50],[78,180],[111,30],[172,160],[210,100],[300,142]]];
-  check_(artistRequest_('sign',ref,{digest:record.digest,checked:true,paths}).ok);
+  const request=v=>({digest:v.digest,ticket:v.ticket,checked:true,paths});
+  const stale=request(record);
+  check_(record.pdf.startsWith('JVBER') && artistRequest_('acknowledge',ref,stale).ok);
+  const read=()=>JSON.parse(props_().getProperty(key_(code)));
+  const before=read();
+  check_(artistRequest_('hold',ref,stale).ok);
+  check_(artistRequest_('sign',ref,stale).denied && artistRequest_('acknowledge',ref,stale).denied);
+  check_(!read().finalArtist && !read().finalClient);
+  const fresh=request(artistRequest_('open',ref));
+  check_(fresh.ticket!==stale.ticket && artistRequest_('sign',ref,fresh).denied);
+  check_(artistRequest_('acknowledge',ref,fresh).ok && artistRequest_('sign',ref,stale).denied);
+  check_(artistRequest_('sign',ref,fresh).ok && artistRequest_('sign',ref,fresh).denied);
+  check_(['pdf','digest','clientPdf','clientDigest'].every(k=>read()[k]===before[k]));
   check_(artistRequest_('downloadPin',ref,{pin:'90786451'}).ok);
   check_(clientRequest_('copy',code,auth.session,result.receipt).denied);
   const access=clientRequest_('verify',code,'90786451');

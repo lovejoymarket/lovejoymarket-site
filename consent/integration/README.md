@@ -1,3 +1,11 @@
+# Studio flow • draft only
+
+The default workflow ends at submission. Open Artist.pdf in private Drive, save a separate copy in restricted Files on the artist iPad, then use Markup to sign and date that copy. Keep the ID-bearing file private. Manual edits do not update the original pending-review footer, portal status or client copy. The existing optional signing path under More options requires a fresh PDF and acknowledgement after each hold. No app lock can block edits in a separately saved file.
+
+Run `python screens.py /tmp/Studio-flow.pdf` for the proposed screen sequence. These are layout concepts. The working draft retains the existing grouped form. Run `python check.py` for local simulation only.
+
+For a future approved private test, set CONSENT_URL privately to the exact consent test web app URL ending in /dev. Share the generated link privately, with the code delivered separately. The fragment is a secret and can remain in browser history. This test still requires the owner account. Do not share the editor session with clients. No shared-device handoff has been enabled. A separate client device and isolated client endpoint are required before client use. Never expose the artist session or Drive to clients.
+
 # LoveJoy consent V5 • draft only
 
 Jessie reported V4 passed isolated Google testing. V5 adds a connected consent and countersigning candidate. Neither a public web app nor a production change is authorized. Keep the current blank paper PDF available. Do not use the unrelated LoveJoy Studio project.

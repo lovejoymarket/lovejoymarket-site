@@ -15,16 +15,16 @@ with tempfile.TemporaryDirectory() as tmp,sync_playwright() as pw:
         server.stdin.flush()
         return json.loads(server.stdout.readline())
     b=pw.chromium.launch(executable_path='/usr/bin/chromium',args=['--no-sandbox'])
-    def page(name,width):
+    def page(name,width,fragment=''):
         p=b.new_page(viewport={'width':width,'height':900},has_touch=True)
         p.set_default_timeout(4000)
         p.expose_function('rpc',rpc)
         p.on('pageerror',lambda e:print(str(e)[:120]))
-        p.add_init_script("""window.google={script:{run:{withFailureHandler:bad=>({withSuccessHandler:ok=>({
+        p.add_init_script("""window.google={script:{url:{getLocation:cb=>cb({hash:location.hash.slice(1)})},run:{withFailureHandler:bad=>({withSuccessHandler:ok=>({
         artistRequest:(...a)=>rpc('artistRequest',...a).then(ok,bad),
         clientRequest:(...a)=>rpc('clientRequest',...a).then(ok,bad)})})}}}""")
         p.route('**/*',lambda route:route.fulfill(content_type='text/html',body=(dest/(name+'.html')).read_text()))
-        p.goto('http://localhost/'+name)
+        p.goto('http://localhost/'+name+fragment)
         return p
     def draw(p,selector):
         el=p.locator(selector);el.scroll_into_view_if_needed()
@@ -49,12 +49,14 @@ with tempfile.TemporaryDirectory() as tmp,sync_playwright() as pw:
     a.wait_for_function("document.querySelector('#day').value")
     a.click('#issue')
     a.wait_for_selector('#messageText')
-    code=a.input_value('#messageText').splitlines()[1]
+    link=a.input_value('#messageText').splitlines()[1]
+    assert link.startswith('https://script.google.com/macros/s/practice/dev#')
+    code=link.split('#')[1]
     a.get_by_text('New one-time PIN').click()
     a.wait_for_function("document.querySelector('#messageText').value.length===8")
     pin=a.input_value('#messageText')
-    c=page('Client',375)
-    c.fill('#token',code);c.fill('#pin',pin);c.click('#begin')
+    c=page('Client',375,'#'+code)
+    c.fill('#pin',pin);c.click('#begin')
     c.wait_for_selector('#review')
     assert rpc('clientRequest','verify',code,pin)['denied']
     with c.expect_file_chooser() as picker:c.get_by_role('button',name='Take a photo').click()
@@ -67,12 +69,28 @@ with tempfile.TemporaryDirectory() as tmp,sync_playwright() as pw:
     c.wait_for_selector('#done')
     with c.expect_download() as original:c.click('#download')
     a.reload()
-    a.get_by_text('Review record').click()
-    a.click('#hold')
-    a.wait_for_selector('text=· hold ·')
-    a.get_by_text('Review record').click()
-    a.check('#check')
-    draw(a,'canvas')
+    assert a.get_by_role('link',name='Open Artist.pdf in Drive').get_attribute('href').startswith('https://drive.google.com/file/d/')
+    assert not a.get_by_text('Review signed form').is_visible()
+    assert rpc('originals')==['Artist.pdf','Client.pdf']
+    def review():
+        controls=a.locator('section').filter(has_text='Review signed form').locator('details')
+        if not controls.evaluate('d=>d.open'):controls.locator('summary').click()
+        a.get_by_text('Review signed form').click()
+        assert a.is_disabled('#check')
+        with a.expect_popup() as pdf:a.click('#folder')
+        pdf.value.close()
+        a.check('#check')
+        draw(a,'canvas')
+    review()
+    other=page('Artist',768)
+    other.locator('section').filter(has_text='Review signed form').locator('summary').click()
+    other.get_by_text('Review signed form').click()
+    other.click('#hold')
+    other.wait_for_selector('text=· hold ·')
+    a.click('#finish')
+    a.wait_for_selector('#error:not(:empty)')
+    assert rpc('originals')==['Artist.pdf','Client.pdf']
+    review()
     a.click('#finish')
     a.wait_for_selector('text=· countersigned ·')
     assert all(p.evaluate('document.body.scrollWidth<=innerWidth') for p in (a,c))
@@ -81,7 +99,7 @@ with tempfile.TemporaryDirectory() as tmp,sync_playwright() as pw:
     c.click('#download');c.wait_for_selector('#error:not(:empty)')
     a.get_by_text('Final download PIN').click()
     a.wait_for_function("document.querySelector('#messageText').value.length===8")
-    c.reload();c.fill('#token',code);c.fill('#pin',a.input_value('#messageText'));c.click('#begin')
+    c.reload();c.fill('#pin',a.input_value('#messageText'));c.click('#begin')
     c.wait_for_selector('#done')
     assert not c.is_visible('form')
     with c.expect_download() as fresh:c.click('#download')

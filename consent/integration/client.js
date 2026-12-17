@@ -14,12 +14,19 @@ function api(action,extra={}){
       extra.data||extra.receipt||null);
   });
 }
+$('#begin').disabled=true;
+google.script.url.getLocation(location=>{
+  if(!/^[a-f0-9]{64}$/.test(location.hash)){
+    $('#start').hidden=true;error('Open the complete private link from Jessie.');return;
+  }
+  token=location.hash;$('#begin').disabled=false;
+});
 $('#begin').onclick=async()=>{
   $('#begin').disabled=true;
   try{
-    token=$('#token').value.trim();
+
     session=await api('verify');
-    $('#token').value=$('#pin').value='';
+    $('#pin').value='';
     $('#start').hidden=true;
     $('#practice').hidden=!session.test;
     if(session.download){
@@ -43,7 +50,7 @@ $('#begin').onclick=async()=>{
     }
     setTimeout(()=>{if(!receipt)location.reload();},3600000);
   }catch{
-    error('Check both codes or ask Jessie for a new one.');$('#begin').disabled=false;
+    error('Check the code or ask Jessie for a new one.');$('#begin').disabled=false;
   }
 };
 window.addEventListener('pagehide',()=>{
