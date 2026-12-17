@@ -16,7 +16,7 @@ screens=[
 ('3 of 4','Health & consent','Read each section and answer the questions. Ask Jessie if anything is unclear.','<div>Health questions <b>＋</b></div><div>Consent & initials <b>＋</b></div><div>Photo permission <b>＋</b></div>','Continue'),
 ('4 of 4','Sign with your finger','Check your answers first. Editing them clears your signature.','<div class="photo">Sign here</div><small>Clear signature</small>','Review my answers'),
 ('Review','Ready to submit?','Check your details one last time before sending your form to Jessie.','<div>✓ &nbsp; Your details and ID <b>›</b></div><div>✓ &nbsp; Health and consent <b>›</b></div><div>✓ &nbsp; Signature and date <b>›</b></div>','Submit my form'),
-('Complete','You’re finished ♡','Jessie has your signed form. You’re all set!','','Done')]
+('Complete','You’re finished ♡','Jessie has received your form. You’re all set!','','Done')]
 readings={
   0:['Studio policies','Before your appointment',
      'Bring a valid government-issued ID. Eat a meal, hydrate and wear clothing that gives access to the tattoo area. Please don’t shave the area or apply numbing cream beforehand.',
