@@ -18,6 +18,11 @@ if(blank){
 const root=blank?drive.get(db.get('PRIVATE_ROOT')):ctx.Drive.Files.create({mimeType:'application/vnd.google-apps.folder',appProperties:{purpose:'synthetic-consent-v1'}});
 if(!blank){db.set('CANDIDATE',root.id);db.set('SELECTED_SANDBOX',root.id);}
 const initial=drive.size;
+if(process.argv[4]==='midnight'){
+ state.now=Date.parse('2026-12-17T04:59:50Z');
+ ctx.Utilities.formatDate=(date,zone)=>new Intl.DateTimeFormat('sv-SE',{timeZone:zone}).format(date);
+ assert.equal(ctx.today_(),'2026-12-16');
+}
 const create=ctx.Drive.Files.create;
 let fail=true;
 ctx.Drive.Files.create=(meta,blob)=>{
@@ -34,19 +39,41 @@ function handle([method,...args]){
    const [token,data,ack]=args;
    assert.ok(submit(token,data,[],'').denied);
    assert.ok(submit(token,data,ack,'spam').denied);
-   assert.ok(submit(token,{...data,dob:'invalid'},ack,'').denied);
+   if(process.argv[4]==='midnight')assert.equal(ctx.today_(),'2026-12-17');
+   function denied(stage,patch={}){
+     const result=submit(token,{...data,...patch},ack,'');
+     assert.equal(JSON.stringify(result),JSON.stringify({denied:true,stage}));
+     const row=JSON.parse(db.get('intake_'+ctx.hash_(token)));
+     assert.ok(!row.digest&&!row.folder&&!row.pdf);
+   }
+   denied('DATES',{client_date:'invalid'});
+   denied(blank?'VALIDATION':'SAMPLE_ANSWERS',{dob:'invalid'});
+   denied('SIGNATURE',{client_signature:[...data.client_signature,[[30,20]]]});
+   denied('SIGNATURE',{client_signature:[[[10,10],[12,12]]]});
+   denied('IMAGE',{client_id:{...data.client_id,hex:'invalid'}});
+   const render=ctx.pdf_;
+   ctx.pdf_=()=>{throw Error('sensitive exception must never escape')};
+   denied('PDF_RENDER');
+   ctx.pdf_=render;
+   const generate=ctx.Drive.Files.generateIds;
+   ctx.Drive.Files.generateIds=()=>{throw Error()};
+   denied('DRIVE_IDS');
+   ctx.Drive.Files.generateIds=generate;
    root.permissions.push({role:'reader'});
    assert.ok(submit(...args).denied);
    root.permissions.pop();
    assert.equal(drive.size,initial+0);
    const result=submit(...args);
-   assert.ok(result.denied);assert.equal(drive.size,initial+1);
+   assert.equal(result.stage,'PDF_WRITE');assert.equal(drive.size,initial+1);
    return result;
  }
  const result=submit(...args);
  assert.ok(result.ok && submit(...args).ok);
  assert.equal(drive.size,initial+2);
  const file=[...drive.values()].find(f=>f.blob);
+ const folder=drive.get(file.parents[0]);
+ assert.ok(folder.parents[0]===root.id);
+ for(const f of [folder,file])assert.ok(f.ownedByMe&&f.permissions.length===1&&f.permissions[0].role==='owner');
  assert.equal(file.name,'Artist.pdf');
  assert.ok(file.blob.includes('/Subtype /Image'));
  fs.writeFileSync(dir+'/Artist.pdf',file.blob);

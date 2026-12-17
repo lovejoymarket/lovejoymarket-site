@@ -7,7 +7,7 @@ with tempfile.TemporaryDirectory() as tmp,sync_playwright() as pw:
     direct(dest)
     b=pw.chromium.launch(executable_path='/usr/bin/chromium',args=['--no-sandbox'])
     for width in (768,390,820):
-        server=subprocess.Popen(['node',str(here/'direct-check.cjs'),str(dest),str(today),'blank' if width==820 else 'practice'],stdin=subprocess.PIPE,stdout=subprocess.PIPE,text=True)
+        server=subprocess.Popen(['node',str(here/'direct-check.cjs'),str(dest),str(today),'blank' if width==820 else 'midnight' if width==768 else 'practice'],stdin=subprocess.PIPE,stdout=subprocess.PIPE,text=True)
         def bridge(*args):
             server.stdin.write(json.dumps(args)+'\n')
             server.stdin.flush()
@@ -49,18 +49,29 @@ with tempfile.TemporaryDirectory() as tmp,sync_playwright() as pw:
         p.click('#next');step(4)
         for ch in p.locator('input[type=checkbox]:visible').all():ch.check()
         pad=p.locator('canvas[tabindex]:visible')
+        pad.tap(position={'x':15,'y':14})
+        assert not p.evaluate('!!pads.client_signature')
         pad.scroll_into_view_if_needed()
         box=pad.bounding_box()
         cdp=p.context.new_cdp_session(p)
         for kind,x,y in [('touchStart',10,15),('touchMove',40,45),('touchMove',112,20),('touchEnd',0,0)]:
             cdp.send('Input.dispatchTouchEvent',dict(type=kind,touchPoints=[dict(x=box['x']+x,y=box['y']+y)] if x else []))
+        pad.tap(position={'x':80,'y':10})
+        assert p.evaluate('pads.client_signature.length===1')
         p.click('#review');step(5)
         p.click('#send');gate()
         p.click('#send');p.wait_for_selector('#error:not(:empty)')
+        assert ('PDF_WRITE' in p.inner_text('#error')) == (width!=820)
         p.click('#send');p.wait_for_function('position===6')
         assert 'Jessie has received your form' in p.inner_text('body')
         with pymupdf.open(dest/'Artist.pdf') as doc:
             assert len(doc)==2 and not doc.is_repaired
+            images=[img for page in doc for img in page.get_images()]
+            assert len(images)==1
+            if width!=820:
+                from PIL import Image
+                expected=Image.open(here.parent/'prototype'/'synthetic-id.jpg').convert('RGB')
+                assert pymupdf.Pixmap(doc,images[0][0]).samples==expected.tobytes()
             assert not doc[1].get_text(clip=FIELDS['artist_date']['rect']).strip()
             for key in ('client_signature','artist_signature'):
                 rect=pymupdf.Rect(*FIELDS[key]['rect'])

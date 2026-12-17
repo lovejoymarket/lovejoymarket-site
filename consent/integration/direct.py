@@ -13,6 +13,23 @@ def direct(dest):
     versions={k:hashlib.sha256(json.dumps(v).encode()).hexdigest() for k,v in readings.items()}
     (dest/'Direct.gs').write_text('const READINGS_='+json.dumps(list(versions.values()))+';\n'+(here/'Direct.gs').read_text())
     client=js[:js.index('form.onsubmit=')]
+    # Use the exact server limits in the touch pad before enabling review.
+    pdf=(dest/'Pdf.gs').read_text()
+    validator=pdf[pdf.index('function stroke_'):pdf.index('function validate_')]
+    client+='\nfunction check_(ok){if(!ok)throw Error();}\n'+validator
+    start=client.index('    if(right-left>24')
+    end=client.index('    changed();',start)
+    client=client[:start]+"""    // A single pointer-down has no line segment and draws no ink.
+    strokes=strokes.filter(path=>path.length>=2);
+    try{
+      stroke_(strokes);
+      pads[key]=strokes;
+      label.textContent='Signature captured ♡ ';
+    }catch{
+      delete pads[key];
+      label.textContent='Draw a clear signature. If needed, clear it and sign again. ';
+    }
+"""+client[end:]
     client=client.replace("function collect(){","function collect(step){").replace("if(node.hidden)continue;","if(node.hidden || (step && node.parentElement.dataset.step!==String(step)))continue;")
     client=client.replace("input.readOnly=true;","input.min=session.today;").replace(" Ask Jessie for a new code if needed.","")
     client=client.replace("  const years=age(session.day)", "  session.day=inputs.appointment_date.value||session.today;\n  const years=age(session.day)")

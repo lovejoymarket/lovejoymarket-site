@@ -1,8 +1,8 @@
 let position=0;
 const accepted=new Set();
 const rpc=(name,...args)=>new Promise((resolve,reject)=>{
-  google.script.run.withFailureHandler(()=>reject(Error())).withSuccessHandler(v=>{
-    if(v&&!v.denied)resolve(v);else reject(Error());
+  google.script.run.withFailureHandler(()=>reject(Error('TRANSPORT'))).withSuccessHandler(v=>{
+    if(v&&!v.denied)resolve(v);else reject(new Error(v?.stage||"REQUEST"));
   })[name](...args);
 });
 function read(id,after){
@@ -83,9 +83,11 @@ form.onsubmit=async e=>{
     const result=await rpc('submitForm',token,data,Object.values(versions),$('#trap').value);
     if(result.ok!==true)throw Error();
     clearPage();
-  }catch{
+  }catch(failure){
     $('#status').textContent='';
-    error('Save unconfirmed. Retry here without changing your answers, or ask Jessie to check Drive.');
+    const stage=session.test && /^[A-Z_]{3,24}$/.test(failure.message)?failure.message:'';
+    error(stage?'Practice save unconfirmed · '+stage+'. Stop here and report this step only.':
+      'Save unconfirmed. Retry here without changing your answers, or ask Jessie to check Drive.');
     $('#back').disabled=$('#send').disabled=false;sending=false;
   }
 };
