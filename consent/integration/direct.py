@@ -1,7 +1,7 @@
 """Build the private practice package or an explicitly requested client release candidate."""
 from bundle import build,here,Path,js,FIELDS,fixture,ui,json,zipfile,tempfile,sys
 from screens import glass,css,readings,screens
-import argparse
+import argparse,re
 import hashlib
 
 def direct(dest, release_candidate=False):
@@ -18,8 +18,21 @@ def direct(dest, release_candidate=False):
         guard = 'const RELEASE_=false;'
         if source.count(guard) != 1:
             raise ValueError('Expected one practice release guard')
-        (dest / 'Direct.gs').write_text(source.replace(guard, 'const RELEASE_=true;'))
-        (dest / 'StorageSetup.gs').write_bytes((here / 'StorageSetup.gs').read_bytes())
+        source=source.replace(guard,'const RELEASE_=true;')
+        # No practice storage fallback or synthetic image substitution on public URLs.
+        source=source.replace('test:!live_()', 'test:false')
+        for end in ("      stage='SIGNATURE';","      stage='VALIDATION';"):
+            start=source.index('      if(!r.live){')
+            source=source[:start]+source[source.index(end,start):]
+        source='\n'.join(line for line in source.splitlines() if 'if(!r.live)check_' not in line)
+        (dest/'Direct.gs').write_text(source+'\n')
+        helpers=stage.read_text()
+        stage.write_text(helpers[:helpers.index('function root_')] +
+            'function root_(){return productionRoot_();}\n' +
+            helpers[helpers.index('function locked_'):helpers.index('function examplePhoto_')])
+        assets=dest/'Fields.gs'
+        assets.write_text('\n'.join(line for line in assets.read_text().splitlines()
+            if not line.startswith(('const ADULT_=', 'const GUARDIAN_=', 'const TEST_', 'const PIXELS_=')))+'\n')
     client=js[:js.index('form.onsubmit=')]
     # Use the exact server limits in the touch pad before enabling review.
     pdf=(dest/'Pdf.gs').read_text()
@@ -47,9 +60,26 @@ def direct(dest, release_candidate=False):
     body=(here/'direct.html').read_text()
     style=(ui/'intake.css').read_text().split('\n',1)[1]
     constants=dict(fields=FIELDS,example=fixture(False),readings=readings,versions=versions,steps=[[s[1],s[2]] for s in screens])
+    browser=(here/'direct.js').read_text()
+    if release_candidate:
+        del constants['example']
+        browser=browser[:browser.index('    if(v.test){')]+browser[browser.index('    move(1);'):]
     data='\n'.join('const '+k+'='+json.dumps(v)+';' for k,v in constants.items() if k!='fields')
     data+='\nfields='+json.dumps(FIELDS)+';'
-    (dest/'Form.html').write_text(body.replace('/*STYLE*/',style+glass+css).replace('/*SCRIPT*/',client+data+(here/'direct.js').read_text()))
+    (dest/'Form.html').write_text(body.replace('/*STYLE*/',style+glass+css).replace('/*SCRIPT*/',client+data+browser))
+
+    if release_candidate:
+        server='\n'.join(f.read_text() for f in dest.glob('*.gs'))
+        public=set(re.findall(r'^function (\w*[a-zA-Z0-9])\(',server,re.M))
+        if public!={'doGet','beginForm','submitForm'} or any(t in server for t in
+                ['Picker','prepareConsentStorage_', 'examplePhoto_', 'ADULT_', 'synthetic-only']):
+            raise ValueError('Unexpected release surface')
+        manifest=dest/'appsscript.json'
+        config=json.loads(manifest.read_text())
+        if sorted(config['oauthScopes'])!=['https://www.googleapis.com/auth/'+name for name in ('drive.file','script.external_request')]:
+            raise ValueError('Unexpected OAuth permission')
+        config['webapp']={'access':'ANYONE_ANONYMOUS','executeAs':'USER_DEPLOYING'}
+        manifest.write_text(json.dumps(config,indent=2))
 
 if __name__=='__main__':
     parser = argparse.ArgumentParser(description=__doc__)
@@ -61,4 +91,5 @@ if __name__=='__main__':
         direct(dest, release_candidate=args.release_candidate)
         with zipfile.ZipFile(args.output,'w',zipfile.ZIP_DEFLATED) as z:
             for f in dest.iterdir():z.write(f,'project/'+f.name)
-            for f in [here/'DIRECT.md',here.parent/'prototype'/'synthetic-id.jpg']:z.write(f,f.name)
+            if not args.release_candidate:
+                for f in [here/'DIRECT.md',here.parent/'prototype'/'synthetic-id.jpg']:z.write(f,f.name)
