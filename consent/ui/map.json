@@ -1,0 +1,1066 @@
+{
+  "hash": "2a6ad2b43fb9cfd3fcf27c07eb48a079517e539945924cd8585b9c495151ca8a",
+  "fields": {
+    "full_name": {
+      "label": "Legal Full Name",
+      "type": "text",
+      "when": "computed",
+      "limit": 120,
+      "target": "full_name",
+      "page": 1,
+      "rect": [
+        205.0,
+        99.0,
+        570.0,
+        114.0
+      ],
+      "widget": "Text",
+      "source": "first + last"
+    },
+    "preferred_name": {
+      "label": "Preferred Name/Nickname",
+      "type": "text",
+      "when": "optional",
+      "limit": 120,
+      "target": "preferred_name",
+      "page": 1,
+      "rect": [
+        205.0,
+        119.0,
+        570.0,
+        134.0
+      ],
+      "widget": "Text"
+    },
+    "instagram": {
+      "label": "Instagram Handle (Optional)",
+      "type": "text",
+      "when": "optional",
+      "limit": 120,
+      "target": "instagram",
+      "page": 1,
+      "rect": [
+        205.0,
+        139.0,
+        570.0,
+        154.0
+      ],
+      "widget": "Text"
+    },
+    "dob": {
+      "label": "Date of Birth",
+      "type": "date",
+      "when": "always",
+      "limit": 120,
+      "target": "dob",
+      "page": 1,
+      "rect": [
+        205.0,
+        159.0,
+        570.0,
+        174.0
+      ],
+      "widget": "Text"
+    },
+    "phone": {
+      "label": "Phone Number",
+      "type": "tel",
+      "when": "always",
+      "limit": 120,
+      "target": "phone",
+      "page": 1,
+      "rect": [
+        205.0,
+        179.0,
+        570.0,
+        194.0
+      ],
+      "widget": "Text"
+    },
+    "email": {
+      "label": "Email Address",
+      "type": "email",
+      "when": "always",
+      "limit": 254,
+      "target": "email",
+      "page": 1,
+      "rect": [
+        205.0,
+        199.0,
+        570.0,
+        214.0
+      ],
+      "widget": "Text"
+    },
+    "street": {
+      "label": "Street Address",
+      "type": "text",
+      "when": "always",
+      "limit": 120,
+      "target": "street",
+      "page": 1,
+      "rect": [
+        205.0,
+        219.0,
+        570.0,
+        234.0
+      ],
+      "widget": "Text"
+    },
+    "city_state_zip": {
+      "label": "City, State, ZIP",
+      "type": "text",
+      "when": "always",
+      "limit": 120,
+      "target": "city_state_zip",
+      "page": 1,
+      "rect": [
+        205.0,
+        239.0,
+        570.0,
+        254.0
+      ],
+      "widget": "Text"
+    },
+    "emergency_name": {
+      "label": "Emergency Contact Name",
+      "type": "text",
+      "when": "always",
+      "limit": 120,
+      "target": "emergency_name",
+      "page": 1,
+      "rect": [
+        205.0,
+        259.0,
+        570.0,
+        274.0
+      ],
+      "widget": "Text"
+    },
+    "emergency_phone": {
+      "label": "Emergency Contact Phone",
+      "type": "tel",
+      "when": "always",
+      "limit": 120,
+      "target": "emergency_phone",
+      "page": 1,
+      "rect": [
+        205.0,
+        279.0,
+        570.0,
+        294.0
+      ],
+      "widget": "Text"
+    },
+    "id_type": {
+      "label": "ID Type",
+      "type": "text",
+      "when": "always",
+      "limit": 120,
+      "target": "id_type",
+      "page": 1,
+      "rect": [
+        42.0,
+        324.0,
+        157.0,
+        339.0
+      ],
+      "widget": "Text"
+    },
+    "id_number": {
+      "label": "ID Number",
+      "type": "text",
+      "when": "always",
+      "limit": 120,
+      "target": "id_number",
+      "page": 1,
+      "rect": [
+        169.0,
+        324.0,
+        324.0,
+        339.0
+      ],
+      "widget": "Text"
+    },
+    "id_state": {
+      "label": "State Issued",
+      "type": "text",
+      "when": "always",
+      "limit": 120,
+      "target": "id_state",
+      "page": 1,
+      "rect": [
+        336.0,
+        324.0,
+        431.0,
+        339.0
+      ],
+      "widget": "Text"
+    },
+    "id_expiration": {
+      "label": "Expiration Date",
+      "type": "date",
+      "when": "always",
+      "limit": 120,
+      "target": "id_expiration",
+      "page": 1,
+      "rect": [
+        443.0,
+        324.0,
+        561.0,
+        339.0
+      ],
+      "widget": "Text"
+    },
+    "appointment_date": {
+      "label": "Appointment Date",
+      "type": "date",
+      "when": "always",
+      "limit": 120,
+      "target": "appointment_date",
+      "page": 1,
+      "rect": [
+        205.0,
+        423.0,
+        570.0,
+        438.0
+      ],
+      "widget": "Text"
+    },
+    "tattoo_placement": {
+      "label": "Tattoo Placement",
+      "type": "text",
+      "when": "always",
+      "limit": 120,
+      "target": "tattoo_placement",
+      "page": 1,
+      "rect": [
+        205.0,
+        443.0,
+        570.0,
+        458.0
+      ],
+      "widget": "Text"
+    },
+    "tattoo_size": {
+      "label": "Approximate Tattoo Size",
+      "type": "text",
+      "when": "always",
+      "limit": 120,
+      "target": "tattoo_size",
+      "page": 1,
+      "rect": [
+        205.0,
+        463.0,
+        570.0,
+        478.0
+      ],
+      "widget": "Text"
+    },
+    "session_current": {
+      "label": "Session Count",
+      "type": "number",
+      "when": "always",
+      "limit": 3,
+      "target": "session_current",
+      "page": 1,
+      "rect": [
+        205.0,
+        483.0,
+        240.0,
+        498.0
+      ],
+      "widget": "Text"
+    },
+    "session_total": {
+      "label": "of",
+      "type": "number",
+      "when": "always",
+      "limit": 3,
+      "target": "session_total",
+      "page": 1,
+      "rect": [
+        267.0,
+        483.0,
+        302.0,
+        498.0
+      ],
+      "widget": "Text"
+    },
+    "tattoo_description": {
+      "label": "Tattoo Description",
+      "type": "textarea",
+      "when": "always",
+      "limit": 1200,
+      "target": "tattoo_description",
+      "page": 1,
+      "rect": [
+        205.0,
+        503.0,
+        570.0,
+        548.0
+      ],
+      "widget": "Text"
+    },
+    "med_0": {
+      "label": "Diabetes",
+      "type": "radio",
+      "when": "always",
+      "limit": 120,
+      "target": "med_0",
+      "page": 1,
+      "rect": [
+        42.0,
+        583.0,
+        51.0,
+        592.0
+      ],
+      "widget": "CheckBox"
+    },
+    "med_1": {
+      "label": "Heart Condition",
+      "type": "radio",
+      "when": "always",
+      "limit": 120,
+      "target": "med_1",
+      "page": 1,
+      "rect": [
+        227.0,
+        583.0,
+        236.0,
+        592.0
+      ],
+      "widget": "CheckBox"
+    },
+    "med_2": {
+      "label": "Blood Disorder",
+      "type": "radio",
+      "when": "always",
+      "limit": 120,
+      "target": "med_2",
+      "page": 1,
+      "rect": [
+        412.0,
+        583.0,
+        421.0,
+        592.0
+      ],
+      "widget": "CheckBox"
+    },
+    "med_3": {
+      "label": "Autoimmune Disorder",
+      "type": "radio",
+      "when": "always",
+      "limit": 120,
+      "target": "med_3",
+      "page": 1,
+      "rect": [
+        42.0,
+        600.0,
+        51.0,
+        609.0
+      ],
+      "widget": "CheckBox"
+    },
+    "med_4": {
+      "label": "Seizure Disorder",
+      "type": "radio",
+      "when": "always",
+      "limit": 120,
+      "target": "med_4",
+      "page": 1,
+      "rect": [
+        227.0,
+        600.0,
+        236.0,
+        609.0
+      ],
+      "widget": "CheckBox"
+    },
+    "med_5": {
+      "label": "Keloid Scarring",
+      "type": "radio",
+      "when": "always",
+      "limit": 120,
+      "target": "med_5",
+      "page": 1,
+      "rect": [
+        412.0,
+        600.0,
+        421.0,
+        609.0
+      ],
+      "widget": "CheckBox"
+    },
+    "med_6": {
+      "label": "Skin Condition",
+      "type": "radio",
+      "when": "always",
+      "limit": 120,
+      "target": "med_6",
+      "page": 1,
+      "rect": [
+        42.0,
+        617.0,
+        51.0,
+        626.0
+      ],
+      "widget": "CheckBox"
+    },
+    "med_7": {
+      "label": "Latex Allergy",
+      "type": "radio",
+      "when": "always",
+      "limit": 120,
+      "target": "med_7",
+      "page": 1,
+      "rect": [
+        227.0,
+        617.0,
+        236.0,
+        626.0
+      ],
+      "widget": "CheckBox"
+    },
+    "med_8": {
+      "label": "Pigment/Metal Allergy",
+      "type": "radio",
+      "when": "always",
+      "limit": 120,
+      "target": "med_8",
+      "page": 1,
+      "rect": [
+        412.0,
+        617.0,
+        421.0,
+        626.0
+      ],
+      "widget": "CheckBox"
+    },
+    "med_9": {
+      "label": "Pregnant/Breastfeeding",
+      "type": "radio",
+      "when": "always",
+      "limit": 120,
+      "target": "med_9",
+      "page": 1,
+      "rect": [
+        42.0,
+        634.0,
+        51.0,
+        643.0
+      ],
+      "widget": "CheckBox"
+    },
+    "med_10": {
+      "label": "Blood Thinners",
+      "type": "radio",
+      "when": "always",
+      "limit": 120,
+      "target": "med_10",
+      "page": 1,
+      "rect": [
+        227.0,
+        634.0,
+        236.0,
+        643.0
+      ],
+      "widget": "CheckBox"
+    },
+    "med_11": {
+      "label": "Antibiotics",
+      "type": "radio",
+      "when": "always",
+      "limit": 120,
+      "target": "med_11",
+      "page": 1,
+      "rect": [
+        412.0,
+        634.0,
+        421.0,
+        643.0
+      ],
+      "widget": "CheckBox"
+    },
+    "med_12": {
+      "label": "Immunocompromised",
+      "type": "radio",
+      "when": "always",
+      "limit": 120,
+      "target": "med_12",
+      "page": 1,
+      "rect": [
+        42.0,
+        651.0,
+        51.0,
+        660.0
+      ],
+      "widget": "CheckBox"
+    },
+    "med_13": {
+      "label": "Recent Surgery",
+      "type": "radio",
+      "when": "always",
+      "limit": 120,
+      "target": "med_13",
+      "page": 1,
+      "rect": [
+        227.0,
+        651.0,
+        236.0,
+        660.0
+      ],
+      "widget": "CheckBox"
+    },
+    "med_14": {
+      "label": "Other",
+      "type": "radio",
+      "when": "always",
+      "limit": 120,
+      "target": "med_14",
+      "page": 1,
+      "rect": [
+        412.0,
+        651.0,
+        421.0,
+        660.0
+      ],
+      "widget": "CheckBox"
+    },
+    "medical_explanation": {
+      "label": "Please explain any checked medical condition(s), allergy, medication, or concern:",
+      "type": "textarea",
+      "when": "any yes",
+      "limit": 2400,
+      "target": "medical_explanation",
+      "page": 1,
+      "rect": [
+        42.0,
+        672.0,
+        570.0,
+        706.0
+      ],
+      "widget": "Text"
+    },
+    "screen_yes_0": {
+      "label": "Currently ill or experiencing symptoms of a contagious illness?",
+      "type": "radio",
+      "when": "always",
+      "limit": 120,
+      "target": "screen_yes_0",
+      "page": 2,
+      "rect": [
+        460.0,
+        105.0,
+        469.0,
+        114.0
+      ],
+      "widget": "CheckBox",
+      "source": "screen_0"
+    },
+    "screen_no_0": {
+      "label": "Currently ill or experiencing symptoms of a contagious illness?",
+      "type": "radio",
+      "when": "always",
+      "limit": 120,
+      "target": "screen_no_0",
+      "page": 2,
+      "rect": [
+        515.0,
+        105.0,
+        524.0,
+        114.0
+      ],
+      "widget": "CheckBox",
+      "source": "screen_0"
+    },
+    "screen_yes_1": {
+      "label": "Consumed alcohol within the last 24 hours?",
+      "type": "radio",
+      "when": "always",
+      "limit": 120,
+      "target": "screen_yes_1",
+      "page": 2,
+      "rect": [
+        460.0,
+        122.0,
+        469.0,
+        131.0
+      ],
+      "widget": "CheckBox",
+      "source": "screen_1"
+    },
+    "screen_no_1": {
+      "label": "Consumed alcohol within the last 24 hours?",
+      "type": "radio",
+      "when": "always",
+      "limit": 120,
+      "target": "screen_no_1",
+      "page": 2,
+      "rect": [
+        515.0,
+        122.0,
+        524.0,
+        131.0
+      ],
+      "widget": "CheckBox",
+      "source": "screen_1"
+    },
+    "screen_yes_2": {
+      "label": "Used recreational drugs within the last 24 hours?",
+      "type": "radio",
+      "when": "always",
+      "limit": 120,
+      "target": "screen_yes_2",
+      "page": 2,
+      "rect": [
+        460.0,
+        139.0,
+        469.0,
+        148.0
+      ],
+      "widget": "CheckBox",
+      "source": "screen_2"
+    },
+    "screen_no_2": {
+      "label": "Used recreational drugs within the last 24 hours?",
+      "type": "radio",
+      "when": "always",
+      "limit": 120,
+      "target": "screen_no_2",
+      "page": 2,
+      "rect": [
+        515.0,
+        139.0,
+        524.0,
+        148.0
+      ],
+      "widget": "CheckBox",
+      "source": "screen_2"
+    },
+    "screen_yes_3": {
+      "label": "Sunburn, rash, or injury near the tattoo area?",
+      "type": "radio",
+      "when": "always",
+      "limit": 120,
+      "target": "screen_yes_3",
+      "page": 2,
+      "rect": [
+        460.0,
+        156.0,
+        469.0,
+        165.0
+      ],
+      "widget": "CheckBox",
+      "source": "screen_3"
+    },
+    "screen_no_3": {
+      "label": "Sunburn, rash, or injury near the tattoo area?",
+      "type": "radio",
+      "when": "always",
+      "limit": 120,
+      "target": "screen_no_3",
+      "page": 2,
+      "rect": [
+        515.0,
+        156.0,
+        524.0,
+        165.0
+      ],
+      "widget": "CheckBox",
+      "source": "screen_3"
+    },
+    "initial_0": {
+      "label": "I am at least eighteen (18) years old and have provided valid government-issued identification.",
+      "type": "initials",
+      "when": "adult",
+      "limit": 4,
+      "target": "initial_0",
+      "page": 2,
+      "rect": [
+        42.0,
+        193.0,
+        67.0,
+        207.0
+      ],
+      "widget": "Text"
+    },
+    "initial_1": {
+      "label": "I understand tattooing is a permanent change to my body.",
+      "type": "initials",
+      "when": "always",
+      "limit": 4,
+      "target": "initial_1",
+      "page": 2,
+      "rect": [
+        42.0,
+        211.0,
+        67.0,
+        225.0
+      ],
+      "widget": "Text"
+    },
+    "initial_2": {
+      "label": "I understand there are risks including infection, allergic reaction, scarring, and poor healing.",
+      "type": "initials",
+      "when": "always",
+      "limit": 4,
+      "target": "initial_2",
+      "page": 2,
+      "rect": [
+        42.0,
+        229.0,
+        67.0,
+        243.0
+      ],
+      "widget": "Text"
+    },
+    "initial_3": {
+      "label": "I understand final healed results cannot be guaranteed.",
+      "type": "initials",
+      "when": "always",
+      "limit": 4,
+      "target": "initial_3",
+      "page": 2,
+      "rect": [
+        42.0,
+        247.0,
+        67.0,
+        261.0
+      ],
+      "widget": "Text"
+    },
+    "initial_4": {
+      "label": "I understand colors may heal differently depending on my skin, aftercare, and sun exposure.",
+      "type": "initials",
+      "when": "always",
+      "limit": 4,
+      "target": "initial_4",
+      "page": 2,
+      "rect": [
+        42.0,
+        265.0,
+        67.0,
+        279.0
+      ],
+      "widget": "Text"
+    },
+    "initial_5": {
+      "label": "I understand touch-ups may be necessary and may incur an additional fee.",
+      "type": "initials",
+      "when": "always",
+      "limit": 4,
+      "target": "initial_5",
+      "page": 2,
+      "rect": [
+        42.0,
+        283.0,
+        67.0,
+        297.0
+      ],
+      "widget": "Text"
+    },
+    "initial_6": {
+      "label": "I understand the artist may make minor adjustments to size, placement, or design.",
+      "type": "initials",
+      "when": "always",
+      "limit": 4,
+      "target": "initial_6",
+      "page": 2,
+      "rect": [
+        42.0,
+        301.0,
+        67.0,
+        315.0
+      ],
+      "widget": "Text"
+    },
+    "initial_7": {
+      "label": "I have disclosed all medical conditions, allergies, medications, and relevant concerns.",
+      "type": "initials",
+      "when": "always",
+      "limit": 4,
+      "target": "initial_7",
+      "page": 2,
+      "rect": [
+        42.0,
+        319.0,
+        67.0,
+        333.0
+      ],
+      "widget": "Text"
+    },
+    "initial_8": {
+      "label": "I certify that I am not under the influence of drugs or alcohol.",
+      "type": "initials",
+      "when": "always",
+      "limit": 4,
+      "target": "initial_8",
+      "page": 2,
+      "rect": [
+        42.0,
+        337.0,
+        67.0,
+        351.0
+      ],
+      "widget": "Text"
+    },
+    "initial_9": {
+      "label": "I understand I may stop the procedure at any time but remain financially responsible for work performed.",
+      "type": "initials",
+      "when": "always",
+      "limit": 4,
+      "target": "initial_9",
+      "page": 2,
+      "rect": [
+        42.0,
+        355.0,
+        67.0,
+        369.0
+      ],
+      "widget": "Text"
+    },
+    "initial_10": {
+      "label": "I have received and understand aftercare instructions.",
+      "type": "initials",
+      "when": "always",
+      "limit": 4,
+      "target": "initial_10",
+      "page": 2,
+      "rect": [
+        42.0,
+        373.0,
+        67.0,
+        387.0
+      ],
+      "widget": "Text"
+    },
+    "initial_11": {
+      "label": "I voluntarily consent to receiving this tattoo.",
+      "type": "initials",
+      "when": "always",
+      "limit": 4,
+      "target": "initial_11",
+      "page": 2,
+      "rect": [
+        42.0,
+        391.0,
+        67.0,
+        405.0
+      ],
+      "widget": "Text"
+    },
+    "photo_yes": {
+      "label": "I consent to photos/videos being used for portfolio and promotional purposes.",
+      "type": "radio",
+      "when": "always",
+      "limit": 120,
+      "target": "photo_yes",
+      "page": 2,
+      "rect": [
+        42.0,
+        436.0,
+        51.0,
+        445.0
+      ],
+      "widget": "CheckBox",
+      "source": "photo"
+    },
+    "photo_no": {
+      "label": "I do not consent.",
+      "type": "radio",
+      "when": "always",
+      "limit": 120,
+      "target": "photo_no",
+      "page": 2,
+      "rect": [
+        42.0,
+        453.0,
+        51.0,
+        462.0
+      ],
+      "widget": "CheckBox",
+      "source": "photo"
+    },
+    "client_signature": {
+      "label": "Client Signature",
+      "type": "signature",
+      "when": "always",
+      "limit": 120,
+      "target": "client_signature",
+      "page": 2,
+      "rect": [
+        205.0,
+        557.0,
+        570.0,
+        572.0
+      ],
+      "widget": "Text"
+    },
+    "printed_name": {
+      "label": "Printed Name",
+      "type": "text",
+      "when": "always",
+      "limit": 120,
+      "target": "printed_name",
+      "page": 2,
+      "rect": [
+        205.0,
+        577.0,
+        570.0,
+        592.0
+      ],
+      "widget": "Text"
+    },
+    "client_date": {
+      "label": "Client Date",
+      "type": "date",
+      "when": "always",
+      "limit": 120,
+      "target": "client_date",
+      "page": 2,
+      "rect": [
+        205.0,
+        597.0,
+        570.0,
+        612.0
+      ],
+      "widget": "Text"
+    },
+    "artist_signature": {
+      "label": "Artist Signature",
+      "type": "text",
+      "when": "artist only",
+      "limit": 120,
+      "target": "artist_signature",
+      "page": 2,
+      "rect": [
+        205.0,
+        617.0,
+        570.0,
+        632.0
+      ],
+      "widget": "Text"
+    },
+    "artist_date": {
+      "label": "Artist Date",
+      "type": "text",
+      "when": "artist only",
+      "limit": 120,
+      "target": "artist_date",
+      "page": 2,
+      "rect": [
+        205.0,
+        637.0,
+        570.0,
+        652.0
+      ],
+      "widget": "Text"
+    },
+    "first": {
+      "label": "Legal first name",
+      "type": "text",
+      "when": "always",
+      "limit": 120,
+      "target": "supplement"
+    },
+    "last": {
+      "label": "Legal last name",
+      "type": "text",
+      "when": "always",
+      "limit": 120,
+      "target": "supplement"
+    },
+    "artist": {
+      "label": "Tattoo artist",
+      "type": "text",
+      "when": "always",
+      "limit": 120,
+      "target": "supplement"
+    },
+    "booking": {
+      "label": "Name used when booking, if different",
+      "type": "text",
+      "when": "optional",
+      "limit": 120,
+      "target": "supplement"
+    },
+    "client_id": {
+      "label": "Government Issued ID Upload",
+      "type": "file",
+      "when": "always",
+      "limit": 120,
+      "target": "private file"
+    },
+    "guardian": {
+      "label": "Parent or legal guardian’s legal name",
+      "type": "text",
+      "when": "minor",
+      "limit": 120,
+      "target": "supplement"
+    },
+    "relationship": {
+      "label": "Relationship to client",
+      "type": "text",
+      "when": "minor",
+      "limit": 120,
+      "target": "supplement"
+    },
+    "contact": {
+      "label": "Guardian phone number",
+      "type": "tel",
+      "when": "minor",
+      "limit": 120,
+      "target": "supplement"
+    },
+    "guardian_id": {
+      "label": "Guardian government-issued ID",
+      "type": "file",
+      "when": "minor",
+      "limit": 120,
+      "target": "private file"
+    },
+    "authority": {
+      "label": "I am the parent or legal guardian, have authority to consent, and give written permission for the tattoo described here. I will attend in person with identification and any required proof of guardianship.",
+      "type": "check",
+      "when": "minor",
+      "limit": 120,
+      "target": "supplement"
+    },
+    "guardian_intent": {
+      "label": "I intend my electronic signature to serve as my signature on this consent.",
+      "type": "check",
+      "when": "minor",
+      "limit": 120,
+      "target": "supplement"
+    },
+    "guardian_signature": {
+      "label": "Guardian signature",
+      "type": "signature",
+      "when": "minor",
+      "limit": 120,
+      "target": "supplement"
+    },
+    "guardian_date": {
+      "label": "Guardian signature date",
+      "type": "date",
+      "when": "minor",
+      "limit": 120,
+      "target": "supplement"
+    },
+    "release": {
+      "label": "I voluntarily consent to the tattoo procedure described above and knowingly assume all associated risks. I release and hold harmless Jessica LoveJoy Tattoos and Jessica LoveJoy from claims arising from the procedure except in cases of gross negligence or intentional misconduct.",
+      "type": "check",
+      "when": "always",
+      "limit": 120,
+      "target": "supplement"
+    },
+    "intent": {
+      "label": "I have reviewed this form and intend my electronic signature to serve as my signature on this consent.",
+      "type": "check",
+      "when": "always",
+      "limit": 120,
+      "target": "supplement"
+    }
+  }
+}

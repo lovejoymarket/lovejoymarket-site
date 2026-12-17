@@ -1,0 +1,13 @@
+const vm=require('node:vm'),fs=require('node:fs'),assert=require('node:assert/strict');
+const [dir,today]=process.argv.slice(2);
+const {ctx,db,drive}=require('../prototype/mock.cjs')({dir,today});
+vm.runInContext(fs.readFileSync(dir+'/IntegrationCheck.gs','utf8'),ctx);
+assert.equal(ctx.doGet,undefined);
+assert.equal(ctx.artistRequest,undefined);
+assert.throws(()=>ctx.testV5Integration());
+db.set('MODE','synthetic-only');
+ctx.prepareSandbox_();
+db.set('SELECTED_SANDBOX',db.get('CANDIDATE'));
+ctx.testV5Integration();
+assert.equal([...drive.values()].filter(f=>f.blob).length,4);
+console.log('Editor package simulation passed');
