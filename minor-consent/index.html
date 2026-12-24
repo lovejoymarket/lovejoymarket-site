@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; font-src 'self'">
+<meta name="referrer" content="no-referrer">
+<title>LoveJoy | Minor Consent</title>
+<link rel="stylesheet" href="style.css">
+<script src="page-1.js" defer></script><script src="page-2.js" defer></script><script src="page-3.js" defer></script><script src="pdf.js" defer></script><script src="app.js" defer></script>
+</head>
+<body>
+<header class="site-header">
+  <div class="site-shell">
+    <a href="../tattoo-consent.html" class="brand">LoveJoy Market <span>♡</span></a>
+    <div class="heading"><h1>paperwork before pain</h1><p>Minor tattoo intake &amp; consent</p></div>
+    <span class="badge">Under 18</span>
+  </div>
+  <p class="notice">Parent or legal guardian must be present at the start and during the tattoo. Bring both IDs. No information is uploaded.</p>
+</header>
+<main>
+  <div class="paper-scroller" id="scroller"><div class="paper" id="paper">
+    <img id="template" alt="Current consent form page" draggable="false">
+    <canvas id="ink" width="1530" height="1980" aria-label="Handwrite on this page using Apple Pencil"></canvas>
+    <div id="photos"></div>
+  </div></div>
+</main>
+<footer class="dock" aria-label="Form controls">
+  <div class="dock-inner">
+    <div class="dock-nav">
+      <button id="prev" disabled>Previous</button><span id="pagecount">Page 1 of 3</span><button id="next">Next</button>
+    </div>
+    <div class="dock-actions">
+      <details id="tool-details" class="tool-details">
+        <summary>Writing tools</summary>
+        <div class="tool-panel" aria-label="Writing tools">
+          <h2>writing tools ♡</h2>
+          <div class="tool-group" aria-label="Input mode"><button id="pencil" aria-pressed="true">Pencil</button><button id="scroll" aria-pressed="false">Scroll</button><button id="finger" aria-pressed="false">Finger draw</button></div>
+          <div class="tool-group" aria-label="Advance paperwork"><button id="advance" disabled>Download advance PDF (no photos)</button></div><p class="advance-note">Email is optional. Use an advance copy without photos, or bring the PDF on your device. Verify IDs and consent at the appointment.</p><div class="tool-group" aria-label="Page zoom"><button id="fit" aria-pressed="true">Fit page</button><button id="zoom" aria-pressed="false">Enlarge</button></div>
+          <nav aria-label="Jump to page" class="pages"><button class="tab selected" data-page="0" aria-current="page">Intake &amp; IDs</button><button class="tab" data-page="1">Consent &amp; signatures</button><button class="tab" data-page="2">Artist record</button></nav>
+        </div>
+      </details>
+      <button id="undo" disabled>Undo</button><button id="export" class="primary" disabled>Finish &amp; download PDF</button><button id="new">New form</button>
+    </div>
+    <p id="status" role="status">Loading the blank form…</p><a id="download" hidden>Download prepared PDF</a>
+  </div>
+</footer>
+<dialog id="reset-dialog"><h2>Start a new blank form?</h2><p id="reset-text">Make sure the previous PDF is saved first. All current marks and photos will be erased from this page.</p><div class="dialog-actions"><button id="cancel">Keep this form</button><button id="confirm" class="primary">Clear and start new</button></div></dialog>
+<input id="picker" type="file" accept="image/*" hidden aria-label="Choose photo">
+</body></html>
