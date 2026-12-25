@@ -229,6 +229,7 @@
       if(form)preference.closest('label').hidden=!!selected;
       primary.required=!!selected;
       primary.disabled=backup.disabled=!selected;
+      form?.dispatchEvent(new Event('studio-selection'));
     }
     const windows=q('.lj-windows');
     const clock=new Intl.DateTimeFormat('en-US',{timeZone:'America/Indiana/Indianapolis',hour:'numeric',minute:'2-digit'});
@@ -437,7 +438,8 @@
       message.textContent='Checking the studio calendar…';
       try {
         if(!studioEndpoint) throw Error();
-        const response=await fetch(studioEndpoint+'?t='+Date.now(),{cache:'no-store',credentials:'omit',signal:AbortSignal.timeout(15000)});
+        const regular=typeof depositEndpoint!=='undefined' && depositEndpoint && context!=='gift' && !form?.hasAttribute('data-certificate');
+        const response=await fetch(studioEndpoint+'?t='+Date.now()+(regular?'&booking=deposit':''),{cache:'no-store',credentials:'omit',signal:AbortSignal.timeout(15000)});
         const result=await response.json();
         if(!response.ok || result.ok!==true)throw Error();
         availability={};

@@ -1,4 +1,4 @@
-// V8. Bundle with studio-rules.js and gift-pool.js. Only guestbook submissions write to a private review sheet. No event writes.
+// V8. Bundle with studio-rules.js and gift-pool.js. The standard bundle never writes events. Deposit hooks require the separate build.
 function json_(obj) {
   return ContentService.createTextOutput(JSON.stringify(obj)).setMimeType(ContentService.MimeType.JSON);
 }
@@ -34,16 +34,28 @@ function busy_(fresh) {
   cache.put('spring27',JSON.stringify(busy),30);
   return busy;
 }
+// Never put holds in the 30-second FreeBusy cache.
+function availability_(fresh){
+  const busy=busy_(fresh);
+  return typeof depositBlocks_==='function' ? busy.concat(depositBlocks_()) : busy;
+}
 function doGet(e){
   if(e && e.parameter && e.parameter.action==='reviews'){
     try{return json_({ok:true,reviews:publicReviews_()});}catch(err){return json_({ok:false});}
   }
   // Only publish eligible starts. Raw FreeBusy intervals stay inside Apps Script.
   try{
-    const busy=busy_(false), open={1:[],3:[],6:[]}, now=Date.now();
+    const deposit=e?.parameter?.booking==='deposit' && typeof depositEligible_==='function';
+    const cleanup=deposit?cleanupMinutes_():0;
+    const busy=availability_(false), open={1:[],3:[],6:[]}, now=Date.now();
     for(let t=Date.parse(studio.first);t<=Date.parse(studio.last);t+=86400000){
       const day=new Date(t).toISOString().slice(0,10);
-      for(const h of [1,3,6])open[h].push(...studio.starts(day,h,busy,now));
+      for(const h of [1,3,6]){
+        const starts=studio.starts(day,h,busy,now);
+        if(deposit){
+          open[h].push(...starts.filter(start=>depositEligible_(start,h,busy,now,cleanup)));
+        }else open[h].push(...starts);
+      }
     }
     return json_({ok:true,open});
   }
@@ -81,7 +93,7 @@ function photos_(images,tattoo,limit=5){
     return Utilities.newBlob(bytes,'image/jpeg',role+'-'+counts[role]+'.jpg');
   });
 }
-function verify_(kind,f){
+function verify_(kind,f,currentBusy){
   const tattoo='name email session placement size availability guest idea booking_acknowledged guests_acknowledged policies_acknowledged';
   const collab='name email collaboration_type role pitch budget acknowledgment';
   const specs={
@@ -126,7 +138,7 @@ function verify_(kind,f){
     }
     check_(!f.alternate||f.requested && +f.alternate!==+f.requested);
     if(f.requested){
-      const busy=busy_(true);
+      const busy=currentBusy || availability_(true);
       for(const stamp of [f.requested,f.alternate].filter(Boolean)){
         const day=Utilities.formatDate(new Date(+stamp),'America/Indiana/Indianapolis','yyyy-MM-dd');
         if(kind==='certificate-booking' && Date.now()<studio.credit && day>studio.promoLast)throw Error('busy');
@@ -140,7 +152,14 @@ function doPost(e){
   const lock=LockService.getScriptLock();
   try{
     check_(e.postData.contents.length<=12100000 && e.contentLength<=12100000);
-    const {requestId,started,kind,fields:f,images}=JSON.parse(e.postData.contents);
+    const input=JSON.parse(e.postData.contents);
+    const {requestId,started,kind,fields:f,images}=input;
+    if(typeof depositPost_==='function' && (kind==='deposit' || kind==='deposit-status')){
+      return json_(depositPost_(input,lock));
+    }
+    // The isolated test build must never reach production mail or gift handlers.
+    const sandbox=typeof depositSandbox_!=='undefined' && depositSandbox_;
+    if(sandbox && kind!=='tattoo-inquiry')return json_({ok:false});
     if(kind==='gift-delivery'){
       check_(e.postData.contents.length<=6000 && lock.tryLock(3000));
       return json_(giftRequest_(f));
@@ -171,7 +190,7 @@ function doPost(e){
     });
     if(kind==='certificate-booking')lines.unshift('Verify payment and redemption privately. '+(Date.now()<studio.credit?'Promotional request':'Paid credit only'));
     cache.put(rate,String(count+1),600);cache.put('total',String(globalCount+1),600);
-    MailApp.sendEmail({to:'hello@lovejoymarket.co',replyTo:f.email,subject:'LoveJoy | '+title+' inquiry',
+    MailApp.sendEmail({to:sandbox?squareSettings_().owner:'hello@lovejoymarket.co',replyTo:f.email,subject:'LoveJoy | '+title+' inquiry',
       body:lines.join('\n\n'),attachments});
     cache.put(key,'yes',21600);
     return json_({ok:true,requestId});

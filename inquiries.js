@@ -27,7 +27,11 @@
   trap.name='company_url'; trap.className='lj-trap';
   const images=[];
   let processing=false,sending=false,done=false;
-  function lock(){send.disabled=processing||sending||done;}
+  let pay;
+  function lock(){
+    send.disabled=processing||sending||done;
+    if(pay)pay.disabled=send.disabled;
+  }
   function upload(label,role,max){
     const wrap=document.createElement('label');
     wrap.textContent=label+' (up to '+max+') ';
@@ -111,6 +115,28 @@
   }
   submit.classList.add('lj-email-fallback');
   submit.textContent='Open email draft instead';
+  if(kind==='tattoo-inquiry' && typeof depositEndpoint!=='undefined' && depositEndpoint){
+    const panel=document.createElement('section');
+    panel.hidden=true;
+    panel.className='booking-checks';
+    panel.innerHTML='<p>'+(depositPreview?'Sandbox only · Use test details and test photos. ':'')+'Your first choice is held for 15 minutes while you check out. Add a reference and a placement photo first.</p>'+
+      '<label><input type="checkbox"><span>I can reschedule twice with at least 24 hours’ notice, subject to availability. After that, I’ll need a new deposit.</span></label>';
+    pay=document.createElement('button');
+    pay.type='submit';pay.className='session-button lj-send';
+    const manual=document.createElement('p');
+    manual.textContent='Want to check with Jessie first? Send an inquiry without paying below.';
+    panel.append(pay,manual);group.append(panel);
+    let selection='';
+    form.addEventListener('studio-selection',()=>{
+      const time=form.elements.requested;
+      const amount={'1hour':50,'3hour':125,fullday:250}[form.elements.session.value];
+      const next=amount && time?.value && !time.disabled ? amount+'-'+time.value : '';
+      if(selection!==next)panel.querySelector('input').checked=false;
+      selection=next;
+      panel.hidden=!selection;
+      pay.textContent='Hold my time & pay $'+amount+' ♡';
+    });
+  }
   group.append(send);
   function showConfirmation(){
     if(typeof HTMLDialogElement==='undefined' || !HTMLDialogElement.prototype.showModal) return;
@@ -149,7 +175,8 @@
   const started=Date.now();
   let last='',requestId;
   form.addEventListener('submit',async event=>{
-    if(event.submitter && event.submitter!==send) return;
+    const deposit=!!pay && event.submitter===pay;
+    if(event.submitter && event.submitter!==send && !deposit) return;
     event.preventDefault();event.stopImmediatePropagation();
     if(sending||processing||done||!form.reportValidity())return;
     if(form.matches('[data-booking-inquiry]') && !form.bookingPayload?.())return;
@@ -162,20 +189,44 @@
     for(const [key,value] of new FormData(form)){
       if(typeof value==='string')fields[key]=[fields[key],value.trim()].filter(Boolean).join(', ');
     }
-    const body=JSON.stringify({kind,fields,images});
+    const route=deposit?'deposit':kind;
+    if(deposit){
+      if(pay.parentElement.hidden || !fields.requested || !pay.parentElement.querySelector('input').checked){
+        status.textContent='Choose a time and check the rescheduling agreement first.';return;
+      }
+      if(!images.some(i=>i.role==='reference') || !images.some(i=>i.role==='placement')){
+        status.textContent='Please add a reference and a placement photo.';return;
+      }
+      fields.deposit_terms='deposit-v1';
+      delete fields.alternate;
+    }
+    const body=JSON.stringify({kind:route,fields,images});
     if(body.length>12000000){status.textContent='Too large for direct sending. Remove photos or use email.';return;}
     sending=true;lock();status.textContent='Sending…';
     try{
       if(body!==last){requestId=crypto.randomUUID();last=body;}
       const response=await fetch(studioEndpoint,{method:'POST',credentials:'omit',redirect:'follow',
-        body:JSON.stringify({kind,fields,images,requestId,started}),signal:AbortSignal.timeout(60000)});
+        body:JSON.stringify({kind:route,fields,images,requestId,started}),signal:AbortSignal.timeout(60000)});
       const result=await response.json();
       if(!response.ok || result.ok!==true || result.requestId!==requestId){
         if(result.error==='busy'){status.textContent='That time is no longer open. Refresh availability and choose again.';return;}
         throw Error();
       }
+      if(deposit){
+        const url=new URL(result.checkout);
+        const hosts=depositPreview?['sandbox.square.link','sandbox.squareup.com']:['square.link','squareup.com'];
+        if(url.protocol!=='https:' || url.username || url.password || !hosts.includes(url.host))throw Error();
+        status.textContent='Your time is on hold. Opening Square…';
+        window.top.location.assign(url.href);
+        done=true;
+        return;
+      }
       done=true;status.textContent=application?'Your application is with me ♡ Please wait for confirmation.':'I’ve got your note ♡ If you requested a date, please wait for my confirmation.';
     } catch {
+      if(deposit){
+        status.textContent='Checkout unconfirmed. If you’ve already paid, please contact Jessie before trying again.';
+        return;
+      }
       status.textContent='Delivery unconfirmed. Your details are still here. Check with Jessie before resending or use the email option and attach photos manually.';
     } finally {sending=false;lock();}
     if(done) showConfirmation();

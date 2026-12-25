@@ -1,5 +1,6 @@
 (() => {
   'use strict';
+  const depositForm = form => typeof depositEndpoint !== 'undefined' && depositEndpoint && form.id === 'tattoo-inquiry-form';
   const REGULAR_DEPOSIT = 'https://square.link/u/exMcKsyN';
   const MEMORIAL_BOOKING_START = Date.parse('2026-10-27T00:00:00-04:00');
   const MEMORIAL_END = Date.parse('2026-11-01T20:00:00-05:00');
@@ -211,6 +212,11 @@
     const memorial = select.value === 'recuerdame';
     summary.textContent = `${info.duration}-hour appointment · $${info.total} total · $${info.deposit} nonrefundable deposit toward your total · $${info.total - info.deposit} due at your appointment.${memorial ? ' Recuérdame applies to approved memorial tattoos held November 1, 2026 only. Stencil placement and aftercare are included in your one-hour block.' : ''}`;
     form.querySelector('[data-booking-payment-ack]').textContent = memorial ? 'I have read the event details and regular tattoo policies, including the memorial-only limits, $25 nonrefundable deposit toward the $75 total, and one-guest rule. I understand my appointment requires approval and payment.' : `I understand the $${info.deposit} deposit is nonrefundable, is applied toward my $${info.total} session, and leaves a $${info.total - info.deposit} balance. My appointment is confirmed once my tattoo and time are approved and my deposit is received.`;
+    if (depositForm(form) && !memorial) {
+      form.querySelector('[data-booking-payment-ack]').textContent = `My $${info.deposit} deposit is nonrefundable and goes toward my $${info.total} session. I’ll owe $${info.total - info.deposit} at my appointment. I’ll wait for confirmation before making plans.`;
+      pay.hidden = true;
+      return;
+    }
     if (memorial) {
       pay.hidden = true;
       return;
@@ -296,7 +302,7 @@
       if (!dates.value) dates.value = 'December 2026';
       dates.previousElementSibling.textContent = 'Preferred December dates and times *';
     }
-    enableInquiryDraft(form);
+    if (!depositForm(form)) enableInquiryDraft(form);
 
     form.elements.namedItem('session').addEventListener('change', () => updateForm(form, getState()));
     form.elements.namedItem('first_choice').addEventListener('change', () => populateTimes(form, getState()));
