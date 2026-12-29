@@ -1,0 +1,79 @@
+/* Shared chrome for the booking window and the Digital Closet. */
+.lj-desk{--ice:#acd9ff;--pink:#ff80ba;--ink:#03192e;--blue:linear-gradient(#f8fdff,#b1d8fa 46%,#74afe3);--jam:linear-gradient(#ff9fcc,#f6549e 45%,#ce0061);color:#eff7ff;font:16px/1.45 Verdana,sans-serif;max-width:1380px;margin:auto;min-width:0}
+.lj-desk *, .lj-desk *::before,.lj-desk *::after{box-sizing:border-box;min-width:0}
+.lj-desk [hidden]{display:none!important}
+.lj-desk :is(h1,h2,h3,p){margin:0;color:inherit;text-shadow:none;text-transform:none;letter-spacing:normal}
+.lj-desk a{color:var(--pink);text-underline-offset:3px}
+.lj-desk a:focus-visible,.lj-desk :is(button,input,select,summary):focus-visible{outline:3px solid #ff65ae;outline-offset:3px}
+.lj-desk .intro{padding:.6em 0 1.4em}
+.lj-desk .intro small{color:#ffabd4;font-size:.7rem;letter-spacing:.26em;font-weight:800}
+.lj-desk .intro h1,.lj-desk .intro h2{font:700 clamp(2.5rem,5vw,4.25rem)/1 Unique,sans-serif;margin:.12em 0;color:#d4ebff}
+.lj-desk .columns{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:1rem;align-items:start}
+.lj-desk .win{border:1.5px solid var(--ice);border-radius:12px;background:linear-gradient(135deg,#0a2948f7,#03162df2 70%);box-shadow:inset 0 0 16px #0005,0 10px 22px #0003;color:#f5faff;position:relative}
+.lj-desk .bar{display:flex;align-items:center;justify-content:space-between;gap:8px;background:var(--blue);box-shadow:inset 0 0 0 1px #fff9,inset 0 -3px 4px #498dca7a;color:var(--ink);font:bold clamp(17px,2vw,22px)/1.16 Arial,sans-serif;border-radius:10px 10px 7px 7px;padding:10px 15px}
+.lj-desk .bar:after{content:"✦  ♡  ✦";font:700 14px/1 Verdana;white-space:nowrap}
+.lj-desk .pad{padding:clamp(12px,1.55vw,23px);display:grid;gap:16px}
+.lj-desk :is(button,select,input:not([type=radio],[type=checkbox]),textarea,.action){appearance:none;display:inline-flex;align-items:center;justify-content:center;padding:9px 13px;font:700 1rem/1.25 Arial,sans-serif;background:var(--blue);border:1px solid #8fcfff;color:var(--ink);border-radius:9px;min-height:44px;box-shadow:inset 0 1px 2px #fff9,0 1px 2px #00152e44;text-align:center;cursor:pointer;text-decoration:none}
+.lj-desk :is(input:not([type=radio],[type=checkbox]),textarea,select){width:100%;background:linear-gradient(white,#d0e8ff);font:400 16px/1.4 Arial;text-align:left;cursor:text;margin:0}
+.lj-desk select{cursor:pointer;appearance:auto}
+.lj-desk label{font:700 .95rem/1.4 Arial;display:grid;gap:6px;align-content:start}
+.lj-desk :is(button[aria-pressed=true],button.hot,.action.hot,button:hover:not(:disabled)){background:var(--jam);color:#fff;border-color:#ffadd4;text-shadow:0 1px 2px #680330}
+.lj-desk button:disabled{cursor:default;opacity:.62}
+.lj-desk button.hot{width:100%;font-size:1.18rem;min-height:50px}
+.lj-desk :is(input[type=checkbox],input[type=radio]){width:21px;height:21px;accent-color:#f71981;flex:none;margin:0}
+.lj-desk :is(.flex,.choice){display:flex;align-items:center;gap:10px}
+.lj-desk .flex{justify-content:space-between}
+.lj-desk .flex>*{flex:1}
+.lj-desk .split{border-top:1px solid #b2d6f999;padding-top:14px}
+.lj-desk .money{font-variant-numeric:tabular-nums;white-space:nowrap}
+.lj-desk .small{font:400 .9rem/1.45 Arial,sans-serif}
+.lj-desk .line{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 0;border-bottom:1px solid #86b8e793;font:16px/1.4 Arial,sans-serif}
+.lj-desk .line:first-child{padding-top:0}
+.lj-desk .total{font-size:1.32rem;font-weight:800;border:none}
+.lj-desk .total .money,.lj-desk .accent{color:#ff95c8}
+.lj-desk .steps{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.lj-desk .steps button{min-width:36px;padding:3px;min-height:36px;font-size:1.23rem}
+.lj-desk .chooses{display:flex;gap:6px;flex-wrap:wrap}
+.lj-desk .chooses button{flex:auto;min-height:40px;padding:6px 10px}
+.lj-desk .session{padding:.85em .65em;display:flex;align-items:center;border:1px solid var(--ice);border-radius:10px;font:400 clamp(.85rem,1.1vw,1rem)/1.4 Arial;cursor:pointer;background:linear-gradient(20deg,#24567e36,transparent)}
+.lj-desk .session:has(:checked){border:2px solid #ff85bf;background:linear-gradient(140deg,#ff196b50,#ff90ca22);padding:calc(.85em - 1px) calc(.65em - 1px)}
+.lj-desk .session strong{display:block;font-size:1.25em}
+.lj-desk .calendar{background:linear-gradient(135deg,#00294b,#06152a);border:1px solid var(--ice);padding:10px;border-radius:10px;box-shadow:0 12px 30px #01091f88}
+.lj-desk .dates{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;text-align:center;font-size:.87rem;align-items:center;margin-top:12px}
+.lj-desk .dates button{padding:3px;min-height:37px}
+.lj-desk .dates button:not(:disabled):not([aria-pressed=true]):not(:hover){background:#05192d;color:white;border:1.5px solid var(--pink)}
+.lj-desk .dates button:disabled{background:#34445b;color:#ddd;border:none;box-shadow:none}
+.lj-desk .shirt-pair{background:url(Clown_Phase_Final_Approved.png) center var(--row,45.5%)/100% auto no-repeat;aspect-ratio:2/1;border-radius:7px}
+.lj-desk .terms label{display:flex;align-items:flex-start;gap:10px;margin:12px 0}
+.lj-desk .terms label span{color:inherit;font:400 15px/1.42 Arial}
+.lj-desk .terms [data-booking-policy-note]{color:#ffb3d9}
+.lj-desk output{display:block}
+.lj-desk output:empty{display:none}
+.lj-desk .subwin{background:#dcedff;color:var(--ink);border-radius:8px;padding:14px}
+.lj-desk .summary{cursor:pointer;font-weight:700}
+body:has(.lj-desk) .myspace-shell:has(.lj-desk){max-width:1400px;width:96%;display:block;margin:auto}
+@media(max-width:850px){
+ .lj-desk .columns{grid-template-columns:100%}
+ .lj-desk .line{font-size:15px;flex-wrap:wrap}
+ .lj-desk .flex{gap:7px}
+ .lj-desk .session{display:grid;grid-template-columns:auto 1fr;padding:9px 5px;gap:4px}
+ .lj-desk .session:has(:checked){padding:8px 4px}
+ .lj-desk .session input{align-self:start;width:15px;height:15px;margin-top:3px}
+ .lj-desk .session span{font-size:12px}
+ .lj-desk .session strong{font-size:15px}
+ .lj-desk .bar{padding:10px}
+}
+@media(prefers-reduced-motion:reduce){.lj-desk *{animation:none!important;transition:none!important}}
+
+.lj-desk .terms .booking-checks{display:block;margin:0}
+.lj-desk .terms label span{display:block}
+.lj-desk .terms label{margin:1rem 0;line-height:1.45}
+.lj-desk .terms label:last-of-type{margin-bottom:4px}
+.lj-desk .terms label input{margin:2px 0}
+.lj-desk .terms label span{margin:0}
+.lj-desk .intro h1{color:#d5eeff!important;text-align:left!important}
+@media(min-width:900px){
+ .lj-desk #options{display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:12px}
+ .lj-desk #options p{grid-column:1/-1}
+ .lj-desk #contact{grid-template-columns:1fr 1fr}
+}

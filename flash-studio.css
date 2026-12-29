@@ -1,0 +1,20 @@
+@font-face{font-family:InkScript;src:url(dancing-script-latin-600-normal.woff2)}
+#ink-game{background:radial-gradient(ellipse at 50% 12%,#192247,#050c1f 65%);border:4px double #a8ceff;padding:12px;box-shadow:inset 0 0 9px #5b89d6;text-align:center}
+.ig-name{font:bold 2rem Georgia;letter-spacing:.08em;text-transform:uppercase;color:#e0f1ff;text-shadow:0 3px #56699e}
+.ig-name b{color:#ff86c1;font:1.7rem Unique;letter-spacing:.16em}
+#ink-game .ig-set{display:grid;grid-template-columns:1fr 1.52fr 1fr;gap:10px;margin:12px auto 0}
+#ink-game .ig-rail,#ink-game .ig-booth{border:2px solid #bcdcff;border-radius:10px;padding:10px;background:#030d24;display:flex;flex-direction:column;gap:9px;text-align:left;justify-content:center;box-shadow:inset 0 0 6px #6880cd}
+#ink-game .ig-rail>strong{text-align:center;letter-spacing:.12em;color:#ffabd4;text-transform:uppercase}
+#ink-game .ig-rail label{font-size:.86rem}
+#ink-game select{min-height:36px;padding:5px}
+#ink-game canvas{width:100%;image-rendering:pixelated;touch-action:none;cursor:grab;max-height:540px;object-fit:fill;border:1px solid #ff89b5}
+#ink-game canvas:focus{outline:2px solid #ff89b5}
+#ink-game .chooses button{min-height:44px}
+#ink-game #flash button{font-size:1.65rem}
+#ink-game #add-letters{background:var(--jam);color:white}
+#ink-game .flex{gap:5px}
+#ink-game .flex button{padding:6px}
+@media(max-width:920px){#ink-game .ig-set{grid-template-columns:100%}#ink-game .ig-booth{grid-row:1}#ink-game canvas{width:min(100%,365px);margin:auto}#ink-game #look{display:grid;grid-template-columns:1fr 1fr}#ink-game .ig-rail{padding:8px}#ink-game{padding:6px}}
+#ink-game #flash{display:grid;grid-template-columns:repeat(3,1fr)}
+#ink-game canvas{max-width:396px;align-self:center}
+#ink-game .ig-booth{background:linear-gradient(90deg,#06091f,#351443,#06091f)}
