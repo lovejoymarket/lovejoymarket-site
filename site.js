@@ -2868,7 +2868,6 @@ buildAmbientStars();
     ['starcade#heart-attack','Heart Attack'],
     ['starcade#glitterworm','Glitterworm'],
     ['starcade#susan','Susan'],
-    ['starcade#tattoo-studio','LoveJoy Tattoo Studio','tattoo dress up game'],
     ['starcade#sun-sign','Guess my sign','quiz'],
     ['holiday-certificates#inquiry','Help with a gift certificate','lost link redeem prepaid credit booking'],
     ['merch','Merch shop','buy prints shirts stickers order pickup shipping'],
