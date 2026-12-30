@@ -2858,7 +2858,6 @@ buildAmbientStars();
   if(!nav || document.body.classList.contains('lj-embedded'))return;
   const pages=[
     ['tattoo-inquiry','Book a tattoo','appointment calendar availability dates times inquiry scheduling openings'],
-    ['holiday-certificates','Tattoo gift certificates','gift card holiday buy purchase square present'],
     ['tattoo-sessions','Tattoo sessions + pricing','cost deposit payment square rates'],
     ['market','Market','vendors makers shopping'],
     ['popups','Pop-ups + events','popups calendar dates'],
@@ -2869,7 +2868,6 @@ buildAmbientStars();
     ['starcade#glitterworm','Glitterworm'],
     ['starcade#susan','Susan'],
     ['starcade#sun-sign','Guess my sign','quiz'],
-    ['holiday-certificates#inquiry','Help with a gift certificate','lost link redeem prepaid credit booking'],
     ['merch','Merch shop','buy prints shirts stickers order pickup shipping'],
     ['index#nonsense','Extremely Important Survey','random nonsense quiz games'],
     ['index#lovejoy-reviews','Guestbook','reviews survey feedback'],
@@ -2880,7 +2878,6 @@ buildAmbientStars();
     ['tattoo-session-3hour','3 hour tattoo session','three pricing deposit'],
     ['tattoo-session-fullday','6 hour tattoo session','six full day pricing deposit'],
     ['tattoo-policies','Tattoo policies','rules deposit cancellation'],
-    ['holiday-certificates#certificate-policies','Gift certificate policies','terms'],
     ['tattoo-consent','Tattoo consent','form'],
     ['tattoo-parties','Tattoo parties','party'],
     ['tattoo-party-inquiry','Tattoo party inquiry','book party'],
