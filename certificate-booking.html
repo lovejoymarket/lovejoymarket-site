@@ -54,9 +54,9 @@
 </style>
 <link rel="stylesheet" href="studio.css?v=20261216-finish"/>
 <script defer src="studio-config.js"></script>
-<script defer src="studio-rules.js"></script>
-<script defer src="studio-calendar.js?v=20261216-finish"></script>
-<script defer src="inquiries.js?v=20261216-finish"></script>
+<script defer src="studio-rules.js?v=20261229-availability"></script>
+<script defer src="studio-calendar.js?v=20261229-availability"></script>
+<script defer src="inquiries.js?v=20261229-availability"></script>
 </head>
 <body class="tattoo-page flash-update-page">
 <div aria-hidden="true" class="star-rain"></div><div aria-hidden="true" class="ambient-stars"></div>
@@ -86,7 +86,7 @@
 <label><span>Placement *</span><input name="placement" type="text" required maxlength="160" placeholder="For example: outer forearm"/></label>
 <label><span>Approximate size *</span><input name="size" type="text" required maxlength="120" placeholder="For example: 4 inches"/></label>
 <label><span>Color direction</span><select name="color"><option>Black &amp; gray</option><option>Color</option><option>Mostly black &amp; gray with color</option><option>Not sure</option></select></label>
-<label data-booking-availability-label><span>Preferred dates and times *</span><input name="availability" type="text" required maxlength="300" placeholder="Tell me when you are available"/></label>
+<label hidden data-booking-availability-label><span>Selected calendar date and time</span><input name="availability" type="text" readonly maxlength="300"/></label>
 <label><span>Will you bring a guest? *</span><select name="guest" required><option value="">Choose one...</option><option value="none">No guest</option><option value="adult">One adult guest</option><option value="child">One child, bringing them is necessary</option></select></label>
 </div>
 <label class="tattoo-form-wide"><span>Tell me your tattoo idea. *</span><textarea name="idea" rows="5" required maxlength="3000"></textarea></label>

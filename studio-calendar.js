@@ -5,6 +5,22 @@
   const today=()=>new Intl.DateTimeFormat('sv-SE',{timeZone:'America/Indiana/Indianapolis'}).format(new Date());
   const stamp=day=>new Date(day+'T12:00Z').toLocaleDateString('en-GB',{timeZone:'UTC',month:'short',day:'numeric',year:'numeric'});
   const monthUI='<div class="lj-nav"><button type="button" aria-label="Previous month">‹</button><strong aria-live="polite"></strong><button type="button" aria-label="Next month">›</button></div><div class="lj-grid"></div>';
+  async function fetchAvailability(days){
+    if(!studioEndpoint)throw Error('offline');
+    const response=await fetch(studioEndpoint+'?t='+Date.now(),{cache:'no-store',credentials:'omit',signal:AbortSignal.timeout(15000)});
+    const result=await response.json();
+    if(!response.ok||result.ok!==true)throw Error('offline');
+    const open={};
+    for(const h of [1,3,6]){
+      if(Array.isArray(result.open?.[h])&&result.open[h].every(Number.isSafeInteger)){
+        open[h]=new Set(result.open[h]);
+      }else if(!result.open&&Array.isArray(result.busy)&&result.busy.every(b=>Array.isArray(b)&&b.length===2&&b.every(Number.isSafeInteger)&&b[0]<b[1])){
+        open[h]=new Set(days.flatMap(d=>studio.starts(d,h,result.busy)));
+      }else throw Error('offline');
+    }
+    return open;
+  }
+  const validDay=(d)=>/^\d{4}-\d\d-\d\d$/.test(d)&&Number.isFinite(Date.parse(d))&&new Date(d).toISOString().slice(0,10)===d;
   // One calendar per page. Keep booking controls inside their original form.
   function positionCalendar(calendar, label) {
     const main=document.querySelector('main');
@@ -44,7 +60,7 @@
       btn.type='button';btn.disabled=!state;btn.dataset.day=d;
       btn.textContent=state==='full'?n+' ×':n;
       if(state==='full')btn.dataset.full='';
-      btn.setAttribute('aria-label',stamp(d)+' '+(state==='full'?'fully unavailable, view times':state||'unavailable'));
+      btn.setAttribute('aria-label',stamp(d)+' '+(state==='full'?'booked, view unavailable times':state||'unavailable'));
       btn.onclick=()=>select(d);grid.append(btn);
     }
   }
@@ -65,7 +81,41 @@
     const [prev,next]=panel.querySelectorAll('button');
     const note=panel.querySelector('p'),menu=panel.querySelector('select');
     const minimum=party?form?.elements.preferred_date.min||new Date(Date.parse(today())+30*86400000).toISOString().slice(0,10):today();
-    let items=[];
+    let items=[],proposalOpen=null;
+    const proposalDays=[];
+    if(proposal)for(let t=Date.parse(minimum);t<=Date.parse(studio.last);t+=86400000)proposalDays.push(new Date(t).toISOString().slice(0,10));
+    const proposalAvailable=(d,current=proposalOpen)=>!!current&&proposalDays.includes(d)&&studio.starts(d,1,[],Date.now()).some(t=>current[1].has(t));
+    const proposalFields=proposal&&form?(party?['preferred_date','backup_date']:['date']).map(name=>{
+      const input=form.elements[name], select=document.createElement('select');select.name=name;select.required=input.required;
+      select.add(new Option(name==='preferred_date'?'Choose an available date':'No date selected',''));
+      input.replaceWith(select);return select;
+    }):[];
+    function refreshProposalFields(){
+      for(const field of proposalFields){
+        const old=field.value;field.replaceChildren(new Option(field.required?'Choose an available date':'No date selected',''));
+        for(const d of proposalDays)if(proposalAvailable(d))field.add(new Option(stamp(d),d));
+        if(proposalAvailable(old))field.value=old;
+      }
+    }
+    if(proposal&&form){
+      const state=()=>proposalFields.map(f=>f.value).filter(Boolean);
+      const status=()=>form.querySelector('[data-party-status],[data-event-status]')||note;
+      const valid=current=>{
+        const dates=state();
+        return (!party||!!proposalFields[0].value)&&new Set(dates).size===dates.length&&dates.every(d=>proposalAvailable(d,current));
+      };
+      form.studioValidate=()=>{if(valid(proposalOpen))return true;status().textContent='Choose an available date and a different backup if needed.';return false;};
+      form.studioRecheck=async()=>{
+        if(!form.studioValidate())return false;
+        if(!state().length)return true;
+        try{const fresh=await fetchAvailability(proposalDays);if(!valid(fresh)){proposalOpen=fresh;refreshProposalFields();render();status().textContent='That date is no longer available. Choose another date.';return false;}proposalOpen=fresh;return true;}
+        catch{proposalOpen=null;refreshProposalFields();render();status().textContent='Live dates could not be verified. Please try again.';return false;}
+      };
+    }
+    if(proposal){
+      try{proposalOpen=await fetchAvailability(proposalDays);}catch{proposalOpen=null;}
+      refreshProposalFields();
+    }
     if(!proposal){
       try{
         const response=await fetch('events.json',{cache:'no-store'});
@@ -81,7 +131,7 @@
     const matches=d=>items.filter(e=>e.date===d);
     function apply(d,i=0){
       const item=matches(d)[i];
-      if(!proposal&&!item)return;
+      if((proposal&&!proposalAvailable(d))||(!proposal&&!item))return;
       if(!form){
         const dest=party?'tattoo-party-inquiry':mode==='market'?'market-application-vendor':'events-collaborate';
         location.href=dest+'.html?day='+d+'&event='+i;
@@ -103,7 +153,7 @@
       if(field===el.notes){
         const rest=field.value.replace(/^Event: .*\n?/,'');
         field.value='Event: '+value+'\n'+rest;
-      }else field.value=field.type==='date'?d:value;
+      }else field.value=proposal?d:field.type==='date'?d:value;
       field.dispatchEvent(new Event('input',{bubbles:true}));
       field.focus();
     }
@@ -122,7 +172,7 @@
       const list=panel.querySelector('ul');
       list.replaceChildren();menu.parentNode.hidden=true;
       const visible=items.filter(e=>e.date.startsWith(m));
-      note.textContent=proposal?'Pick a proposed date ♡ Availability requires confirmation.':visible.length?'See a date you like? Tap it to ask me about it ♡':'No confirmed dates this month.';
+      note.textContent=proposal?(proposalOpen?'Choose an open date ♡ Event duration still requires confirmation.':'Live dates unavailable. Please refresh this page before requesting a date.'):visible.length?'See a date you like? Tap it to ask me about it ♡':'No confirmed dates this month.';
       for(const e of visible){
         const li=document.createElement('li');
         li.textContent=[stamp(e.date),e.time,e.title,e.description].filter(Boolean).join(' · ');
@@ -132,7 +182,8 @@
         list.append(li);
       }
       prev.disabled=m<=minimum.slice(0,7);
-      draw(panel,m,d=>proposal?(d>=minimum?'propose':''):matches(d).length?'event':'',pick);
+      draw(panel,m,d=>proposal?(proposalAvailable(d)?'propose':''):matches(d).length?'event':'',pick);
+      if(proposal)next.disabled=m>=studio.last.slice(0,7);
     }
     function move(delta){
       const date=new Date(m+'-01T00:00Z');date.setUTCMonth(date.getUTCMonth()+delta);
@@ -142,7 +193,7 @@
     render();
     const day=params.get('day');
     if(form&&/^\d{4}-\d\d-\d\d$/.test(day)&&day>=minimum){
-      if(proposal)apply(day);
+      if(proposal&&proposalAvailable(day))apply(day);
       else if(matches(day).length){
         m=day.slice(0,7);render();
         const i=+params.get('event');
@@ -180,6 +231,7 @@
       <p role="status"></p>
       <button type="button" data-refresh>Refresh availability</button>
       <div data-month hidden>
+        <label>Appointment date <select data-studio-date aria-label="Appointment date"><option value="">Choose an open date</option></select></label>
         <p class="lj-key">
           <span>Open</span><span>Limited</span><span>Unavailable</span>
         </p>
@@ -191,7 +243,7 @@
         <div data-picks hidden>
           <label>Requested start<select name="requested"></select></label>
           <label>Backup, optional<select name="alternate"></select></label>
-          <button type="button" data-clear>Use preferred dates instead</button>
+          <button type="button" data-clear>Choose another date</button>
         </div>
       </div>`;
     const calendar=outside?host:panel;
@@ -205,7 +257,7 @@
     }
     positionCalendar(calendar, promo?'Certificate appointment calendar':'Tattoo appointment calendar');
     const q=s=>panel.querySelector(s);
-    const month=q('[data-month]'), picks=q('[data-picks]'), grid=q('.lj-grid');
+    const month=q('[data-month]'), picks=q('[data-picks]'), grid=q('.lj-grid'), dateMenu=q('[data-studio-date]');
     const primary=q('[name=requested]'), backup=q('[name=alternate]');
     const refresh=q('[data-refresh]'), message=q('[role=status]');
     const [prev,next]=panel.querySelectorAll('.lj-nav button');
@@ -221,12 +273,16 @@
     let selected=params.get('day')||'', availability=null, expiry, slots, taken;
     if(days.includes(selected))index=months.indexOf(selected.slice(0,7));else selected='';
     function sync(){
-      if(context==='gift' && selected){
-        document.querySelector('[data-holiday-form]').elements.availability.value=primary.value?label(primary.value)+' ET'+(backup.value?' / Backup: '+label(backup.value)+' ET':''):stamp(selected)+' ET';
+      if(context==='gift'){
+        const field=document.querySelector('[data-holiday-form]').elements.availability;
+        field.readOnly=true;field.required=false;field.value=selected&&primary.value?label(primary.value)+' ET'+(backup.value?' / Backup: '+label(backup.value)+' ET':''):'';
+        field.placeholder='Choose an available date and start in the calendar';
       }
-      preference.readOnly=!!selected;
-      if(selected) preference.value=primary.value ? label(primary.value)+' ET'+(backup.value?' / Backup: '+label(backup.value)+' ET':'') : '';
-      if(form)preference.closest('label').hidden=!!selected;
+      preference.readOnly=true;
+      preference.required=false;
+      preference.disabled=false;
+      preference.value=selected&&primary.value ? label(primary.value)+' ET'+(backup.value?' / Backup: '+label(backup.value)+' ET':'') : '';
+      if(form)preference.closest('label').hidden=true;
       primary.required=!!selected;
       primary.disabled=backup.disabled=!selected;
     }
@@ -238,7 +294,7 @@
       view.hidden=!day;
       if(!day)return;
       view.querySelector('h3').textContent=stamp(day)+' · Eastern time';
-      const duration=(studio.hours[session.value]*60+studio.consult)*60000;
+      const duration=((studio.hours[session.value]||1)*60+studio.consult)*60000;
       // A ruled start-time scale. Group consecutive unavailable starts without
       // inferring actual event boundaries from the public availability feed.
       const starts=[...slots[day],...taken[day]].sort((a,b)=>a-b);
@@ -347,7 +403,7 @@
       container.append(form);
       document.addEventListener('studio-date',event=>{
         const {day,session:key}=event.detail;
-        if(!days.includes(day)||!studio.hours[key])return;
+        if(!days.includes(day)||(!studio.hours[key]&&key!=='unsure'))return;
         index=months.indexOf(day.slice(0,7));
         if(session.value!==key){
           session.value=key;
@@ -365,6 +421,7 @@
         if(preference.readOnly)preference.value='';
       }
       selected=day;
+      dateMenu.value=day;
       calendar.classList.toggle('lj-has-day',!!day);
       const activeDialog=embedded?window.frameElement?.closest('dialog'):dialog;
       if(activeDialog?.open){
@@ -396,19 +453,20 @@
       backup.disabled=!primary.value;
     }
     function render(){
-      const h=studio.hours[session.value];
+      const h=studio.hours[session.value]||1;
       month.hidden=false;
       prev.disabled=!index; next.disabled=index===months.length-1;
 
       q('[data-month] p').hidden=!availability||!h;
       slots={};
       if(!availability || !h){
+        dateMenu.replaceChildren(new Option('Live dates unavailable',''));dateMenu.disabled=true;
         draw(panel,months[index],()=>false,()=>{});
         choose('');
-        if(availability) message.textContent='Choose a session length above to see openings, or describe your availability below.';
+        message.textContent='Live times are unavailable. Refresh the calendar before selecting a date.';
         return;
       }
-      message.textContent='Pick a day to see times ♡';
+      message.textContent=session.value==='unsure'||!studio.hours[session.value]?'Not sure yet? Choose a provisional one-hour start. I’ll confirm the session length with you. ♡':'Pick a day to see times ♡';
       taken={};
       const now=Date.now();
       for(const d of days){
@@ -416,18 +474,32 @@
         slots[d]=usual.filter(t=>availability[h].has(t));
         taken[d]=usual.filter(t=>!availability[h].has(t));
       }
-      draw(panel,months[index],d=>slots[d]?.length?(taken[d].length?'partial':'open'):taken[d]?.length?'full':'',d=>{
-        if(!slots[d].length){viewFullDay(d);return;}
+      dateMenu.replaceChildren(new Option('Choose an open date',''));
+      dateMenu.disabled=false;
+      for(const d of days.filter(d=>d>=today())){
+        const option=new Option(stamp(d)+(slots[d]?.length?'':' · Unavailable'),d);
+        option.disabled=!slots[d]?.length;
+        dateMenu.add(option);
+      }
+      function pickDay(d,open=true){
+        if(!slots[d]?.length){viewFullDay(d);return;}
         if(context==='gift'){
-          choose(d,selected===d);openAppointment(d);
+          choose(d,selected===d);if(open)openAppointment(d);
           const inquiry=document.querySelector('[data-holiday-form]');
-          inquiry.elements.availability.value=stamp(d)+' ET';
           inquiry.elements.session.selectedIndex=['1hour','3hour','fullday'].indexOf(session.value)+1;
           return;
         }
         if(outside){openAppointment(d);return;}
-        choose(d,selected===d);openAppointment(d);
-      });
+        choose(d,selected===d);if(open)openAppointment(d);
+      }
+      draw(panel,months[index],d=>slots[d]?.length?(taken[d].length?'partial':'open'):taken[d]?.length?'full':'',d=>pickDay(d));
+      dateMenu.onchange=()=>{
+        const day=dateMenu.value;
+        if(!slots[day]?.length){choose('');return;}
+        index=months.indexOf(day.slice(0,7));selected=day;render();
+        if(outside&&context!=='gift')openAppointment(day);
+        else if(context==='gift')openAppointment(day);
+      };
       choose(slots[selected]?.length?selected:'',true);
     }
     let arrival=!!selected && location.hash==='#availability';
@@ -436,20 +508,7 @@
       refresh.disabled=true;
       message.textContent='Checking the studio calendar…';
       try {
-        if(!studioEndpoint) throw Error();
-        const response=await fetch(studioEndpoint+'?t='+Date.now(),{cache:'no-store',credentials:'omit',signal:AbortSignal.timeout(15000)});
-        const result=await response.json();
-        if(!response.ok || result.ok!==true)throw Error();
-        availability={};
-        for(const h of [1,3,6]){
-          if(Array.isArray(result.open?.[h]) && result.open[h].every(Number.isSafeInteger)){
-            availability[h]=new Set(result.open[h]);
-          }else if(!result.open && Array.isArray(result.busy) &&
-            result.busy.every(b=>Array.isArray(b)&&b.length===2&&b.every(Number.isSafeInteger)&&b[0]<b[1])){
-            // Compatibility while the earlier web app is still deployed.
-            availability[h]=new Set(days.flatMap(d=>studio.starts(d,h,result.busy)));
-          }else throw Error();
-        }
+        availability=await fetchAvailability(days);
         expiry=setTimeout(()=>{
           if(document.hidden){
             document.addEventListener('visibilitychange',load,{once:true});
@@ -457,12 +516,51 @@
         },120000);
       } catch {
         availability=null;
-        message.textContent='Live times are unavailable. Send your preferred dates and I’ll check them personally.';
+        message.textContent='Live times are unavailable. Please refresh before choosing an appointment.';
       } finally {
         refresh.hidden=!studioEndpoint;refresh.disabled=false;render();
         if(arrival && selected && !embedded)openAppointment(selected);
         arrival=false;
       }
+    }
+    const requestForm=form||giftHelp;
+    if(requestForm){
+      const bookingStatus=()=>requestForm.querySelector('[data-booking-status],[data-holiday-status]')||message;
+      function validateSelection(current,notify=true){
+        const h=studio.hours[session.value]||1;
+        const picked=[primary.value,backup.value].filter(Boolean).map(Number);
+        const okay=!!current&&!!primary.value&&!!selected&&new Set(picked).size===picked.length&&picked.every(t=>
+          Number.isSafeInteger(t)&&days.includes(iso(t))&&current[h].has(t)&&studio.starts(iso(t),h,[],Date.now()).includes(t));
+        if(!okay&&notify){bookingStatus().textContent='Choose an available date and start time in the studio calendar before sending.';refresh.focus();}
+        return okay;
+      }
+      requestForm.studioValidate=()=>validateSelection(availability);
+      requestForm.studioRecheck=async()=>{
+        if(!validateSelection(availability))return false;
+        try{
+          const current=await fetchAvailability(days);
+          if(!validateSelection(current)){availability=current;render();bookingStatus().textContent='That time is no longer available. Please choose another opening.';return false;}
+          availability=current;sync();return true;
+        }catch{availability=null;render();bookingStatus().textContent='Live availability could not be verified. Please refresh and try again.';return false;}
+      };
+      // Ensure direct and email paths cannot bypass the calendar with typed dates.
+      requestForm.studioFields=fields=>{
+        if(!validateSelection(availability))return false;
+        // The old Apps Script accepts unknown-length inquiries only without a
+        // regular requested start. Preserve the selected time in a companion field
+        // while keeping the original human-readable availability and session.
+        if(requestForm.matches('[data-holiday-form]')||session.value==='unsure'){
+          fields.provisional_requested=primary.value;
+          if(backup.value)fields.provisional_alternate=backup.value;
+          delete fields.requested;delete fields.alternate;
+        }
+        fields.availability=preference.value;
+        return true;
+      };
+      // Initial calendar load also clears any free-text date restored from a draft.
+      preference.readOnly=true;preference.required=false;
+      if(form)preference.closest('label').hidden=true;
+      if(giftHelp){giftHelp.elements.availability.readOnly=true;giftHelp.elements.availability.placeholder='Choose a start from the calendar';}
     }
     prev.onclick=()=>{index--;render();};next.onclick=()=>{index++;render();};
     primary.onchange=()=>alternatives(backup.value);backup.onchange=sync;
@@ -471,7 +569,7 @@
     refresh.onclick=load;q('[data-clear]').onclick=()=>choose('');
     if(giftHelp){
       giftHelp.elements.session.addEventListener('change',()=>{
-        session.value=['','1hour','3hour','fullday'][giftHelp.elements.session.selectedIndex];
+        session.value=['1hour','1hour','3hour','fullday'][giftHelp.elements.session.selectedIndex];
         render();
       });
       session.addEventListener('change',()=>{

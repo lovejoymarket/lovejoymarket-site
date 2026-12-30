@@ -26,8 +26,8 @@
   trap.autocomplete='off'; trap.tabIndex=-1;trap.setAttribute('aria-hidden','true');
   trap.name='company_url'; trap.className='lj-trap';
   const images=[];
-  let processing=false,sending=false,done=false;
-  function lock(){send.disabled=processing||sending||done;}
+  let processing=false,sending=false,done=false,checking=false;
+  function lock(){send.disabled=processing||sending||done||checking;}
   function upload(label,role,max){
     const wrap=document.createElement('label');
     wrap.textContent=label+' (up to '+max+') ';
@@ -151,7 +151,8 @@
   form.addEventListener('submit',async event=>{
     if(event.submitter && event.submitter!==send) return;
     event.preventDefault();event.stopImmediatePropagation();
-    if(sending||processing||done||!form.reportValidity())return;
+    if(sending||processing||done||checking||!form.reportValidity())return;
+    if(form.studioRecheck){checking=true;lock();let valid;try{valid=await form.studioRecheck();}finally{checking=false;lock();}if(!valid)return;}
     if(form.matches('[data-booking-inquiry]') && !form.bookingPayload?.())return;
     if(kind==='gallery'&&!images.length){status.textContent='Choose a gallery photo first.';return;}
     if(featured&&!images.length){status.textContent='Please add artwork photos.';return;}
@@ -162,6 +163,7 @@
     for(const [key,value] of new FormData(form)){
       if(typeof value==='string')fields[key]=[fields[key],value.trim()].filter(Boolean).join(', ');
     }
+    if(form.studioFields&&!form.studioFields(fields))return;
     const body=JSON.stringify({kind,fields,images});
     if(body.length>12000000){status.textContent='Too large for direct sending. Remove photos or use email.';return;}
     sending=true;lock();status.textContent='Sending…';

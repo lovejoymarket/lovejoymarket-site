@@ -160,7 +160,7 @@
     const availability = form.elements.namedItem('availability');
     const showAvailability = canRequestOtherDates && (!showTimes || first.value === 'other');
     availability.disabled = !showAvailability;
-    availability.required = showAvailability;
+    availability.required = showAvailability && !availability.readOnly;
     form.querySelector('[data-booking-availability-label]').hidden = !showAvailability || availability.readOnly;
   }
   const lastFormSession = new WeakMap();
@@ -232,6 +232,7 @@
     const policy = form.querySelector('[data-booking-policy-check]');
     if (policy.disabled || !policy.checked) { status.textContent = 'Please open the tattoo policies, then check the agreement box.'; return null; }
     if (!form.reportValidity()) return null;
+    if (form.dataset.bookingInquiry==='general' && !form.studioValidate?.()) { status.textContent='Choose an available date and start in the studio calendar first.'; return null; }
     const data = formData(form);
     const now = Date.now();
     const error = validateRequest(data, now);
@@ -293,21 +294,23 @@
     updateForm(form, getState(), true);
     if (form.dataset.bookingInquiry === 'general' && new URLSearchParams(location.search).get('month') === '2026-12') {
       const dates = form.elements.namedItem('availability');
-      if (!dates.value) dates.value = 'December 2026';
+      if (!dates.readOnly && !dates.value) dates.value = '';
       dates.previousElementSibling.textContent = 'Preferred December dates and times *';
     }
     enableInquiryDraft(form);
 
     form.elements.namedItem('session').addEventListener('change', () => updateForm(form, getState()));
     form.elements.namedItem('first_choice').addEventListener('change', () => populateTimes(form, getState()));
-    form.addEventListener('submit', event => {
+    form.addEventListener('submit', async event => {
       event.preventDefault();
+      if(form.studioRecheck&&!await form.studioRecheck())return;
       const payload = checkedPayload(form);
       if (!payload) return;
       form.querySelector('[data-booking-status]').textContent = 'Your email is ready. Add your reference images and placement photo, then press send.';
       window.location.href = `mailto:${payload.to}?subject=${encodeURIComponent(payload.subject)}&body=${encodeURIComponent(payload.body)}`;
     });
     form.querySelector('[data-booking-copy]').addEventListener('click', async () => {
+      if(form.studioRecheck&&!await form.studioRecheck())return;
       const payload = checkedPayload(form);
       if (!payload) return;
       const status = form.querySelector('[data-booking-status]');

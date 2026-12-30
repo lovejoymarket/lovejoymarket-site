@@ -151,6 +151,7 @@
     const name = form.elements.name;
     name.setCustomValidity(name.value.trim() ? '' : 'Enter your name.');
     if (!form.reportValidity()) return null;
+    if(!form.studioValidate?.())return null;
     const fields = new FormData(form);
     const subject = 'Holiday tattoo certificate | ' + fields.get('name').trim();
     const body = [
@@ -168,14 +169,16 @@
     return { subject, body, full: 'To: hello@lovejoymarket.co\nSubject: ' + subject + '\n\n' + body };
   }
   form.addEventListener('input', () => { form.elements.name.setCustomValidity(''); status.textContent = ''; draft.hidden = true; });
-  form.addEventListener('submit', event => {
+  form.addEventListener('submit', async event => {
     event.preventDefault();
+    if(!form.studioRecheck||!await form.studioRecheck())return;
     const email = compose();
     if (!email) return;
     location.href = 'mailto:hello@lovejoymarket.co?subject=' + encodeURIComponent(email.subject) + '&body=' + encodeURIComponent(email.body);
     status.textContent = 'Your email draft is ready. Add any photos and press send. If your email app did not open, use Copy inquiry.';
   });
   form.querySelector('[data-holiday-copy]').addEventListener('click', async () => {
+    if(!form.studioRecheck||!await form.studioRecheck())return;
     const email = compose();
     if (!email) return;
     try {

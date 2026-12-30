@@ -124,17 +124,37 @@ function verify_(kind,f){
       const hours=giftPool[hash_(f.certificate)];
       check_(hours && hours===Number(f.original_hours) && (Date.now()>=studio.credit||hours===h));
     }
-    check_(!f.alternate||f.requested && +f.alternate!==+f.requested);
-    if(f.requested){
+    const provisional=f.session==='unsure';
+    const requested=provisional?f.provisional_requested:f.requested, alternate=provisional?f.provisional_alternate:f.alternate;
+    check_(!(provisional?f.requested||f.alternate:f.provisional_requested||f.provisional_alternate));
+    verifyStarts_(requested,alternate,h||1,kind==='certificate-booking'&&Date.now()<studio.credit?studio.promoLast:studio.last);
+
+  }
+  if(kind==='holiday-certificates'){
+    const h={'1 hour':1,'3 hours':3,'6 hours':6,'Help me choose':1}[f.session];
+    check_(h);
+    verifyStarts_(f.provisional_requested,f.provisional_alternate,h,Date.now()<studio.credit?studio.promoLast:studio.last);
+  }
+  if(kind==='tattoo-party-inquiry'||kind==='events-private'){
+    const party=kind==='tattoo-party-inquiry',dates=party?[f.preferred_date,f.backup_date].filter(Boolean):[f.date].filter(Boolean);
+    if(dates.length){
       const busy=busy_(true);
-      for(const stamp of [f.requested,f.alternate].filter(Boolean)){
-        const day=Utilities.formatDate(new Date(+stamp),'America/Indiana/Indianapolis','yyyy-MM-dd');
-        if(kind==='certificate-booking' && Date.now()<studio.credit && day>studio.promoLast)throw Error('busy');
-        if(!studio.starts(day,h,busy).includes(+stamp)) throw Error('busy');
-      }
+      const current=Utilities.formatDate(new Date(),'America/Indiana/Indianapolis','yyyy-MM-dd');
+      const min=party?new Date(Date.parse(current)+30*86400000).toISOString().slice(0,10):current;
+      check_(new Set(dates).size===dates.length);
+      for(const d of dates)if(d<min||!studio.starts(d,1,busy).length)throw Error('busy');
     }
   }
   return title;
+}
+function verifyStarts_(requested,alternate,h,last){
+  check_(requested&&(!alternate||alternate!==requested));
+  const busy=busy_(true);
+  for(const stamp of [requested,alternate].filter(Boolean)){
+    check_(/^\d{13}$/.test(stamp)&&Number.isSafeInteger(+stamp));
+    const day=Utilities.formatDate(new Date(+stamp),'America/Indiana/Indianapolis','yyyy-MM-dd');
+    if(day>last||!studio.starts(day,h,busy).includes(+stamp))throw Error('busy');
+  }
 }
 function doPost(e){
   const lock=LockService.getScriptLock();

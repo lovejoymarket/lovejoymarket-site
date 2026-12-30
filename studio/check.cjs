@@ -42,7 +42,9 @@ assert.equal(starts('2027-02-28',6).length,2);
 assert.equal(starts('2027-03-01',6).length,0);
 assert.equal(starts('2027-03-13',6)[0],Date.parse('2027-03-13T17:00Z'));
 assert.equal(starts('2027-03-14',6)[0],Date.parse('2027-03-14T16:00Z'));
-assert.equal(starts('2027-05-31',3).at(-1),Date.parse('2027-05-31T23:00Z'));
+assert.deepEqual(Array.from(starts('2027-05-31',3)),[]);
+assert.deepEqual(Array.from(starts('2027-01-05',1)),[Date.parse('2027-01-05T22:00Z'),Date.parse('2027-01-05T23:00Z')]);
+assert.equal(starts('2027-01-05',3).length,0);
 assert.equal(starts('2027-06-01',1).length,0);
 assert.equal(rules.starts('2026-12-21',1,[],t('21T18:30')).length,1);
 assert.equal(rules.starts('2026-12-21',1,null).length,0);
@@ -136,3 +138,21 @@ assert(!JSON.stringify(read()).includes('PRIVATE'));
 rows[0].reverse();
 assert.deepEqual(read(),{ok:false});
 console.log('Mock guestbook moderation, consent, ratings, deduplication and column safety passed.');
+
+// Verify the actual inquiry gate with fresh FreeBusy data, including the
+// previously bypassed unknown-length form. No real client info or sends.
+const sample={name:'Sample Client',email:'sample@example.test',session:'unsure',placement:'test',size:'test',availability:'selected date',guest:'none',idea:'test',booking_acknowledged:'yes',guests_acknowledged:'yes',policies_acknowledged:'yes'};
+const stamp=(d,t)=>String(Date.parse(d+'T'+t+':00-05:00'));
+const day16='2027-01-16',day23='2027-01-23';
+intervals=[{start:day16+'T00:00:00-05:00',end:'2027-01-17T00:00:00-05:00'}];
+store.clear();
+assert.throws(()=>sandbox.verify_('tattoo-inquiry',sample),/invalid/);
+assert.throws(()=>sandbox.verify_('tattoo-inquiry',{...sample,provisional_requested:stamp(day16,'12:00')}),/busy/);
+assert.equal(sandbox.verify_('tattoo-inquiry',{...sample,provisional_requested:stamp(day23,'12:00')}),'Traditional tattoo');
+assert.throws(()=>sandbox.verify_('tattoo-inquiry',{...sample,provisional_requested:stamp(day23,'12:00'),provisional_alternate:stamp(day16,'12:00')}),/busy/);
+assert.throws(()=>sandbox.verify_('tattoo-inquiry',{...sample,session:'1hour',requested:stamp(day16,'12:00')}),/busy/);
+assert.throws(()=>sandbox.verify_('tattoo-inquiry',{...sample,session:'1hour',requested:stamp('2027-01-05','17:30')}),/busy/);
+assert.equal(sandbox.verify_('tattoo-inquiry',{...sample,session:'1hour',requested:stamp('2027-01-05','17:00')}),'Traditional tattoo');
+assert.throws(()=>sandbox.verify_('holiday-certificates',{name:'Sample',email:'sample@example.test',terms:'on',session:'1 hour',provisional_requested:stamp(day16,'12:00')}),/busy/);
+assert.equal(sandbox.verify_('holiday-certificates',{name:'Sample',email:'sample@example.test',terms:'on',session:'1 hour',provisional_requested:stamp(day23,'12:00')}),'Certificate help');
+console.log('Structured inquiry dates: blocked primary/backup, unsure, Tuesday and certificate help checks passed.');

@@ -23,9 +23,9 @@
 <link href="site.webmanifest" rel="manifest"/>
 <link href="party-refresh.css?v=20260924-1" rel="stylesheet"/><link rel="stylesheet" href="studio.css?v=20261216-finish"/>
 <script defer src="studio-config.js"></script>
-<script defer src="studio-rules.js"></script>
-<script defer src="studio-calendar.js?v=20261216-finish"></script>
-<script defer src="inquiries.js?v=20261216-finish"></script>
+<script defer src="studio-rules.js?v=20261229-availability"></script>
+<script defer src="studio-calendar.js?v=20261229-availability"></script>
+<script defer src="inquiries.js?v=20261229-availability"></script>
 </head>
 <body class="tattoo-page party-refresh">
 <div aria-hidden="true" class="star-rain"></div>
@@ -69,8 +69,8 @@
 <label><span>Party type *</span><select data-party-type="" name="party_type" required=""><option value="">choose what sounds right...</option><option>Private Tattoo Party</option><option>Co-Promoted Tattoo Party</option><option>Not sure yet</option></select></label>
 </div><label class="party-form-wide"><span>What’s the occasion?</span><input name="occasion" placeholder="birthday, friends’ night, brand pop-up, or just because"/></label></fieldset>
 <fieldset><legend>Date &amp; feel</legend><p class="party-field-hint">Tattoo parties are planned at least 30 days ahead. Give me a first-choice date and a backup if you have one.</p><div class="party-form-grid">
-<label><span>First-choice date *</span><input name="preferred_date" required="" type="date"/></label>
-<label><span>Backup date (optional)</span><input name="backup_date" type="date"/></label>
+<label><span>First-choice date *</span><select name="preferred_date" required=""><option value="">Checking dates…</option></select></label>
+<label><span>Backup date (optional)</span><select name="backup_date"><option value="">No backup</option></select></label>
 <label><span>Preferred start time</span><input name="start_time" type="time"/></label>
 <label><span>Any idea how long you’d like it to run?</span><input name="duration" placeholder="a few hours, an afternoon, not sure yet"/></label>
 <label><span>What kind of gathering are you picturing?</span><select name="event_size"><option value="">still figuring that out</option><option>Small invite-only hang</option><option>Larger private celebration</option><option>Public pop-up / open invite</option><option>Not sure yet</option></select></label>
@@ -105,5 +105,5 @@
 </div>
 </footer>
 <script src="site.js?v=20261216-finish"></script>
-<script src="tattoo-parties.js?v=20260924-1"></script></body>
+<script src="tattoo-parties.js?v=20261229-availability"></script></body>
 </html>

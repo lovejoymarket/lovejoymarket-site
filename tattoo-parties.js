@@ -103,6 +103,7 @@
     };
   }
   async function copyInquiry() {
+    if(!form.studioRecheck||!await form.studioRecheck())return false;
     try {
       await navigator.clipboard.writeText(messages().plain);
       status.textContent=`Copied. Paste it into an email to ${destination}, attach any references, and send it. ♡`;
@@ -130,14 +131,14 @@
     backdrop.addEventListener('click',(e)=>{if(e.target===backdrop)backdrop.remove();});
     backdrop.querySelector('[data-copy-choice]').addEventListener('click',async()=>{if(await copyInquiry())backdrop.remove();});
   }
-  form.addEventListener('submit',(event)=>{
+  form.addEventListener('submit',async(event)=>{
     event.preventDefault();
-    if(!form.reportValidity())return;
+    if(!form.reportValidity()||!form.studioRecheck||!await form.studioRecheck())return;
     const urls=messages();
     status.textContent='Your email is ready. Add any reference photos, then hit send in your email app. ♡';
     if(window.matchMedia('(pointer: coarse)').matches || /Android|iPhone|iPad|iPod/i.test(navigator.userAgent)) {
       window.location.href=urls.mailto;
     } else desktopChoice(urls);
   });
-  copyButton?.addEventListener('click',async()=>{if(form.reportValidity())await copyInquiry();});
+  copyButton?.addEventListener('click',async()=>{if(form.reportValidity()&&form.studioRecheck&&await form.studioRecheck())await copyInquiry();});
 })();

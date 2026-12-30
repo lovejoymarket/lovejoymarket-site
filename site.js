@@ -559,9 +559,9 @@ buildAmbientStars();
       return `LOVEJOY POP-UP OUTREACH | ${formChoice(form,'program') || 'Event'} | ${name}`;
     }
 
-    form.addEventListener('submit', (event) => {
+    form.addEventListener('submit', async (event) => {
       event.preventDefault();
-      if (!form.reportValidity()) return;
+      if (!form.reportValidity()||(type==='private'&&(!form.studioRecheck||!await form.studioRecheck()))) return;
       const mailto = `mailto:${encodeURIComponent(destination)}?subject=${encodeURIComponent(subject())}&body=${encodeURIComponent(build())}`;
       if (status) status.textContent = 'Email ready. Add anything useful before you send it, cutie. ✦';
       window.location.href = mailto;
@@ -569,7 +569,7 @@ buildAmbientStars();
 
     if (copyButton) {
       copyButton.addEventListener('click', async () => {
-        if (!form.reportValidity()) return;
+        if (!form.reportValidity()||(type==='private'&&(!form.studioRecheck||!await form.studioRecheck()))) return;
         const text = `${subject()}\n\n${build()}`;
         try {
           await navigator.clipboard.writeText(text);

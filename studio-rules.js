@@ -9,9 +9,12 @@ const studio = {
     if (!busy || ![1,3,6].includes(hours) || day<this.first || day>this.last ||
         !/^\d{4}-\d\d-\d\d$/.test(day) || !Number.isFinite(Date.parse(day)) ||
         new Date(day).toISOString().slice(0,10)!==day) return [];
-    const weekend=[0,6].includes(new Date(day).getUTCDay());
+    const dow=new Date(day).getUTCDay();
+    const weekend=[0,6].includes(dow);
+    const recovery=day>='2027-01-04';
+    if(recovery&&(dow===1 || (dow===2 && hours!==1)))return [];
     const [from,to]=weekend?this.weekend:this.weekday;
-    const list=hours===6 ? (weekend?this.long:[]) :
+    const list=recovery&&dow===2?[17,18]:hours===6 ? (weekend?this.long:[]) :
       Array.from({length:(to-from)*2+1},(_,i)=>from+i/2);
     return list.map(h=>Date.parse(day+'T00:00:00'+this.offset(day))+h*3600000)
       .filter(t=>t>now && !busy.some(([a,b])=>t<b && t+(hours*60+this.consult)*60000>a));
