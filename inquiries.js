@@ -1,6 +1,33 @@
 (() => {
   const form=document.querySelector('form');
   if(!form) return;
+  const referralSource=form.elements.namedItem('referral_source');
+  const referralDetail=form.elements.namedItem('referral_detail');
+  if(referralSource&&referralDetail){
+    const wrapper=form.querySelector('[data-referral-details]'), label=wrapper.querySelector('[data-referral-label]');
+    const prompts={
+      'Friend / client referral':['Who referred you? (optional)','First name or the name you know them by'],
+      'Google or other internet search':['What did you search for? (optional)','Search term or website'],
+      'Instagram':['Which post or account? (optional)','Post, account or how you found me'],
+      'Facebook':['Which post or group? (optional)','Page, group or post'],
+      'TikTok':['Which video or account? (optional)','Video or account name'],
+      'Other social media':['Which platform or account? (optional)','Platform or account name'],
+      'Market, pop-up or event':['Which event? (optional)','Event or location'],
+      'Returning client':['Anything else? (optional)','Optional detail'],
+      'Other':['Where did you find me? (optional)','Tell me a little more']
+    };
+    function syncReferral(clear=false){
+      const prompt=prompts[referralSource.value];
+      wrapper.hidden=!prompt;referralDetail.disabled=!prompt;
+      if(clear||!prompt)referralDetail.value='';
+      if(prompt){label.textContent=prompt[0];referralDetail.placeholder=prompt[1];}
+    }
+    referralSource.addEventListener('change',()=>syncReferral(true));
+    form.addEventListener('reset',()=>setTimeout(()=>syncReferral(true),0));
+    form.syncReferral=()=>syncReferral(false);
+    syncReferral();
+  }
+
   const kind=location.pathname.split('/').pop().replace('.html','');
   const tattoo=['certificate-booking','tattoo-inquiry','tattoo-party-inquiry'].includes(kind);
   const application=form.dataset.application;

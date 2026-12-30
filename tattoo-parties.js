@@ -59,6 +59,8 @@
       `Name: ${value('host_name')}`,
       `Email: ${value('email')}`,
       `Phone: ${value('phone')}`,
+      `How did you hear about me?: ${value('referral_source') || 'not provided'}`,
+      `Referral details: ${optional('referral_detail')}`,
       `Party type: ${value('party_type')}`,
       `Occasion: ${optional('occasion')}`, '',
       'DATE AND GATHERING',

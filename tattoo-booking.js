@@ -91,6 +91,8 @@
     const lines = [
       'JESSICA LOVEJOY TATTOO INQUIRY', '',
       `Name: ${data.name}`, `Email: ${data.email}`, `Phone: ${data.phone || 'not provided'}`,
+      `How did you hear about me?: ${data.referral_source || 'not provided'}`,
+      ...(data.referral_detail?[`Referral details: ${data.referral_detail}`]:[]),
       ...(data.certificate ? ['Certificate: '+data.certificate, 'Original hours: '+data.original_hours, 'Requested session: '+(info.duration || 'unsure')+' hours', now < studio.credit ? 'Prepaid pending verification' : 'Credit toward regular pricing only'] : [`Session: ${info.label}`]),
       ...(!data.certificate && info.total !== null ? [`Session total: $${info.total}`, `Deposit: $${info.deposit}`, `Balance at appointment: $${info.total - info.deposit}`] : []),
       ...(slot ? [`Requested appointment: ${slotLabel(slot)} (Eastern)`, `Backup appointment: ${backup ? slotLabel(backup) + ' (Eastern)' : 'none'}`] : [`Preferred dates and times: ${data.availability || 'not provided'}`]),
@@ -243,7 +245,7 @@
     const clear = form.querySelector('[data-clear-draft]');
     if (!clear) return;
     const key = 'lovejoy.tattoo-inquiry.draft.v1' + (form.dataset.draftKey || '');
-    const fields = ['name', 'email', 'phone', 'session', 'placement', 'size', 'color', 'availability', 'guest', 'idea', 'notes'];
+    const fields = ['name', 'email', 'phone', 'session', 'placement', 'size', 'color', 'availability', 'guest', 'idea', 'notes', 'referral_source', 'referral_detail'];
     let storage;
     try {
       storage = window.sessionStorage;
@@ -251,11 +253,12 @@
       if (saved) {
         for (const name of fields) {
           const field = form.elements.namedItem(name);
-          if (typeof saved[name] !== 'string') continue;
+          if (!field || typeof saved[name] !== 'string') continue;
           if (name === 'session' && new URLSearchParams(location.search).has('session')) continue;
           if (field.options && ![...field.options].some(option => option.value === saved[name])) continue;
           field.value = saved[name];
         }
+        form.syncReferral?.();
         const state = getState();
         updateForm(form, state);
         if (saved.session === form.elements.namedItem('session').value) {
@@ -272,7 +275,7 @@
     } catch { /* The inquiry still works when browser storage is unavailable. */ }
     function save() {
       try {
-        const draft = Object.fromEntries([...fields, 'first_choice', 'backup_choice'].map(name => [name, form.elements.namedItem(name).value]));
+        const draft = Object.fromEntries([...fields, 'first_choice', 'backup_choice'].map(name => [name, form.elements.namedItem(name)?.value || '']));
         storage.setItem(key, JSON.stringify(draft));
         clear.hidden = false;
       } catch { /* Browser storage may be disabled. */ }

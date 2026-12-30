@@ -25,7 +25,7 @@
 <script defer src="studio-config.js"></script>
 <script defer src="studio-rules.js?v=20261229-availability"></script>
 <script defer src="studio-calendar.js?v=20261229-availability"></script>
-<script defer src="inquiries.js?v=20261229-availability"></script>
+<script defer src="inquiries.js?v=20261229-referral"></script>
 </head>
 <body class="tattoo-page party-refresh">
 <div aria-hidden="true" class="star-rain"></div>
@@ -66,6 +66,8 @@
 <label><span>Your name *</span><input autocomplete="name" name="host_name" placeholder="How should I address you?" required=""/></label>
 <label><span>Email *</span><input autocomplete="email" name="email" required="" type="email"/></label>
 <label><span>Phone *</span><input autocomplete="tel" name="phone" required="" type="tel"/></label>
+<label><span>How did you hear about me? *</span><select name="referral_source" required=""><option value="">Choose one...</option><option>Friend / client referral</option><option>Google or other internet search</option><option>Instagram</option><option>Facebook</option><option>TikTok</option><option>Other social media</option><option>Market, pop-up or event</option><option>Returning client</option><option>Other</option><option>Prefer not to say</option></select></label>
+<label data-referral-details hidden><span data-referral-label>Anything else? (optional)</span><input name="referral_detail" type="text" maxlength="200" disabled placeholder="Tell me a little more"/></label>
 <label><span>Party type *</span><select data-party-type="" name="party_type" required=""><option value="">choose what sounds right...</option><option>Private Tattoo Party</option><option>Co-Promoted Tattoo Party</option><option>Not sure yet</option></select></label>
 </div><label class="party-form-wide"><span>What’s the occasion?</span><input name="occasion" placeholder="birthday, friends’ night, brand pop-up, or just because"/></label></fieldset>
 <fieldset><legend>Date &amp; feel</legend><p class="party-field-hint">Tattoo parties are planned at least 30 days ahead. Give me a first-choice date and a backup if you have one.</p><div class="party-form-grid">
@@ -105,5 +107,5 @@
 </div>
 </footer>
 <script src="site.js?v=20261229-retire-holiday"></script>
-<script src="tattoo-parties.js?v=20261229-availability"></script></body>
+<script src="tattoo-parties.js?v=20261229-referral"></script></body>
 </html>
