@@ -2631,7 +2631,7 @@ buildAmbientStars();
     ['block-party', 'Block Party', '[data-block-party]'],
     ['heart-attack', 'Heart Attack', '[data-heart-attack]'],
     ['glitterworm', 'Glitterworm', '[data-glitterworm]'],
-    ['susan', 'Susan', '[data-susan-game]']
+    ['susan', 'LoveJoy Says', '[data-susan-game]']
   ];
   for (const [current, name, selector] of games) {
     const card = document.querySelector(selector)?.closest('.arcade-game-card,.glitterworm-card,.asap-susan-card');
@@ -2866,7 +2866,7 @@ buildAmbientStars();
     ['starcade#block-party','Block Party'],
     ['starcade#heart-attack','Heart Attack'],
     ['starcade#glitterworm','Glitterworm'],
-    ['starcade#susan','Susan'],
+    ['starcade#susan','LoveJoy Says'],
     ['starcade#sun-sign','Guess my sign','quiz'],
     ['merch','Merch shop','buy prints shirts stickers order pickup shipping'],
     ['index#nonsense','Extremely Important Survey','random nonsense quiz games'],
