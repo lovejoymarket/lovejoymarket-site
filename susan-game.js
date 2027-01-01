@@ -161,7 +161,7 @@
     async function playSequence() {
       accepting = false;
       setPadsDisabled(true);
-      status.textContent = 'Susan says…';
+      status.textContent = 'LoveJoy says…';
       await sleep(320);
 
       for (const index of sequence) {
@@ -191,7 +191,7 @@
       accepting = false;
       running = true;
       start.querySelector('span').textContent = 'RESTART';
-      status.textContent = 'Susan is thinking…';
+      status.textContent = 'LoveJoy is thinking…';
       setPadsDisabled(true);
       updateHud();
 
@@ -217,8 +217,8 @@
       updateHud();
 
       status.textContent = completed
-        ? `Susan said no. You made it through ${completed}. ♡`
-        : 'Susan said no immediately. Incredible. ♡';
+        ? `LoveJoy said no. You made it through ${completed}. ♡`
+        : 'LoveJoy said no immediately. Incredible. ♡';
 
       start.querySelector('span').textContent = 'AGAIN';
     }
@@ -241,7 +241,7 @@
         const completed = sequence.length;
         if (completed > getBest()) setBest(completed);
         updateHud();
-        status.textContent = 'correct. Susan noticed. ✦';
+        status.textContent = 'correct. LoveJoy noticed. ✦';
         window.setTimeout(nextRound,650);
       } else {
         accepting = true;
