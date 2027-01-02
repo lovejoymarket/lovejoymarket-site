@@ -67,8 +67,8 @@ console.log('Actual regular inquiry direct-send fixture passed, no live email.')
 blockedLater=true;assert.equal(await pg.locator('form[data-booking-inquiry]').evaluate(f=>f.studioRecheck()),false);
 blockedLater=false;await pg.locator('button[data-refresh]').click();await pg.waitForFunction(()=>!document.querySelector('button[data-refresh]').disabled);
 await pg.locator('[name=session]').selectOption('1hour');await jan();
-assert.equal(await pg.locator('[data-day="2027-01-04"]').isDisabled(),true);
-await pg.locator('[data-studio-date]').selectOption('2027-01-05');const a=await req.locator('option').allTextContents();assert(a.some(t=>t.includes('4:00'))&&a.some(t=>t.includes('8:00'))&&!a.some(t=>t.includes('5:30'))&&!a.some(t=>t.includes('6:00')));
+assert.equal(await pg.locator('[data-day="2027-01-04"]').isDisabled(),false);
+await pg.locator('[data-studio-date]').selectOption('2027-01-05');const a=await req.locator('option').allTextContents();assert(a.some(t=>t.includes('8:00'))&&!a.some(t=>t.includes('4:00'))&&!a.some(t=>t.includes('5:00'))&&!a.some(t=>t.includes('6:00')));
 await pg.locator('[name=session]').selectOption('3hour');assert.equal(await pg.locator('[data-day="2027-01-05"]').isDisabled(),true);
 offline=true;await pg.locator('button[data-refresh]').click();await pg.waitForFunction(()=>!document.querySelector('button[data-refresh]').disabled);assert.equal(await pg.locator('form[data-booking-inquiry]').evaluate(f=>f.studioValidate()),false);offline=false;
 console.log('Regular: blocked date/read-only field, unsure, backup, recovery hours, stale slot and offline guards passed.');
