@@ -1,0 +1,7 @@
+# Consent email delivery (review/staging)
+
+Client-facing identity-less web form keeps the existing adult intake questions, consent gates, photo picker, and drawn signature. Submission uses the already-established inquiry transport (credentials omitted), with a distinct tattoo-consent request kind. Server validates the original fields, rebuilds the approved PDF, and emails one attachment to hello@lovejoymarket.co only. ID image and client signature appear in their original locations; artist signature and date remain blank. No public retrieval or folder sharing. Sensitive PDF is sent to the business mailbox per the owner's explicit Jan 2 direction.
+
+This requires the existing Studio Apps Script deployment to include the new ConsentIntake.gs file and tiny dispatch change in Code.gs. Do not publish client-facing email form until deployment is live and tested. Keep unrelated Studio changes intact. Do not replace current live Code.gs blindly; apply the two dispatch lines to current code. Manifest scopes unchanged; existing MailApp is reused. No new subscription.
+
+Tests performed locally: syntax check, browser-like DOM synthetic flow with mock receipt, server mock with exact PDF attachment, ID and signatures, blank artist fields, invalid signature/request rejected, duplicate suppressed. Full mobile Safari/Chromium and real synthetic end-to-end delivery still required before publication. No real client data was used, no email sent, no production settings changed.
