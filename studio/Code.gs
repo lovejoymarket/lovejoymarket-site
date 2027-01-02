@@ -160,7 +160,8 @@ function doPost(e){
   const lock=LockService.getScriptLock();
   try{
     check_(e.postData.contents.length<=12100000 && e.contentLength<=12100000);
-    const {requestId,started,kind,fields:f,images}=JSON.parse(e.postData.contents);
+    const request=JSON.parse(e.postData.contents);
+    const {requestId,started,kind,fields:f,images}=request;
     if(kind==='gift-delivery'){
       check_(e.postData.contents.length<=6000 && lock.tryLock(3000));
       return json_(giftRequest_(f));
@@ -169,6 +170,7 @@ function doPost(e){
     check_(lock.tryLock(3000));
     const cache=CacheService.getScriptCache();
     if(kind==='guestbook-review')return json_(saveReview_(requestId,f,cache));
+    if(kind==='tattoo-consent')return json_(consentIntake_(request,cache));
     const key='sent-'+hash_(requestId+JSON.stringify(f));
     if(cache.get(key))return json_({ok:true,requestId});
     const rate='rate-'+hash_(String(f.email).toLowerCase());
