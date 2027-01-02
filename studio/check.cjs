@@ -43,8 +43,18 @@ assert.equal(starts('2027-03-01',6).length,0);
 assert.equal(starts('2027-03-13',6)[0],Date.parse('2027-03-13T17:00Z'));
 assert.equal(starts('2027-03-14',6)[0],Date.parse('2027-03-14T16:00Z'));
 assert.deepEqual(Array.from(starts('2027-05-31',3)),[]);
-assert.deepEqual(Array.from(starts('2027-01-05',1)),[Date.parse('2027-01-05T22:00Z'),Date.parse('2027-01-05T23:00Z')]);
+assert.deepEqual(Array.from(starts('2027-01-05',1)),[Date.parse('2027-01-05T21:00Z'),Date.parse('2027-01-06T01:00Z')]);
 assert.equal(starts('2027-01-05',3).length,0);
+for(let week=0;week<10;week++)for(let day=0;day<2;day++){
+  const date=new Date(Date.UTC(2027,0,5+week*7+day)).toISOString().slice(0,10);
+  const a=Date.parse(date+'T16:00:00-05:00'),b=Date.parse(date+'T20:00:00-05:00');
+  assert.deepEqual(Array.from(rules.starts(date,1,[],0)),[a,b]);
+  assert.equal(rules.starts(date,3,[],0).length,0);
+  assert.equal(rules.starts(date,6,[],0).length,0);
+  assert.deepEqual(Array.from(rules.starts(date,1,[[a,a+4800000]],0)),[b]);
+  assert.deepEqual(Array.from(rules.starts(date,1,[[a+5400000,b]],0)),[a,b]);
+}
+assert.deepEqual(Array.from(rules.starts('2027-03-16',1,[],0)),[Date.parse('2027-03-16T17:00:00-04:00'),Date.parse('2027-03-16T18:00:00-04:00')]);
 assert.equal(starts('2027-06-01',1).length,0);
 assert.equal(rules.starts('2026-12-21',1,[],t('21T18:30')).length,1);
 assert.equal(rules.starts('2026-12-21',1,null).length,0);
@@ -152,7 +162,9 @@ assert.equal(sandbox.verify_('tattoo-inquiry',{...sample,provisional_requested:s
 assert.throws(()=>sandbox.verify_('tattoo-inquiry',{...sample,provisional_requested:stamp(day23,'12:00'),provisional_alternate:stamp(day16,'12:00')}),/busy/);
 assert.throws(()=>sandbox.verify_('tattoo-inquiry',{...sample,session:'1hour',requested:stamp(day16,'12:00')}),/busy/);
 assert.throws(()=>sandbox.verify_('tattoo-inquiry',{...sample,session:'1hour',requested:stamp('2027-01-05','17:30')}),/busy/);
-assert.equal(sandbox.verify_('tattoo-inquiry',{...sample,session:'1hour',requested:stamp('2027-01-05','17:00')}),'Traditional tattoo');
+assert.equal(sandbox.verify_('tattoo-inquiry',{...sample,session:'1hour',requested:stamp('2027-01-05','16:00')}),'Traditional tattoo');
+assert.equal(sandbox.verify_('tattoo-inquiry',{...sample,session:'1hour',requested:stamp('2027-01-05','20:00')}),'Traditional tattoo');
+assert.throws(()=>sandbox.verify_('tattoo-inquiry',{...sample,session:'3hour',requested:stamp('2027-01-06','16:00')}),/busy/);
 assert.throws(()=>sandbox.verify_('holiday-certificates',{name:'Sample',email:'sample@example.test',terms:'on',session:'1 hour',provisional_requested:stamp(day16,'12:00')}),/busy/);
 assert.equal(sandbox.verify_('holiday-certificates',{name:'Sample',email:'sample@example.test',terms:'on',session:'1 hour',provisional_requested:stamp(day23,'12:00')}),'Certificate help');
 console.log('Structured inquiry dates: blocked primary/backup, unsure, Tuesday and certificate help checks passed.');
